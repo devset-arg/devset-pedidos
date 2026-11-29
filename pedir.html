@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hacé tu pedido</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/pedir.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Hacé tu pedido</h1>
+  </header>
+
+  <main>
+    <p id="aviso" role="alert" hidden></p>
+
+    <section id="menu" aria-label="Menú">
+      <p id="cargando">Cargando el menú...</p>
+      <ul id="productos"></ul>
+    </section>
+
+    <section id="carrito" hidden>
+      <h2>Tu pedido</h2>
+      <ul id="lineas"></ul>
+      <p class="total">Total: <strong id="total"></strong></p>
+
+      <fieldset>
+        <legend>¿Cómo pagás?</legend>
+        <label><input type="radio" name="pago" value="efectivo" checked> Efectivo en caja</label>
+        <label><input type="radio" name="pago" value="transferencia"> Transferencia</label>
+      </fieldset>
+      <p id="dato-alias" hidden>Alias para transferir: <strong id="alias"></strong></p>
+
+      <button id="confirmar" class="principal">Confirmar pedido</button>
+      <button id="seguir">Seguir eligiendo</button>
+    </section>
+
+    <section id="listo" hidden>
+      <h2>Tu pedido es el N° <span id="numero"></span></h2>
+      <p id="instrucciones"></p>
+    </section>
+  </main>
+
+  <footer id="barra" hidden>
+    <button id="ver-carrito" class="principal">Ver pedido (<span id="cantidad">0</span>) <span id="total-barra"></span></button>
+  </footer>
+
+  <dialog id="opciones">
+    <form method="dialog">
+      <h2 id="op-nombre"></h2>
+      <fieldset id="op-quitar"><legend>Sin...</legend></fieldset>
+      <fieldset id="op-extras"><legend>Extras</legend></fieldset>
+      <label>Cantidad <input type="number" id="op-cantidad" min="1" max="20" value="1" required></label>
+      <div class="acciones">
+        <button value="agregar" class="principal">Agregar</button>
+        <button value="cancelar" formnovalidate>Cancelar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

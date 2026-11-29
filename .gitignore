@@ -1,0 +1,3 @@
+# Claves y cosas locales: nunca al repo
+.env
+node_modules/

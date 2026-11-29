@@ -1,0 +1,47 @@
+# dev/SET - Pedidos por QR de mesa
+
+## Base de datos (pieza 1)
+
+### En Supabase
+1. Crear un proyecto nuevo en supabase.com.
+2. SQL Editor > pegar `db/schema.sql` > Run.
+3. SQL Editor > pegar `db/datos-prueba.sql` > Run (solo para probar).
+4. SQL Editor > pegar `db/pruebas.sql` > Run. Abajo tiene que aparecer una fila `resultado` con `TODAS LAS PRUEBAS OK`. Si algo falla, sale un error en rojo que empieza con `FALLO`. No deja datos: todo se deshace al final.
+5. Authentication > desactivar "Allow new users to sign up". Si queda activo, cualquiera podría crearse una cuenta y ver los pedidos.
+
+### En la compu, sin Supabase (PostgreSQL instalado)
+```
+psql -U postgres -c "create database pedidos_prueba"
+psql -U postgres -d pedidos_prueba -f db/local/simular-supabase.sql
+psql -U postgres -d pedidos_prueba -f db/schema.sql
+psql -U postgres -d pedidos_prueba -f db/pruebas.sql
+```
+Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
+
+## Página del cliente (pieza 2)
+
+- Tests de la lógica del carrito: `npm test` (no instala nada, usa Node).
+- Abrirla en la compu: desde la carpeta `devset-pedidos`, correr `python -m http.server 8080` y entrar a
+  `http://localhost:8080/pedir.html?mesa=CODIGO`. El `CODIGO` se copia de Table Editor > `mesas` > columna `codigo`.
+  No funciona con doble clic en el archivo: los módulos de JavaScript necesitan un servidor.
+- Si el QR no trae `?mesa=`, o si Supabase no responde, la página dice "Pedí en caja".
+
+## Panel de caja (pieza 3)
+
+1. Crear la cuenta de la cajera: Supabase > Authentication > Users > Add user > Create new user.
+   Email y contraseña de la caja, con "Auto Confirm User" marcado. La contraseña no se anota en ningún archivo del repo.
+2. Abrir `http://localhost:8080/caja.html` e ingresar.
+3. Columnas: Por cobrar (`nuevo`) > En cocina (`pagado`) > Listos (`listo`). Cocina solo prepara lo que está en "En cocina".
+4. Arriba dice "En vivo" si llegan los pedidos al instante. Si dice "Sin tiempo real", igual se actualiza cada 30 segundos.
+
+## QR de mesas (pieza 4)
+
+- Proyecto que ya tenía el schema anterior: correr `db/cambios/01-rotar-codigos.sql` una vez en el SQL Editor.
+- Ingresar en `caja.html` > link "QR de mesas" > Imprimir (Ctrl+P). Una tarjeta por mesa.
+- Mesa nueva: Table Editor > `mesas` > Insert row, completar solo `nombre`. El código se genera solo.
+- "Cambiar todos los códigos": los QR viejos dejan de funcionar. Hacerlo con el local cerrado y reimprimir. Sugerido: una vez al mes.
+- Los QR toman la dirección de la página donde se generan: imprimirlos desde la página publicada, no desde localhost.
+
+### Salida manual
+- Cambiar el menú, los precios o el alias: Supabase > Table Editor > `productos` o `config`.
+- Ver los pedidos si el panel de caja falla: Table Editor > `pedidos`.

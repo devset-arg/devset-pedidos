@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Caja - Pedidos</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/caja.js"></script>
+</head>
+<body class="caja">
+  <header>
+    <h1>Pedidos</h1>
+    <span id="conexion" role="status"></span>
+    <a href="qr.html">QR de mesas</a>
+    <button id="salir" hidden>Salir</button>
+  </header>
+
+  <main>
+    <p id="aviso" role="alert" hidden></p>
+
+    <form id="login" hidden>
+      <h2>Ingresar a la caja</h2>
+      <label>Email <input type="email" id="email" autocomplete="username" required></label>
+      <label>Contraseña <input type="password" id="clave" autocomplete="current-password" required></label>
+      <button class="principal">Ingresar</button>
+    </form>
+
+    <div id="tablero" hidden></div>
+  </main>
+</body>
+</html>
