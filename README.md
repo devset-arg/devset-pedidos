@@ -42,6 +42,26 @@ Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
 - "Cambiar todos los códigos": los QR viejos dejan de funcionar. Hacerlo con el local cerrado y reimprimir. Sugerido: una vez al mes.
 - Los QR toman la dirección de la página donde se generan: imprimirlos desde la página publicada, no desde localhost.
 
+## Opciones de productos y ventas del día
+
+- Proyecto que ya tenía el schema anterior: correr **`db/cambios/02-opciones-productos.sql`** una vez.
+  Solo en la base de prueba: también `db/cambios/03-ejemplos-opciones.sql`, que carga opciones de ejemplo.
+- Columnas de `productos` (se editan en Table Editor; si una lista queda vacía, esa opción no aparece):
+
+  | Columna | Para qué | Ejemplo |
+  |---|---|---|
+  | `categoria` | Título bajo el que aparece en el menú | `Bebidas` |
+  | `ingredientes` | Lo que el cliente puede sacar | `{lechuga,cebolla}` |
+  | `extras` | Lo que suma, con precio | `[{"nombre":"Queso","precio":800}]` |
+  | `aderezos` | Salsas sin cargo | `{Mayonesa,Ketchup}` |
+  | `sabores` | El cliente elige uno (obligatorio) | `{Coca-Cola,Sprite}` |
+  | `presentaciones` | Reemplazan al precio | `[{"nombre":"Docena","unidades":12,"precio":12000}]` |
+  | `rellenos` | El cliente reparte las unidades | `{Carne,Pollo,Humita}` |
+
+- Si el cliente pide varias unidades, puede marcar "Elegir distinto para cada una".
+- **Ventas** (link arriba en la caja): elegir el día. Suma solo lo cobrado (en cocina, listo o entregado), separado por efectivo y transferencia. Se puede imprimir.
+- `config` > `nombre_local`: nombre que ve el cliente arriba en el menú.
+
 ### Salida manual
 - Cambiar el menú, los precios o el alias: Supabase > Table Editor > `productos` o `config`.
 - Ver los pedidos si el panel de caja falla: Table Editor > `pedidos`.

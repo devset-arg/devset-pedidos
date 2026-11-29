@@ -3,23 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>QR de mesas</title>
+  <meta name="theme-color" content="#1F2328">
+  <title>Caja - QR de mesas</title>
   <link rel="stylesheet" href="css/estilos.css">
   <script type="module" src="js/qr.js"></script>
 </head>
-<body class="caja">
-  <header>
-    <h1>QR de mesas</h1>
-    <a href="caja.html">Volver a la caja</a>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Caja</h1>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html">Pedidos</a>
+      <a href="ventas.html">Ventas</a>
+      <a href="qr.html" aria-current="page">QR de mesas</a>
+    </nav>
   </header>
 
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
   <main>
-    <p id="aviso" role="alert" hidden></p>
-    <div id="botones" class="acciones" hidden>
+    <div id="botones" class="botones" hidden>
       <button id="imprimir" class="principal">Imprimir</button>
-      <button id="rotar">Cambiar todos los códigos</button>
+      <button id="rotar" class="peligro">Cambiar todos los códigos</button>
     </div>
-    <div id="tarjetas"></div>
+    <div id="tarjetas" class="tarjetas-qr"></div>
   </main>
 </body>
 </html>

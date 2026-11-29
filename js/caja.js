@@ -1,16 +1,15 @@
-// Panel de caja. Usa la libreria oficial de Supabase porque maneja sola el login,
-// la renovacion de la sesion y el tiempo real. Version fija (2) para que no cambie sola.
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { COLUMNAS, ACCIONES, pedidosNuevos, describirItem, minutosDesde } from './estados.js';
+// Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
+import { sb, haySesion } from './supabase.js';
+import { COLUMNAS, ACCIONES, pedidosNuevos, minutosDesde } from './estados.js';
+import { detalles } from './describir.js';
 import { el, pesos } from './dom.js';
 
-const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = (id) => document.getElementById(id);
 
 let vistos = null; // numeros de la carga anterior; null = todavia no cargo nunca
 let canal = null;
 let intervalo = null;
+let columnaActiva = 'nuevo'; // la que se ve en el celular
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -40,28 +39,46 @@ async function cargar() {
     return;
   }
   avisar('');
-  if (pedidosNuevos(vistos, data).length) sonar();
+  if (pedidosNuevos(vistos, data).length) {
+    sonar();
+    columnaActiva = 'nuevo'; // en el celular, salta a "Por cobrar" cuando entra uno
+  }
   vistos = new Set(data.map((p) => p.numero));
   dibujar(data);
 }
 
 function dibujar(pedidos) {
+  const de = (estado) => pedidos.filter((p) => p.estado === estado);
+
+  $('pestanas').replaceChildren(...COLUMNAS.map((col) => el('button', {
+    role: 'tab',
+    ariaSelected: String(col.estado === columnaActiva),
+    onclick: () => { columnaActiva = col.estado; dibujar(pedidos); },
+  }, `${col.titulo} (${de(col.estado).length})`)));
+
   $('tablero').replaceChildren(...COLUMNAS.map((col) => {
-    const deEsta = pedidos.filter((p) => p.estado === col.estado);
-    return el('section', { className: 'columna' },
-      el('h2', {}, `${col.titulo} (${deEsta.length})`),
-      ...deEsta.map(tarjeta));
+    const lista = de(col.estado);
+    const seccion = el('section', { className: 'columna' + (col.estado === columnaActiva ? ' activa' : '') },
+      el('h2', {}, `${col.titulo} (${lista.length})`),
+      ...(lista.length ? lista.map(tarjeta) : [el('p', { className: 'vacio' }, 'No hay pedidos')]));
+    seccion.dataset.estado = col.estado; // para el color del borde de cada columna
+    return seccion;
   }));
 }
 
 function tarjeta(p) {
   return el('article', { className: 'pedido' },
-    el('h3', {}, `N° ${p.numero}`, el('span', {}, ` ${p.mesas.nombre}`)),
-    el('p', { className: 'detalle' }, `${pesos.format(p.total)} - ${p.metodo_pago} - hace ${minutosDesde(p.creado)} min`),
-    el('ul', {}, ...p.items.map((i) => el('li', {}, describirItem(i)))),
+    el('div', { className: 'pedido-cabecera' },
+      el('h3', {}, `N° ${p.numero}`),
+      el('span', { className: 'mesa' }, p.mesas.nombre)),
+    el('p', { className: 'meta' },
+      `${pesos.format(p.total)} · ${p.metodo_pago} · hace ${minutosDesde(p.creado)} min`),
+    el('ul', {}, ...p.items.map((i) => el('li', {},
+      el('strong', {}, `${i.cantidad} x ${i.nombre}`),
+      detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''))),
     el('div', { className: 'acciones' }, ...ACCIONES[p.estado].map((a) =>
       el('button', {
-        className: a.estado === 'cancelado' ? '' : 'principal',
+        className: a.estado === 'cancelado' ? 'peligro' : 'principal',
         onclick: () => cambiarEstado(p.numero, a.estado),
       }, a.texto))),
   );
@@ -81,7 +98,7 @@ function conectar() {
   canal = sb.channel('pedidos')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, cargar)
     .subscribe((estado) => {
-      $('conexion').textContent = estado === 'SUBSCRIBED' ? 'En vivo' : 'Sin tiempo real (se actualiza cada 30 s)';
+      $('conexion').textContent = estado === 'SUBSCRIBED' ? 'En vivo' : 'Se actualiza cada 30 s';
     });
   intervalo = setInterval(cargar, 30000);
 }
@@ -97,6 +114,7 @@ function desconectar() {
 function mostrarPanel(logueado) {
   $('login').hidden = logueado;
   $('tablero').hidden = !logueado;
+  $('pestanas').hidden = !logueado;
   $('salir').hidden = !logueado;
   if (!logueado) $('conexion').textContent = '';
 }
@@ -117,8 +135,7 @@ $('salir').onclick = async () => {
 };
 
 async function iniciar() {
-  const { data } = await sb.auth.getSession();
-  if (!data.session) return mostrarPanel(false);
+  if (!(await haySesion())) return mostrarPanel(false);
   mostrarPanel(true);
   await cargar();
   conectar();

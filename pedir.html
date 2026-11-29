@@ -2,61 +2,86 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1F2328">
   <title>Hacé tu pedido</title>
   <link rel="stylesheet" href="css/estilos.css">
   <script type="module" src="js/pedir.js"></script>
 </head>
 <body>
-  <header>
-    <h1>Hacé tu pedido</h1>
+  <header class="encabezado" id="encabezado">
+    <h1 id="nombre-local">Hacé tu pedido</h1>
+    <p>Elegí, confirmá y pagá en caja o por transferencia</p>
   </header>
 
-  <main>
-    <p id="aviso" role="alert" hidden></p>
+  <p id="aviso" class="aviso error" role="alert" hidden></p>
 
-    <section id="menu" aria-label="Menú">
-      <p id="cargando">Cargando el menú...</p>
-      <ul id="productos"></ul>
-    </section>
+  <!-- MENU -->
+  <div id="vista-menu">
+    <nav id="categorias" class="categorias" aria-label="Categorías" hidden></nav>
+    <main class="menu">
+      <p id="cargando" class="vacio">Cargando el menú...</p>
+      <div id="secciones"></div>
+    </main>
+    <div class="barra" id="barra" hidden>
+      <button id="ver-carrito" class="principal">
+        <span>Ver pedido <span class="contador" id="contador">0</span></span>
+        <span id="total-barra"></span>
+      </button>
+    </div>
+  </div>
 
-    <section id="carrito" hidden>
-      <h2>Tu pedido</h2>
-      <ul id="lineas"></ul>
-      <p class="total">Total: <strong id="total"></strong></p>
+  <!-- CARRITO -->
+  <main id="vista-carrito" class="pantalla" hidden>
+    <button id="seguir" class="texto volver">&larr; Seguir pidiendo</button>
+    <h2>Tu pedido</h2>
+    <div class="tarjeta">
+      <ul id="lineas" class="lineas"></ul>
+      <div class="fila-total"><span>Total</span><span id="total"></span></div>
+    </div>
 
-      <fieldset>
-        <legend>¿Cómo pagás?</legend>
-        <label><input type="radio" name="pago" value="efectivo" checked> Efectivo en caja</label>
-        <label><input type="radio" name="pago" value="transferencia"> Transferencia</label>
-      </fieldset>
-      <p id="dato-alias" hidden>Alias para transferir: <strong id="alias"></strong></p>
+    <fieldset class="pagos">
+      <legend>¿Cómo vas a pagar?</legend>
+      <label class="pago">
+        <input type="radio" name="pago" value="efectivo" checked>
+        <span>Efectivo <small>Pagás en la caja con tu número de pedido</small></span>
+      </label>
+      <label class="pago">
+        <input type="radio" name="pago" value="transferencia">
+        <span>Transferencia <small>Transferís y mostrás el comprobante en caja</small></span>
+      </label>
+    </fieldset>
+    <p class="nota">Tu pedido se empieza a preparar cuando se confirma el pago.</p>
 
+    <div class="confirmar">
       <button id="confirmar" class="principal">Confirmar pedido</button>
-      <button id="seguir">Seguir eligiendo</button>
-    </section>
-
-    <section id="listo" hidden>
-      <h2>Tu pedido es el N° <span id="numero"></span></h2>
-      <p id="instrucciones"></p>
-    </section>
+    </div>
   </main>
 
-  <footer id="barra" hidden>
-    <button id="ver-carrito" class="principal">Ver pedido (<span id="cantidad">0</span>) <span id="total-barra"></span></button>
-  </footer>
+  <!-- PEDIDO ENVIADO -->
+  <main id="vista-listo" class="pantalla" hidden>
+    <div class="tarjeta listo">
+      <p>Tu número de pedido es</p>
+      <p class="numero" id="numero"></p>
+      <p id="instrucciones"></p>
+      <div class="alias" id="alias-listo" hidden></div>
+    </div>
+  </main>
 
-  <dialog id="opciones">
-    <form method="dialog">
-      <h2 id="op-nombre"></h2>
-      <fieldset id="op-quitar"><legend>Sin...</legend></fieldset>
-      <fieldset id="op-extras"><legend>Extras</legend></fieldset>
-      <label>Cantidad <input type="number" id="op-cantidad" min="1" max="20" value="1" required></label>
-      <div class="acciones">
-        <button value="agregar" class="principal">Agregar</button>
-        <button value="cancelar" formnovalidate>Cancelar</button>
+  <!-- OPCIONES DEL PRODUCTO -->
+  <dialog id="hoja" class="hoja" aria-labelledby="hoja-nombre">
+    <div class="hoja-cabecera">
+      <div>
+        <h2 id="hoja-nombre"></h2>
+        <p id="hoja-descripcion"></p>
       </div>
-    </form>
+      <button class="cerrar" id="cerrar-hoja" aria-label="Cerrar">&times;</button>
+    </div>
+    <div class="hoja-cuerpo" id="hoja-cuerpo"></div>
+    <div class="hoja-pie">
+      <div id="hoja-cantidad"></div>
+      <button class="principal agregar" id="agregar"></button>
+    </div>
   </dialog>
 </body>
 </html>

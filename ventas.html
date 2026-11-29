@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F2328">
+  <title>Caja - Ventas</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/ventas.js"></script>
+</head>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Caja</h1>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html">Pedidos</a>
+      <a href="ventas.html" aria-current="page">Ventas</a>
+      <a href="qr.html">QR de mesas</a>
+    </nav>
+  </header>
+
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
+  <main id="contenido" hidden>
+    <form class="filtro" id="filtro">
+      <label>Día <input type="date" id="fecha" required></label>
+      <button class="oscuro">Ver</button>
+      <button type="button" id="imprimir">Imprimir</button>
+    </form>
+
+    <h2 id="titulo" class="titulo-seccion"></h2>
+    <div id="resumen" class="resumen"></div>
+
+    <table class="tabla">
+      <thead>
+        <tr><th>N°</th><th>Hora</th><th>Mesa</th><th>Pedido</th><th>Pago</th><th>Estado</th><th class="num">Total</th></tr>
+      </thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </main>
+</body>
+</html>

@@ -3,29 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F2328">
   <title>Caja - Pedidos</title>
   <link rel="stylesheet" href="css/estilos.css">
   <script type="module" src="js/caja.js"></script>
 </head>
-<body class="caja">
-  <header>
-    <h1>Pedidos</h1>
-    <span id="conexion" role="status"></span>
-    <a href="qr.html">QR de mesas</a>
-    <button id="salir" hidden>Salir</button>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Caja</h1>
+    <span id="conexion" class="estado-conexion" role="status"></span>
+    <button id="salir" class="texto" hidden>Salir</button>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html" aria-current="page">Pedidos</a>
+      <a href="ventas.html">Ventas</a>
+      <a href="qr.html">QR de mesas</a>
+    </nav>
   </header>
 
-  <main>
-    <p id="aviso" role="alert" hidden></p>
+  <p id="aviso" class="aviso error" role="alert" hidden></p>
 
-    <form id="login" hidden>
+  <main>
+    <form id="login" class="login tarjeta" hidden>
       <h2>Ingresar a la caja</h2>
       <label>Email <input type="email" id="email" autocomplete="username" required></label>
       <label>Contraseña <input type="password" id="clave" autocomplete="current-password" required></label>
       <button class="principal">Ingresar</button>
     </form>
 
-    <div id="tablero" hidden></div>
+    <div id="pestanas" class="pestanas" role="tablist" hidden></div>
+    <div id="tablero" class="tablero" hidden></div>
   </main>
 </body>
 </html>

@@ -1,17 +1,22 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLUMNAS, ACCIONES, pedidosNuevos, describirItem, minutosDesde } from '../js/estados.js';
+import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy } from '../js/estados.js';
+
+const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
 test('nada se manda a cocina sin cobrar: nuevo solo puede pasar a pagado o cancelado', () => {
   assert.deepEqual(ACCIONES.nuevo.map((a) => a.estado), ['pagado', 'cancelado']);
 });
 
 test('cada columna tiene acciones y cada accion lleva a un estado valido', () => {
-  const validos = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
   for (const { estado } of COLUMNAS) {
     assert.ok(ACCIONES[estado].length > 0, `sin acciones: ${estado}`);
-    for (const a of ACCIONES[estado]) assert.ok(validos.includes(a.estado), `estado invalido: ${a.estado}`);
+    for (const a of ACCIONES[estado]) assert.ok(VALIDOS.includes(a.estado), `estado invalido: ${a.estado}`);
   }
+});
+
+test('todos los estados tienen nombre para mostrar', () => {
+  assert.deepEqual(Object.keys(NOMBRE_ESTADO).sort(), [...VALIDOS].sort());
 });
 
 test('en la primera carga no suena el aviso', () => {
@@ -29,13 +34,40 @@ test('suena solo por pedidos nuevos que no estaban antes', () => {
   assert.deepEqual(pedidosNuevos(antes, ahora), [3]);
 });
 
-test('describe un item como lo guarda la base', () => {
-  const item = { nombre: 'Hamburguesa clasica', cantidad: 2, quitar: ['cebolla'], extras: [{ nombre: 'Queso', precio: 800 }] };
-  assert.equal(describirItem(item), '2 x Hamburguesa clasica, sin cebolla, con Queso');
-  assert.equal(describirItem({ ...item, quitar: [], extras: [] }), '2 x Hamburguesa clasica');
-});
-
 test('minutos desde que se hizo el pedido', () => {
   const ahora = Date.parse('2026-11-29T21:10:30Z');
   assert.equal(minutosDesde('2026-11-29T21:00:00Z', ahora), 10);
+});
+
+test('ventas: solo suma lo cobrado, separado por forma de pago', () => {
+  const r = resumenVentas([
+    { estado: 'entregado', metodo_pago: 'efectivo', total: 10000 },
+    { estado: 'listo', metodo_pago: 'transferencia', total: 5000 },
+    { estado: 'pagado', metodo_pago: 'efectivo', total: 2500.5 },
+    { estado: 'nuevo', metodo_pago: 'efectivo', total: 9999 },
+    { estado: 'cancelado', metodo_pago: 'efectivo', total: 7000 },
+    { estado: 'vencido', metodo_pago: 'transferencia', total: 3000 },
+  ]);
+  assert.equal(r.cobrado, 17500.5);
+  assert.equal(r.efectivo, 12500.5);
+  assert.equal(r.transferencia, 5000);
+  assert.equal(r.cantidadCobrados, 3);
+  assert.equal(r.sinCobrar, 9999);
+  assert.equal(r.cantidadSinCobrar, 1);
+  assert.equal(r.anulados, 2);
+});
+
+test('ventas de un dia sin pedidos da todo en 0', () => {
+  assert.equal(resumenVentas([]).cobrado, 0);
+});
+
+test('el rango del dia dura 24 horas y arranca a la medianoche local', () => {
+  const { desde, hasta } = rangoDelDia('2026-11-29');
+  assert.equal(Date.parse(hasta) - Date.parse(desde), 24 * 60 * 60 * 1000);
+  const d = new Date(desde);
+  assert.deepEqual([d.getFullYear(), d.getMonth() + 1, d.getDate(), d.getHours()], [2026, 11, 29, 0]);
+});
+
+test('hoy usa la fecha local', () => {
+  assert.equal(hoy(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
 });

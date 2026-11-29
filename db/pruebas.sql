@@ -22,10 +22,16 @@ end $$;
 
 -- Datos propios de la prueba (no depende de datos-prueba.sql).
 insert into mesas (nombre, codigo) values
-  ('Prueba A', 'prueba-a'), ('Prueba B', 'prueba-b'), ('Prueba C', 'prueba-c'), ('Prueba D', 'prueba-d');
-insert into productos (id, nombre, precio, ingredientes, extras, activo) values
-  (9001, 'Hamburguesa prueba', 6500, '{"lechuga","cebolla"}', '[{"nombre":"Queso","precio":800}]', true),
-  (9002, 'Producto apagado', 1000, '{}', '[]', false);
+  ('Prueba A', 'prueba-a'), ('Prueba B', 'prueba-b'), ('Prueba C', 'prueba-c'), ('Prueba D', 'prueba-d'),
+  ('Prueba E', 'prueba-e');
+insert into productos (id, nombre, precio, ingredientes, extras, aderezos, sabores, presentaciones, rellenos, activo) values
+  (9001, 'Hamburguesa prueba', 6500, '{"lechuga","cebolla"}', '[{"nombre":"Queso","precio":800}]',
+     '{"Mayonesa","Ketchup"}', '{}', '[]', '{}', true),
+  (9002, 'Producto apagado', 1000, '{}', '[]', '{}', '{}', '[]', '{}', false),
+  (9003, 'Empanadas prueba', 1200, '{}', '[]', '{}', '{}',
+     '[{"nombre":"Unidad","unidades":1,"precio":1200},{"nombre":"Docena","unidades":12,"precio":12000}]',
+     '{"Carne","Pollo"}', true),
+  (9004, 'Gaseosa prueba', 2000, '{}', '[]', '{}', '{"Coca-Cola","Sprite"}', '[]', '{}', true);
 
 -- 1. El total lo calcula la base, aunque el navegador mande precios falsos.
 do $$
@@ -51,6 +57,40 @@ select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"extras":["Caviar"]}]', 'efectivo') $$, 'Extra invalido');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[]', 'efectivo') $$, 'entre 1 y 30');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1}]', 'bitcoin') $$, 'Metodo de pago invalido');
+
+-- 2b. Opciones: aderezos, sabores, presentaciones y rellenos.
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"aderezos":["Caviar"]}]', 'efectivo') $$, 'Aderezo invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9004,"cantidad":1}]', 'efectivo') $$, 'Elegi un sabor');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9004,"cantidad":1,"sabor":"Fernet"}]', 'efectivo') $$, 'Elegi un sabor');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"sabor":"Sprite"}]', 'efectivo') $$, 'Sabor invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"rellenos":{"Carne":1}}]', 'efectivo') $$, 'presentacion valida');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"presentacion":"Docena"}]', 'efectivo') $$, 'Presentacion invalida');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":6,"Pollo":5}}]', 'efectivo') $$, 'tienen que sumar 12');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":6,"Atun":6}}]', 'efectivo') $$, 'Relleno invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":-2,"Pollo":14}}]', 'efectivo') $$, 'Relleno invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Unidad"}]', 'efectivo') $$, 'Relleno invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"rellenos":{"Carne":1}}]', 'efectivo') $$, 'Relleno invalido');
+
+do $$
+declare v_numero int; v_pedido pedidos;
+begin
+  -- 2 docenas (cada una con su reparto) + 1 unidad + 2 gaseosas + 1 hamburguesa con aderezos gratis
+  v_numero := crear_pedido('prueba-e', '[
+    {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":8,"Pollo":4}},
+    {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":12,"Pollo":0}},
+    {"producto_id":9003,"cantidad":1,"presentacion":"Unidad","rellenos":{"Pollo":1}},
+    {"producto_id":9004,"cantidad":2,"sabor":"Sprite"},
+    {"producto_id":9001,"cantidad":1,"aderezos":["Mayonesa","Ketchup"]}
+  ]', 'transferencia');
+  select * into v_pedido from pedidos where numero = v_numero;
+  -- 12000 + 12000 + 1200 + 2000 x 2 + 6500 = 35700 (la docena no cuesta 12 x 1200)
+  assert v_pedido.total = 35700, 'FALLO: total esperado 35700, salio ' || v_pedido.total;
+  assert v_pedido.items->0->>'presentacion' = 'Docena', 'FALLO: no guardo la presentacion';
+  assert v_pedido.items->1->'rellenos' = '{"Carne":12}', 'FALLO: no saco los rellenos en 0';
+  assert v_pedido.items->3->>'sabor' = 'Sprite', 'FALLO: no guardo el sabor';
+  assert v_pedido.items->4->'aderezos' = '["Mayonesa","Ketchup"]', 'FALLO: no guardo los aderezos';
+  raise notice 'OK: docenas, rellenos, sabores y aderezos = 35700';
+end $$;
 
 -- 3. Un pedido abierto por mesa: la mesa A ya tiene uno.
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') $$, 'ya tiene un pedido');

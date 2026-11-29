@@ -10,6 +10,7 @@ create table config (
 );
 
 insert into config (clave, valor) values
+  ('nombre_local', 'Local de prueba'),
   ('alias_transferencia', 'alias.de.prueba'),
   ('minutos_vencimiento', '30');
 
@@ -22,16 +23,27 @@ create table mesas (
 );
 
 -- 3. PRODUCTOS -----------------------------------------------------------
+-- categoria: titulo bajo el que aparece en el menu, ej. "Hamburguesas"
 -- ingredientes: los que el cliente puede quitar, ej. {"cebolla","tomate"}
 -- extras: lo que puede sumar con su precio, ej. [{"nombre":"Queso","precio":500}]
+-- aderezos: salsas gratis que puede elegir, ej. {"Mayonesa","Ketchup"}
+-- sabores: si tiene, el cliente elige uno, ej. {"Coca-Cola","Sprite"}
+-- presentaciones: si tiene, reemplazan al precio, ej.
+--   [{"nombre":"Unidad","unidades":1,"precio":1200},{"nombre":"Docena","unidades":12,"precio":12000}]
+-- rellenos: si tiene, el cliente reparte las unidades entre ellos, ej. {"Carne","Pollo"}
 create table productos (
   id serial primary key,
   nombre text not null,
   descripcion text not null default '',
+  categoria text not null default 'Otros',
   precio numeric(10,2) not null check (precio >= 0),
   foto_url text not null default '',
   ingredientes text[] not null default '{}',
   extras jsonb not null default '[]',
+  aderezos text[] not null default '{}',
+  sabores text[] not null default '{}',
+  presentaciones jsonb not null default '[]',
+  rellenos text[] not null default '{}',
   activo boolean not null default true
 );
 
@@ -70,9 +82,12 @@ end $$;
 
 -- 6. CREAR PEDIDO --------------------------------------------------------
 -- Unica forma en que un visitante puede crear un pedido.
--- p_items: [{"producto_id":1,"cantidad":2,"quitar":["cebolla"],"extras":["Queso"]}]
+-- p_items: lista de lineas, cada una asi (solo producto_id y cantidad son obligatorios):
+--   {"producto_id":1, "cantidad":2, "quitar":["cebolla"], "extras":["Queso"],
+--    "aderezos":["Mayonesa"], "sabor":"Coca-Cola", "presentacion":"Docena",
+--    "rellenos":{"Carne":8,"Pollo":4}}
 -- El total lo calcula la base con sus precios: el del navegador no se usa.
-create function crear_pedido(p_codigo_mesa text, p_items jsonb, p_metodo_pago text)
+create or replace function crear_pedido(p_codigo_mesa text, p_items jsonb, p_metodo_pago text)
 returns int
 language plpgsql security definer set search_path = public as $$
 declare
@@ -83,6 +98,12 @@ declare
   v_quitar text[];
   v_extras_pedidos text[];
   v_extras jsonb;
+  v_aderezos text[];
+  v_sabor text;
+  v_presentacion jsonb;
+  v_unidades int;
+  v_rellenos jsonb;
+  v_base numeric(10,2);
   v_unitario numeric(10,2);
   v_items_final jsonb := '[]';
   v_total numeric(10,2) := 0;
@@ -137,7 +158,58 @@ begin
       raise exception 'Extra invalido para %', v_producto.nombre;
     end if;
 
-    select v_producto.precio + coalesce(sum((e->>'precio')::numeric), 0) into v_unitario
+    -- Aderezos y salsas: gratis, solo los que ofrece el producto.
+    v_aderezos := array(select jsonb_array_elements_text(coalesce(v_item->'aderezos', '[]')));
+    if not v_aderezos <@ v_producto.aderezos then
+      raise exception 'Aderezo invalido para %', v_producto.nombre;
+    end if;
+
+    -- Sabor: si el producto tiene sabores, hay que elegir uno de la lista.
+    v_sabor := v_item->>'sabor';
+    if cardinality(v_producto.sabores) > 0 then
+      if v_sabor is null or not v_sabor = any(v_producto.sabores) then
+        raise exception 'Elegi un sabor valido para %', v_producto.nombre;
+      end if;
+    elsif v_sabor is not null then
+      raise exception 'Sabor invalido para %', v_producto.nombre;
+    end if;
+
+    -- Presentacion (unidad, media docena, docena): si el producto tiene, define precio y unidades.
+    v_base := v_producto.precio;
+    v_unidades := 1;
+    v_presentacion := null;
+    if jsonb_array_length(v_producto.presentaciones) > 0 then
+      select p into v_presentacion from jsonb_array_elements(v_producto.presentaciones) p
+      where p->>'nombre' = v_item->>'presentacion';
+      if v_presentacion is null then
+        raise exception 'Elegi una presentacion valida para %', v_producto.nombre;
+      end if;
+      v_base := (v_presentacion->>'precio')::numeric;
+      v_unidades := (v_presentacion->>'unidades')::int;
+    elsif v_item->>'presentacion' is not null then
+      raise exception 'Presentacion invalida para %', v_producto.nombre;
+    end if;
+
+    -- Rellenos: {"Carne":8,"Pollo":4}. Tienen que sumar las unidades de la presentacion.
+    v_rellenos := null;
+    if cardinality(v_producto.rellenos) > 0 then
+      v_rellenos := v_item->'rellenos';
+      if coalesce(jsonb_typeof(v_rellenos), 'null') <> 'object'
+         or exists (select 1 from jsonb_each_text(v_rellenos) r
+                    where not r.key = any(v_producto.rellenos) or r.value !~ '^[0-9]{1,3}$') then
+        raise exception 'Relleno invalido para %', v_producto.nombre;
+      end if;
+      if (select coalesce(sum(r.value::int), 0) from jsonb_each_text(v_rellenos) r) <> v_unidades then
+        raise exception 'Los rellenos de % tienen que sumar %', v_producto.nombre, v_unidades;
+      end if;
+      -- Se guardan solo los rellenos elegidos (sin los que quedaron en 0).
+      select jsonb_object_agg(r.key, r.value::int) into v_rellenos
+      from jsonb_each_text(v_rellenos) r where r.value::int > 0;
+    elsif coalesce(jsonb_typeof(v_item->'rellenos'), 'null') <> 'null' then
+      raise exception 'Relleno invalido para %', v_producto.nombre;
+    end if;
+
+    select v_base + coalesce(sum((e->>'precio')::numeric), 0) into v_unitario
     from jsonb_array_elements(v_extras) e;
 
     v_total := v_total + v_unitario * v_cantidad;
@@ -145,8 +217,12 @@ begin
       'producto_id', v_producto.id,
       'nombre', v_producto.nombre,
       'cantidad', v_cantidad,
+      'presentacion', v_presentacion->>'nombre',
+      'sabor', v_sabor,
+      'rellenos', v_rellenos,
       'quitar', to_jsonb(v_quitar),
       'extras', v_extras,
+      'aderezos', to_jsonb(v_aderezos),
       'precio_unitario', v_unitario,
       'subtotal', v_unitario * v_cantidad
     );
