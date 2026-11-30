@@ -311,3 +311,9 @@ input[type=email], input[type=password], input[type=date] {
   body, .panel main { background: #fff; padding: 0; }
   .tabla { font-size: 11px; }
 }
+
+/* Stock (stock.html): una fila por producto con su casilla de "Sin stock". */
+.stock { max-width: 40rem; margin-top: .75rem; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 1rem; }
+.stock li:last-child .opcion { border-bottom: none; }
+.stock small { display: block; color: var(--gris); font-size: .85rem; }
+.stock .opcion:has(input:checked) .texto-opcion { color: var(--error); font-weight: 600; }

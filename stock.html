@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F2328">
+  <title>Caja - Stock</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/stock.js"></script>
+</head>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Caja</h1>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html">Pedidos</a>
+      <a href="stock.html" aria-current="page">Stock</a>
+      <a href="ventas.html">Ventas</a>
+      <a href="qr.html">QR de mesas</a>
+    </nav>
+  </header>
+
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
+  <main>
+    <p id="ayuda" class="nota" hidden>Marcá lo que se terminó: el cliente lo ve como "Sin stock" y no lo puede pedir.</p>
+    <ul id="productos" class="stock"></ul>
+  </main>
+</body>
+</html>

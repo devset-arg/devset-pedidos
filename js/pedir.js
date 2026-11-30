@@ -53,9 +53,11 @@ function precioDesde(p) {
   return 'Desde ' + pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
 }
 
-// El "+" tomate. Si el producto tiene foto, va sobre la esquina de la foto.
+// El "+" tomate (o "Sin stock"). Si el producto tiene foto, va sobre la esquina de la foto.
 function fotoYMas(p) {
-  const mas = el('span', { className: 'mas' }, icono('mas'));
+  const mas = p.sin_stock
+    ? el('span', { className: 'agotado' }, 'Sin stock')
+    : el('span', { className: 'mas' }, icono('mas'));
   if (!p.foto_url) return mas;
   return el('span', { className: 'foto' },
     el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: 104, height: 104 }), mas);
@@ -69,7 +71,7 @@ function dibujarMenu() {
   // Van en el mismo orden en que se escribieron en config.
   const elegidos = destacados
     .map((id) => productos.find((p) => p.id === id))
-    .filter((p) => p && p.foto_url);
+    .filter((p) => p && p.foto_url && !p.sin_stock);
   $('destacados').hidden = elegidos.length < 2;
   $('destacados').replaceChildren(...elegidos.map((p) =>
     el('button', { className: 'destacado', onclick: () => abrirHoja(p), ariaLabel: `${p.nombre}, ${precioDesde(p)}. Agregar` },
@@ -82,7 +84,10 @@ function dibujarMenu() {
   $('secciones').replaceChildren(...categorias.map((cat, i) => el('section', { className: 'categoria', id: 'cat-' + i },
     el('h2', {}, cat),
     el('div', { className: 'productos' }, ...productos.filter((p) => p.categoria === cat).map((p) =>
-      el('button', { className: 'producto', onclick: () => abrirHoja(p), ariaLabel: `${p.nombre}, ${precioDesde(p)}. Agregar` },
+      el('button', {
+        className: 'producto', onclick: () => abrirHoja(p), disabled: p.sin_stock,
+        ariaLabel: p.sin_stock ? `${p.nombre}, sin stock` : `${p.nombre}, ${precioDesde(p)}. Agregar`,
+      },
         el('span', { className: 'info' },
           el('span', { className: 'nombre' }, p.nombre),
           p.descripcion ? el('span', { className: 'descripcion' }, p.descripcion) : '',

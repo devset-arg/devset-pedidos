@@ -156,6 +156,22 @@ begin
   raise notice 'OK: la cajera rota los codigos, el visitante no';
 end $$;
 
+-- 8. Sin stock: la cajera lo marca, el visitante no; la base rechaza el pedido.
+insert into mesas (nombre, codigo) values ('Prueba F', 'prueba-f');
+set local role anon;
+select pg_temp.debe_fallar($$ update productos set sin_stock = true where id = 9001 $$, '42501');
+reset role;
+set local role authenticated;
+update productos set sin_stock = true where id = 9001;
+select pg_temp.debe_fallar($$ update productos set precio = 1 where id = 9001 $$, '42501');
+reset role;
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-f', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') $$, 'Sin stock');
+do $$
+begin
+  assert (select precio from productos where id = 9001) = 6500, 'FALLO: la cajera cambio el precio';
+  raise notice 'OK: sin stock lo marca la cajera y la base rechaza el pedido';
+end $$;
+
 -- Supabase no muestra los NOTICE, solo el ultimo resultado: por eso esta fila.
 select 'TODAS LAS PRUEBAS OK' as resultado;
 
