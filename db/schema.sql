@@ -44,7 +44,8 @@ create table productos (
   sabores text[] not null default '{}',
   presentaciones jsonb not null default '[]',
   rellenos text[] not null default '{}',
-  activo boolean not null default true
+  activo boolean not null default true,  -- false: no aparece en el menu (ya no se vende)
+  sin_stock boolean not null default false -- true: aparece como "Sin stock" y no se puede pedir
 );
 
 -- 4. PEDIDOS -------------------------------------------------------------
@@ -243,6 +244,26 @@ language sql security definer set search_path = public as $$
   update mesas set codigo = left(md5(gen_random_uuid()::text), 10) where true;
 $$;
 
+-- 6c. SIN STOCK ------------------------------------------------------------
+-- Si un pedido trae un producto sin stock, la base lo rechaza (aunque el menu del
+-- cliente se haya cargado antes de que la cajera lo marcara en stock.html).
+create function rechazar_sin_stock() returns trigger
+language plpgsql as $$
+declare v_nombres text;
+begin
+  select string_agg(p.nombre, ', ') into v_nombres
+  from jsonb_array_elements(new.items) i
+  join productos p on p.id = (i->>'producto_id')::int
+  where p.sin_stock;
+  if v_nombres is not null then
+    raise exception 'Sin stock: %. Sacalo del pedido.', v_nombres;
+  end if;
+  return new;
+end $$;
+
+create trigger pedidos_sin_stock before insert on pedidos
+  for each row execute function rechazar_sin_stock();
+
 -- 7. PERMISOS (Row Level Security) ---------------------------------------
 -- anon = cualquier visitante con la clave publica.
 -- authenticated = la cajera logueada. IMPORTANTE: desactivar el registro de
@@ -257,6 +278,7 @@ create policy "todos leen productos activos" on productos for select to anon, au
 create policy "caja lee mesas" on mesas for select to authenticated using (true);
 create policy "caja lee pedidos" on pedidos for select to authenticated using (true);
 create policy "caja cambia pedidos" on pedidos for update to authenticated using (true);
+create policy "caja cambia stock" on productos for update to authenticated using (true);
 
 -- Permisos sobre las tablas, escritos explicitos: segun el proyecto, Supabase
 -- da todos los permisos a anon o no da ninguno. Asi queda igual en los dos casos.
@@ -265,6 +287,7 @@ revoke all on config, mesas, productos, pedidos from anon, authenticated;
 grant select on config, productos to anon, authenticated;
 grant select on mesas, pedidos to authenticated;
 grant update (estado) on pedidos to authenticated;
+grant update (sin_stock) on productos to authenticated; -- solo el stock, no precios ni nombres
 
 -- Las funciones: crear_pedido para todos, vencer_pedidos solo la caja.
 -- Supabase da permiso a anon en cada funcion nueva, por eso se lo sacamos explicito.

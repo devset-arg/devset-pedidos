@@ -48,6 +48,9 @@ Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
   Solo en la base de prueba: también `db/cambios/03-ejemplos-opciones.sql`, que carga opciones de ejemplo.
 - Fotos de demo y destacados (solo base de prueba): correr **`db/cambios/04-fotos-demo.sql`** una vez.
   Pone acentos al menú de prueba, las fotos de `img/demo/` y los destacados del carrusel (`config` > `destacados`).
+- **Stock** (link arriba en la caja): la cajera marca lo que se terminó. El cliente lo ve como "Sin stock" y no lo puede pedir.
+  Proyecto que ya tenía el schema anterior: correr **`db/cambios/05-sin-stock.sql`** una vez.
+  `activo = false` sigue sirviendo para sacar un producto del menú del todo.
 - Columnas de `productos` (se editan en Table Editor; si una lista queda vacía, esa opción no aparece):
 
   | Columna | Para qué | Ejemplo |
