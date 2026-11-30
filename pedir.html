@@ -3,21 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1F2328">
+  <meta name="theme-color" content="#C8231B">
   <title>Hacé tu pedido</title>
-  <link rel="stylesheet" href="css/estilos.css">
+  <link rel="stylesheet" href="css/pedir.css">
   <script type="module" src="js/pedir.js"></script>
 </head>
 <body>
-  <header class="encabezado" id="encabezado">
+  <div class="cinta"></div>
+  <header class="encabezado">
     <h1 id="nombre-local">Hacé tu pedido</h1>
-    <p>Elegí, confirmá y pagá en caja o por transferencia</p>
+    <p>Pedí desde la mesa, pagá en caja</p>
   </header>
 
-  <p id="aviso" class="aviso error" role="alert" hidden></p>
+  <p id="aviso" class="aviso" role="alert" hidden></p>
 
   <!-- MENU -->
   <div id="vista-menu">
+    <div id="destacados" class="destacados" hidden></div>
     <nav id="categorias" class="categorias" aria-label="Categorías" hidden></nav>
     <main class="menu">
       <p id="cargando" class="vacio">Cargando el menú...</p>
@@ -25,7 +27,7 @@
     </main>
     <div class="barra" id="barra" hidden>
       <button id="ver-carrito" class="principal">
-        <span>Ver pedido <span class="contador" id="contador">0</span></span>
+        <span>Ver pedido<span class="contador" id="contador">0</span></span>
         <span id="total-barra"></span>
       </button>
     </div>
@@ -33,12 +35,10 @@
 
   <!-- CARRITO -->
   <main id="vista-carrito" class="pantalla" hidden>
-    <button id="seguir" class="texto volver">&larr; Seguir pidiendo</button>
+    <button id="seguir" class="texto volver"></button>
     <h2>Tu pedido</h2>
-    <div class="tarjeta">
-      <ul id="lineas" class="lineas"></ul>
-      <div class="fila-total"><span>Total</span><span id="total"></span></div>
-    </div>
+    <ul id="lineas" class="lineas"></ul>
+    <div class="fila-total"><span>Total</span><span id="total"></span></div>
 
     <fieldset class="pagos">
       <legend>¿Cómo vas a pagar?</legend>
@@ -59,23 +59,25 @@
   </main>
 
   <!-- PEDIDO ENVIADO -->
-  <main id="vista-listo" class="pantalla" hidden>
-    <div class="tarjeta listo">
-      <p>Tu número de pedido es</p>
-      <p class="numero" id="numero"></p>
-      <p id="instrucciones"></p>
-      <div class="alias" id="alias-listo" hidden></div>
+  <main id="vista-listo" class="pantalla listo" hidden>
+    <div class="ticket">
+      <div class="cinta"></div>
+      <div class="ticket-cuerpo">
+        <p>Tu número de pedido es</p>
+        <p class="numero" id="numero"></p>
+        <p id="instrucciones"></p>
+        <div class="alias" id="alias-listo" hidden></div>
+      </div>
     </div>
   </main>
 
   <!-- OPCIONES DEL PRODUCTO -->
   <dialog id="hoja" class="hoja" aria-labelledby="hoja-nombre">
+    <button class="cerrar" id="cerrar-hoja" aria-label="Cerrar"></button>
+    <div class="hoja-foto" id="hoja-foto" hidden></div>
     <div class="hoja-cabecera">
-      <div>
-        <h2 id="hoja-nombre"></h2>
-        <p id="hoja-descripcion"></p>
-      </div>
-      <button class="cerrar" id="cerrar-hoja" aria-label="Cerrar">&times;</button>
+      <h2 id="hoja-nombre"></h2>
+      <p id="hoja-descripcion"></p>
     </div>
     <div class="hoja-cuerpo" id="hoja-cuerpo"></div>
     <div class="hoja-pie">

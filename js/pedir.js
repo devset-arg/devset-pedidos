@@ -4,7 +4,7 @@ import {
   validar, precioUnitario, unidadesDe, MAX_POR_LINEA,
 } from './carrito.js';
 import { detalles } from './describir.js';
-import { el, pesos, stepper } from './dom.js';
+import { el, pesos, stepper, icono } from './dom.js';
 
 const API = SUPABASE_URL + '/rest/v1';
 const $ = (id) => document.getElementById(id);
@@ -14,6 +14,7 @@ const CLAVE_GUARDADO = 'carrito:' + codigoMesa;
 let productos = [];
 let carrito = [];
 let alias = '';
+let destacados = []; // id de los productos que van en el carrusel de arriba
 
 // Llama a Supabase. Si falla, tira un error con el mensaje que manda la base.
 async function api(ruta, opciones = {}) {
@@ -52,8 +53,31 @@ function precioDesde(p) {
   return 'Desde ' + pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
 }
 
+// El "+" tomate. Si el producto tiene foto, va sobre la esquina de la foto.
+function fotoYMas(p) {
+  const mas = el('span', { className: 'mas' }, icono('mas'));
+  if (!p.foto_url) return mas;
+  return el('span', { className: 'foto' },
+    el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: 104, height: 104 }), mas);
+}
+
 function dibujarMenu() {
   const categorias = [...new Set(productos.map((p) => p.categoria))];
+
+  // Destacados: tarjetas grandes con foto que se deslizan. Los elige el local en
+  // config > destacados, con los id separados por coma (ej. "3,4,5"). Con menos de 2 no se muestran.
+  // Van en el mismo orden en que se escribieron en config.
+  const elegidos = destacados
+    .map((id) => productos.find((p) => p.id === id))
+    .filter((p) => p && p.foto_url);
+  $('destacados').hidden = elegidos.length < 2;
+  $('destacados').replaceChildren(...elegidos.map((p) =>
+    el('button', { className: 'destacado', onclick: () => abrirHoja(p), ariaLabel: `${p.nombre}, ${precioDesde(p)}. Agregar` },
+      el('img', { src: p.foto_url, alt: '', width: 300, height: 190 }),
+      el('span', { className: 'etiqueta-foto' },
+        el('span', { className: 'nombre' }, p.nombre),
+        el('span', { className: 'precio' }, precioDesde(p))),
+    )));
 
   $('secciones').replaceChildren(...categorias.map((cat, i) => el('section', { className: 'categoria', id: 'cat-' + i },
     el('h2', {}, cat),
@@ -64,8 +88,7 @@ function dibujarMenu() {
           p.descripcion ? el('span', { className: 'descripcion' }, p.descripcion) : '',
           el('span', { className: 'precio' }, precioDesde(p)),
         ),
-        p.foto_url ? el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: 88, height: 88 }) : '',
-        el('span', { className: 'mas', ariaHidden: 'true' }, '+'),
+        fotoYMas(p),
       ))),
   )));
 
@@ -79,7 +102,6 @@ function dibujarMenu() {
     },
   }, cat)));
   $('categorias').firstChild?.setAttribute('aria-current', 'true');
-  document.documentElement.style.setProperty('--alto-encabezado', $('encabezado').offsetHeight + 'px');
 }
 
 // ======================= HOJA DE OPCIONES =======================
@@ -106,12 +128,17 @@ function abrirHoja(producto) {
   hoja = { producto, cantidad: 1, separado: false, opciones: [opcionNueva(producto)] };
   $('hoja-nombre').textContent = producto.nombre;
   $('hoja-descripcion').textContent = producto.descripcion;
+  // Foto grande arriba de la hoja, si el producto tiene.
+  $('hoja-foto').hidden = !producto.foto_url;
+  $('hoja-foto').replaceChildren(producto.foto_url ? el('img', { src: producto.foto_url, alt: '' }) : '');
   dibujarHoja();
   $('hoja').showModal();
-  $('hoja-cuerpo').scrollTop = 0;
+  $('hoja').scrollTop = 0;
 }
 
+$('cerrar-hoja').append(icono('cerrar'));
 $('cerrar-hoja').onclick = () => $('hoja').close();
+$('seguir').append(icono('volver'), 'Seguir pidiendo');
 // Tocar afuera de la hoja tambien la cierra.
 $('hoja').addEventListener('click', (e) => { if (e.target === $('hoja')) $('hoja').close(); });
 
@@ -121,7 +148,7 @@ const opcionesPorUnidad = () =>
 
 function dibujarHoja() {
   const { producto, cantidad, separado } = hoja;
-  const scroll = $('hoja-cuerpo').scrollTop;
+  const scroll = $('hoja').scrollTop;
   const cuerpo = [];
 
   if (cantidad > 1 && tieneOpciones(producto)) {
@@ -146,7 +173,7 @@ function dibujarHoja() {
   }
 
   $('hoja-cuerpo').replaceChildren(...cuerpo);
-  $('hoja-cuerpo').scrollTop = scroll;
+  $('hoja').scrollTop = scroll;
 
   $('hoja-cantidad').replaceChildren(stepper(cantidad, 1, MAX_POR_LINEA, (n) => {
     hoja.cantidad = n;
@@ -337,10 +364,11 @@ async function iniciar() {
     let config;
     [productos, config] = await Promise.all([
       api('/productos?select=*&order=id'),
-      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local)'),
+      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados)'),
     ]);
     const valor = (clave) => config.find((c) => c.clave === clave)?.valor ?? '';
     alias = valor('alias_transferencia');
+    destacados = valor('destacados').split(',').map(Number);
     if (valor('nombre_local')) {
       $('nombre-local').textContent = valor('nombre_local');
       document.title = valor('nombre_local') + ' - Hacé tu pedido';
