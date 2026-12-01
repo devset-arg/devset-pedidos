@@ -201,6 +201,18 @@ begin
   raise notice 'OK: pedidos por link con retiro y envio';
 end $$;
 
+-- 9b. Ubicacion del celular en los envios (opcional y con formato fijo).
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Ana', '3815550000', 'San Martin 123', 'x; drop table pedidos') $$, 'Ubicacion invalida');
+do $$
+declare v_envio int; v_retiro int;
+begin
+  v_envio := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Ana', '3815550000', 'San Martin 123', '-26.8241,-65.2226');
+  v_retiro := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Ana', '3815550000', null, '-26.8241,-65.2226');
+  assert (select ubicacion from pedidos where numero = v_envio) = '-26.8241,-65.2226', 'FALLO: no guardo la ubicacion';
+  assert (select ubicacion from pedidos where numero = v_retiro) is null, 'FALLO: guardo ubicacion en un retiro';
+  raise notice 'OK: ubicacion solo en envios';
+end $$;
+
 -- 10. El cliente ve el estado de su pedido (solo con el codigo de su mesa).
 set local role anon;
 do $$

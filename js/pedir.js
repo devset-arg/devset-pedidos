@@ -5,7 +5,7 @@ import {
 } from './carrito.js';
 import { detalles } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
-import { ESTADO_CLIENTE, FINALES } from './estados.js';
+import { textoEstado, FINALES } from './estados.js';
 import { linkWhatsApp } from './mesas.js';
 
 const API = SUPABASE_URL + '/rest/v1';
@@ -21,6 +21,8 @@ let destacados = []; // id de los productos que van en el carrusel de arriba
 let paraLlevar = false; // true: link de Instagram/WhatsApp (retiro o envio), no una mesa
 let costoEnvio = 0;
 let whatsappLocal = '';
+let zonas = []; // localidades con envio (config > zonas_envio); vacio = no se pregunta
+let ubicacion = null; // 'lat,lng' si el cliente la compartio
 
 // Llama a Supabase. Si falla, tira un error con el mensaje que manda la base.
 async function api(ruta, opciones = {}) {
@@ -311,8 +313,9 @@ const totalFinal = () => total(carrito) + (esEnvio() ? costoEnvio : 0);
 
 // El envio se paga por transferencia: sin pago previo no se puede cobrar antes de cocinar.
 function actualizarEntrega() {
-  $('campo-direccion').hidden = !esEnvio();
+  $('datos-envio').hidden = !esEnvio();
   $('direccion').required = esEnvio();
+  $('localidad').required = esEnvio() && zonas.length > 0;
   $('pago-efectivo').disabled = esEnvio();
   if (esEnvio()) document.querySelector('input[name=pago][value=transferencia]').checked = true;
   $('linea-envio').hidden = !esEnvio() || !costoEnvio;
@@ -336,6 +339,25 @@ function dibujarCarrito() {
   )));
   actualizarEntrega();
 }
+
+// Ubicacion del celular (opcional). Si el cliente no da permiso, alcanza con la direccion.
+function estadoUbicacion(texto) { $('estado-ubicacion').textContent = texto; }
+$('ubicacion').onclick = () => {
+  if (!navigator.geolocation) return estadoUbicacion('Tu celular no permite compartir la ubicación. Escribí bien la dirección.');
+  estadoUbicacion('Buscando tu ubicación...');
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      ubicacion = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+      $('ubicacion').textContent = 'Ubicación agregada · Actualizar';
+      estadoUbicacion('Listo. Igual revisá que la dirección esté bien escrita.');
+    },
+    () => estadoUbicacion('No pudimos tomar tu ubicación. No pasa nada: escribí bien la dirección.'),
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
+  );
+};
+
+// La direccion que se guarda lleva la localidad elegida al final.
+const direccionCompleta = () => [$('direccion').value.trim(), $('localidad').value].filter(Boolean).join(', ');
 
 const metodoPago = () => document.querySelector('input[name=pago]:checked').value;
 
@@ -369,7 +391,7 @@ function instrucciones(transferencia, monto) {
 
 $('confirmar').onclick = async () => {
   // Datos del cliente (solo para llevar): el navegador marca lo que falta.
-  if (paraLlevar && !['cliente', 'telefono', 'direccion'].every((id) => $(id).reportValidity())) return;
+  if (paraLlevar && !['cliente', 'telefono', 'localidad', 'direccion'].every((id) => $(id).reportValidity())) return;
   $('confirmar').disabled = true; // evita mandar el pedido dos veces
   avisar('');
   try {
@@ -377,7 +399,8 @@ $('confirmar').onclick = async () => {
     if (paraLlevar) {
       Object.assign(pedido, {
         p_entrega: entrega(), p_cliente: $('cliente').value, p_telefono: $('telefono').value,
-        p_direccion: esEnvio() ? $('direccion').value : null,
+        p_direccion: esEnvio() ? direccionCompleta() : null,
+        p_ubicacion: esEnvio() ? ubicacion : null,
       });
     }
     const numero = await api('/rpc/crear_pedido', { method: 'POST', body: JSON.stringify(pedido) });
@@ -404,6 +427,7 @@ function mostrarTicket({ numero, transferencia, texto }) {
   const wa = paraLlevar && transferencia ? linkWhatsApp(whatsappLocal, `Hola, mando el comprobante del pedido N° ${numero}`) : '';
   $('whatsapp-local').hidden = !wa;
   $('whatsapp-local').href = wa;
+  $('whatsapp-local').textContent = 'Mandar el comprobante por WhatsApp';
   mostrar('vista-listo');
   seguirEstado(numero);
 }
@@ -419,9 +443,17 @@ async function seguirEstado(numero) {
     if (estado === 'listo' && $('estado-pedido').dataset.estado !== 'listo') navigator.vibrate?.(400);
     $('estado-pedido').hidden = false;
     $('estado-pedido').dataset.estado = estado; // para el color
-    $('estado-pedido').textContent = ESTADO_CLIENTE[estado];
+    $('estado-pedido').textContent = textoEstado(estado, paraLlevar);
     if (FINALES.includes(estado)) {
       $('otro-pedido').hidden = false;
+      // Cancelado o vencido en un pedido por link: boton para escribirle al local.
+      const wa = paraLlevar && estado !== 'entregado'
+        ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido N° ${numero}`) : '';
+      if (wa) {
+        $('whatsapp-local').href = wa;
+        $('whatsapp-local').textContent = 'Escribinos por WhatsApp';
+      }
+      $('whatsapp-local').hidden = !wa;
       return;
     }
   } catch {
@@ -446,7 +478,7 @@ async function iniciar() {
     let config;
     [productos, config, paraLlevar] = await Promise.all([
       api('/productos?select=*&order=id'),
-      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados,costo_envio,whatsapp_local)'),
+      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados,costo_envio,whatsapp_local,zonas_envio)'),
       api('/rpc/es_para_llevar', { method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa }) }),
     ]);
     if (paraLlevar === null) {
@@ -462,7 +494,20 @@ async function iniciar() {
       $('entrega').hidden = false;
       $('bajada').textContent = 'Pedí para retirar o con envío';
       $('texto-efectivo').textContent = 'Pagás en la caja al retirar';
-      if (costoEnvio) $('texto-envio').textContent = `Envío ${pesos.format(costoEnvio)} · se paga por transferencia`;
+      zonas = valor('zonas_envio').split(',').map((z) => z.trim()).filter(Boolean);
+      const lista = new Intl.ListFormat('es', { type: 'conjunction' }).format(zonas); // "A, B y C"
+      $('texto-envio').textContent = [
+        zonas.length ? `Solo a ${lista}` : '',
+        costoEnvio ? `Envío ${pesos.format(costoEnvio)}` : '',
+        'se paga por transferencia',
+      ].filter(Boolean).join(' · ');
+      if (zonas.length) {
+        $('zonas').hidden = false;
+        $('zonas').textContent = `Hacemos envíos solo a ${lista}.`;
+        $('campo-localidad').hidden = false;
+        $('localidad').replaceChildren(el('option', { value: '' }, 'Elegí tu localidad'),
+          ...zonas.map((z) => el('option', { value: z }, z)));
+      }
     }
     if (valor('nombre_local')) {
       $('nombre-local').textContent = valor('nombre_local');

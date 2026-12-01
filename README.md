@@ -82,6 +82,11 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
   - Retiro: paga en efectivo al llegar o por transferencia. Envío: solo transferencia (no se cocina sin pago).
   - `config` > `costo_envio`: se suma al total de los envíos (`0` = no se cobra).
   - `config` > `whatsapp_local`: celular del local (ej. `3815551234`). Si está, el cliente ve un botón para mandar el comprobante.
+  - `config` > `zonas_envio`: localidades con envío separadas por coma (ej. `Yerba Buena, San Miguel de Tucumán`).
+    El cliente las ve en la página y tiene que elegir una. Vacío = no se pregunta localidad.
+    Proyecto que ya tenía la migración 06: correr **`db/cambios/07-parte1-ubicacion-zonas.sql`** y después **`07-parte2-crear-pedido.sql`**.
+  - En los envíos el cliente puede compartir su ubicación (opcional). En la caja aparece "Ver ubicación en el mapa".
+  - Si la caja cancela un pedido por link, el cliente ve "Escribinos por WhatsApp" con un botón al número del local.
   - En la caja, el celular del cliente abre WhatsApp para avisarle o pedirle el comprobante.
 - **Estado del pedido.** Después de pedir, el celular del cliente muestra "Esperando el pago", "Lo estamos preparando",
   "¡Tu pedido está listo!"... Se actualiza cada 15 s y sigue ahí aunque recargue la página.
