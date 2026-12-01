@@ -10,7 +10,7 @@ function avisar(texto) {
 }
 
 async function dibujar() {
-  const { data, error } = await sb.from('productos').select('id, nombre, categoria, sin_stock').order('categoria').order('nombre');
+  const { data, error } = await sb.from('productos').select('id, nombre, categoria, sin_stock').eq('activo', true).order('categoria').order('nombre');
   if (error) return avisar('No se pudieron cargar los productos. Probá de nuevo.');
 
   $('ayuda').hidden = false;

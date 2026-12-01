@@ -21,11 +21,32 @@ export const NOMBRE_ESTADO = {
   cancelado: 'Cancelado', vencido: 'Vencido',
 };
 
-// Numeros de pedidos 'nuevo' que no estaban en la carga anterior (para que suene el aviso).
+// Numeros de pedidos en ese estado que no estaban en la carga anterior (para que suene el aviso).
 // En la primera carga (anteriores = null) no avisa, para no sonar por todo lo que ya habia.
-export function pedidosNuevos(anteriores, pedidos) {
+// La caja avisa por los 'nuevo'; la cocina, por los 'pagado'.
+export function pedidosNuevos(anteriores, pedidos, estado = 'nuevo') {
   if (anteriores === null) return [];
-  return pedidos.filter((p) => p.estado === 'nuevo' && !anteriores.has(p.numero)).map((p) => p.numero);
+  return pedidos.filter((p) => p.estado === estado && !anteriores.has(p.numero)).map((p) => p.numero);
+}
+
+// Lo que ve el cliente en su celular mientras espera.
+export const ESTADO_CLIENTE = {
+  nuevo: 'Esperando el pago',
+  pagado: 'Pago confirmado: lo estamos preparando',
+  listo: '¡Tu pedido está listo!',
+  entregado: 'Entregado. ¡Que lo disfrutes!',
+  cancelado: 'Pedido cancelado. Consultá en caja.',
+  vencido: 'Venció porque no se pagó a tiempo. Podés hacer otro pedido.',
+};
+
+// Estados que ya no cambian: el celular deja de consultar.
+export const FINALES = ['entregado', 'cancelado', 'vencido'];
+
+// "Mesa 2", "Retira" o "Envío": a donde va el pedido (para caja y cocina).
+export function dondeVa(p) {
+  if (p.entrega === 'retiro') return 'Retira';
+  if (p.entrega === 'envio') return 'Envío';
+  return p.mesas?.nombre ?? '';
 }
 
 export function minutosDesde(fechaISO, ahora = Date.now()) {

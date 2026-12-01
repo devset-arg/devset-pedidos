@@ -1,8 +1,9 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
-import { COLUMNAS, ACCIONES, pedidosNuevos, minutosDesde } from './estados.js';
+import { COLUMNAS, ACCIONES, pedidosNuevos, minutosDesde, dondeVa } from './estados.js';
+import { linkWhatsApp } from './mesas.js';
 import { detalles } from './describir.js';
-import { el, pesos } from './dom.js';
+import { el, pesos, sonar } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,22 +17,11 @@ function avisar(texto) {
   $('aviso').hidden = !texto;
 }
 
-// Pitido corto con el parlante, sin archivos de audio.
-function sonar() {
-  const ctx = new AudioContext();
-  const osc = ctx.createOscillator();
-  osc.frequency.value = 880;
-  osc.connect(ctx.destination);
-  osc.start();
-  osc.stop(ctx.currentTime + 0.3);
-  osc.onended = () => ctx.close();
-}
-
 // ---------- Pedidos ----------
 async function cargar() {
   await sb.rpc('vencer_pedidos'); // los 'nuevo' sin pagar hace mucho pasan a 'vencido'
   const { data, error } = await sb.from('pedidos')
-    .select('numero, estado, items, total, metodo_pago, creado, mesas(nombre)')
+    .select('numero, estado, items, total, metodo_pago, creado, entrega, cliente, telefono, direccion, costo_envio, mesas(nombre)')
     .in('estado', COLUMNAS.map((c) => c.estado))
     .order('numero');
   if (error) {
@@ -70,9 +60,11 @@ function tarjeta(p) {
   return el('article', { className: 'pedido' },
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
-      el('span', { className: 'mesa' }, p.mesas.nombre)),
+      el('span', { className: 'mesa' }, dondeVa(p))),
     el('p', { className: 'meta' },
-      `${pesos.format(p.total)} · ${p.metodo_pago} · hace ${minutosDesde(p.creado)} min`),
+      `${pesos.format(p.total)}${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
+      + ` · ${p.metodo_pago} · hace ${minutosDesde(p.creado)} min`),
+    p.cliente ? datosCliente(p) : '',
     el('ul', {}, ...p.items.map((i) => el('li', {},
       el('strong', {}, `${i.cantidad} x ${i.nombre}`),
       detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''))),
@@ -82,6 +74,15 @@ function tarjeta(p) {
         onclick: () => cambiarEstado(p.numero, a.estado),
       }, a.texto))),
   );
+}
+
+// Pedidos por link: a quien se le entrega. El telefono abre WhatsApp para avisarle o pedirle el comprobante.
+function datosCliente(p) {
+  const wa = linkWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`);
+  return el('p', { className: 'cliente' },
+    el('strong', {}, p.cliente), ' · ',
+    el('a', wa ? { href: wa, target: '_blank', rel: 'noopener' } : { href: 'tel:' + p.telefono }, p.telefono),
+    p.direccion ? el('span', { className: 'detalle' }, p.direccion) : '');
 }
 
 async function cambiarEstado(numero, estado) {

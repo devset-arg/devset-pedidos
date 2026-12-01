@@ -8,6 +8,17 @@ export function el(tag, props = {}, ...hijos) {
   return nodo;
 }
 
+// Pitido corto con el parlante, sin archivos de audio (caja y cocina).
+export function sonar() {
+  const ctx = new AudioContext();
+  const osc = ctx.createOscillator();
+  osc.frequency.value = 880;
+  osc.connect(ctx.destination);
+  osc.start();
+  osc.stop(ctx.currentTime + 0.3);
+  osc.onended = () => ctx.close();
+}
+
 export const pesos = new Intl.NumberFormat('es-AR', {
   style: 'currency', currency: 'ARS', minimumFractionDigits: 0, maximumFractionDigits: 0,
 });

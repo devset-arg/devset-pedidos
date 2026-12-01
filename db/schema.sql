@@ -12,14 +12,18 @@ create table config (
 insert into config (clave, valor) values
   ('nombre_local', 'Local de prueba'),
   ('alias_transferencia', 'alias.de.prueba'),
-  ('minutos_vencimiento', '30');
+  ('minutos_vencimiento', '30'),
+  ('costo_envio', '0'),     -- se suma al total de los envios
+  ('whatsapp_local', '');   -- celular del local para recibir comprobantes, ej. 5493815551234
 
 -- 2. MESAS ---------------------------------------------------------------
 -- El codigo va dentro del QR. Es aleatorio para que no se pueda adivinar otra mesa.
 create table mesas (
   id serial primary key,
   nombre text not null unique,
-  codigo text not null unique default left(md5(gen_random_uuid()::text), 10)
+  codigo text not null unique default left(md5(gen_random_uuid()::text), 10),
+  -- true: mesa especial para pedidos por link (retiro o envio). Su codigo no rota.
+  para_llevar boolean not null default false
 );
 
 -- 3. PRODUCTOS -----------------------------------------------------------
@@ -60,7 +64,13 @@ create table pedidos (
   metodo_pago text not null check (metodo_pago in ('efectivo', 'transferencia')),
   estado text not null default 'nuevo'
     check (estado in ('nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido')),
-  creado timestamptz not null default now()
+  creado timestamptz not null default now(),
+  -- Solo en pedidos por link: como se entrega y a quien (datos minimos).
+  entrega text not null default 'mesa' check (entrega in ('mesa', 'retiro', 'envio')),
+  cliente text,
+  telefono text,
+  direccion text,
+  costo_envio numeric(10,2) not null default 0
 );
 
 -- 5. VENCER PEDIDOS SIN PAGAR --------------------------------------------
@@ -87,12 +97,19 @@ end $$;
 --   {"producto_id":1, "cantidad":2, "quitar":["cebolla"], "extras":["Queso"],
 --    "aderezos":["Mayonesa"], "sabor":"Coca-Cola", "presentacion":"Docena",
 --    "rellenos":{"Carne":8,"Pollo":4}}
+-- Pedidos por link (mesa con para_llevar): ademas p_entrega ('retiro' o 'envio'),
+-- p_cliente, p_telefono y, si es envio, p_direccion. En una mesa normal se ignoran.
 -- El total lo calcula la base con sus precios: el del navegador no se usa.
-create or replace function crear_pedido(p_codigo_mesa text, p_items jsonb, p_metodo_pago text)
+create or replace function crear_pedido(
+  p_codigo_mesa text, p_items jsonb, p_metodo_pago text,
+  p_entrega text default 'mesa', p_cliente text default null,
+  p_telefono text default null, p_direccion text default null)
 returns int
 language plpgsql security definer set search_path = public as $$
 declare
   v_mesa_id int;
+  v_para_llevar boolean;
+  v_envio numeric(10,2) := 0;
   v_item jsonb;
   v_producto productos;
   v_cantidad int;
@@ -111,7 +128,7 @@ declare
   v_numero int;
 begin
   -- Mesa: tiene que existir. "for update" evita dos pedidos a la vez en la misma mesa.
-  select id into v_mesa_id from mesas where codigo = p_codigo_mesa for update;
+  select id, para_llevar into v_mesa_id, v_para_llevar from mesas where codigo = p_codigo_mesa for update;
   if v_mesa_id is null then
     raise exception 'Mesa inexistente';
   end if;
@@ -125,11 +142,44 @@ begin
     raise exception 'El pedido tiene que tener entre 1 y 30 productos';
   end if;
 
-  -- Un pedido abierto por mesa. Primero vencemos los viejos para que no bloqueen.
-  perform vencer_pedidos();
-  if exists (select 1 from pedidos
-             where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
-    raise exception 'Esta mesa ya tiene un pedido en curso. Consulta en caja.';
+  perform vencer_pedidos(); -- los viejos sin pagar no bloquean la mesa
+
+  if v_para_llevar then
+    -- Pedido por link: se piden los datos minimos para avisar y entregar.
+    if p_entrega is null or p_entrega not in ('retiro', 'envio') then
+      raise exception 'Elegi retiro o envio';
+    end if;
+    p_cliente := btrim(p_cliente);
+    if coalesce(length(p_cliente), 0) not between 2 and 60 then
+      raise exception 'Escribi tu nombre';
+    end if;
+    p_telefono := regexp_replace(coalesce(p_telefono, ''), '[^0-9]', '', 'g'); -- solo numeros
+    if length(p_telefono) not between 8 and 15 then
+      raise exception 'Telefono invalido';
+    end if;
+    if p_entrega = 'envio' then
+      p_direccion := btrim(p_direccion);
+      if coalesce(length(p_direccion), 0) not between 5 and 200 then
+        raise exception 'Escribi la direccion del envio';
+      end if;
+      -- Sin pago previo un envio no se puede cobrar antes de cocinar.
+      if p_metodo_pago <> 'transferencia' then
+        raise exception 'Los envios se pagan por transferencia';
+      end if;
+      select coalesce(max(valor::numeric), 0) into v_envio from config where clave = 'costo_envio';
+    else
+      p_direccion := null;
+    end if;
+  else
+    p_entrega := 'mesa';
+    p_cliente := null;
+    p_telefono := null;
+    p_direccion := null;
+    -- Un pedido abierto por mesa (en la de "para llevar" hay muchos a la vez).
+    if exists (select 1 from pedidos
+               where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
+      raise exception 'Esta mesa ya tiene un pedido en curso. Consulta en caja.';
+    end if;
   end if;
 
   for v_item in select * from jsonb_array_elements(p_items) loop
@@ -229,8 +279,9 @@ begin
     );
   end loop;
 
-  insert into pedidos (mesa_id, items, total, metodo_pago)
-  values (v_mesa_id, v_items_final, v_total, p_metodo_pago)
+  insert into pedidos (mesa_id, items, total, metodo_pago, entrega, cliente, telefono, direccion, costo_envio)
+  values (v_mesa_id, v_items_final, v_total + v_envio, p_metodo_pago,
+          p_entrega, p_cliente, p_telefono, p_direccion, v_envio)
   returning numero into v_numero;
 
   return v_numero;
@@ -239,9 +290,10 @@ end $$;
 -- 6b. ROTAR CODIGOS DE LOS QR ---------------------------------------------
 -- Cambia el codigo de todas las mesas: los QR viejos (o sus fotos) dejan de servir.
 -- Hacerlo con el local cerrado y reimprimir los QR desde qr.html.
+-- No toca la mesa "Para llevar": su link esta publicado en redes.
 create function rotar_codigos() returns void
 language sql security definer set search_path = public as $$
-  update mesas set codigo = left(md5(gen_random_uuid()::text), 10) where true;
+  update mesas set codigo = left(md5(gen_random_uuid()::text), 10) where not para_llevar;
 $$;
 
 -- 6c. SIN STOCK ------------------------------------------------------------
@@ -264,6 +316,46 @@ end $$;
 create trigger pedidos_sin_stock before insert on pedidos
   for each row execute function rechazar_sin_stock();
 
+-- 6d. PEDIDOS POR LINK Y ESTADO PARA EL CLIENTE ------------------------
+-- La pagina del cliente pregunta si el link es de una mesa o de "para llevar".
+-- Devuelve null si el codigo no existe.
+create function es_para_llevar(p_codigo_mesa text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select para_llevar from mesas where codigo = p_codigo_mesa;
+$$;
+
+-- El cliente consulta como va su pedido. Solo devuelve el estado (ni items ni datos).
+create function estado_pedido(p_codigo_mesa text, p_numero int) returns text
+language sql stable security definer set search_path = public as $$
+  select p.estado from pedidos p join mesas m on m.id = p.mesa_id
+  where m.codigo = p_codigo_mesa and p.numero = p_numero;
+$$;
+
+-- 6e. EL MENU LO CAMBIA EL DUENO ---------------------------------------
+-- DUENO: puede cambiar el menu. Se marca en Supabase con este SQL (una vez por cuenta):
+--   update auth.users set raw_app_meta_data = raw_app_meta_data || '{"rol":"dueno"}'
+--   where email = 'EMAIL_DEL_DUENO';
+-- Despues tiene que salir y volver a ingresar. La cajera no puede cambiarse el rol.
+create function es_dueno() returns boolean
+language sql stable as $$
+  select coalesce(auth.jwt()->'app_metadata'->>'rol', '') = 'dueno';
+$$;
+
+-- La cajera solo puede cambiar sin_stock; el resto del producto, solo el dueno.
+-- (Desde Table Editor se puede todo: ahi el rol no es "authenticated".)
+create function solo_dueno_cambia_menu() returns trigger
+language plpgsql as $$
+begin
+  if current_user = 'authenticated' and not es_dueno()
+     and to_jsonb(new) - 'sin_stock' <> to_jsonb(old) - 'sin_stock' then
+    raise exception 'Solo el dueno puede cambiar el menu' using errcode = '42501';
+  end if;
+  return new;
+end $$;
+
+create trigger productos_solo_dueno before update on productos
+  for each row execute function solo_dueno_cambia_menu();
+
 -- 7. PERMISOS (Row Level Security) ---------------------------------------
 -- anon = cualquier visitante con la clave publica.
 -- authenticated = la cajera logueada. IMPORTANTE: desactivar el registro de
@@ -279,6 +371,8 @@ create policy "caja lee mesas" on mesas for select to authenticated using (true)
 create policy "caja lee pedidos" on pedidos for select to authenticated using (true);
 create policy "caja cambia pedidos" on pedidos for update to authenticated using (true);
 create policy "caja cambia stock" on productos for update to authenticated using (true);
+create policy "caja lee todo el menu" on productos for select to authenticated using (true);
+create policy "dueno agrega productos" on productos for insert to authenticated with check (es_dueno());
 
 -- Permisos sobre las tablas, escritos explicitos: segun el proyecto, Supabase
 -- da todos los permisos a anon o no da ninguno. Asi queda igual en los dos casos.
@@ -287,13 +381,21 @@ revoke all on config, mesas, productos, pedidos from anon, authenticated;
 grant select on config, productos to anon, authenticated;
 grant select on mesas, pedidos to authenticated;
 grant update (estado) on pedidos to authenticated;
-grant update (sin_stock) on productos to authenticated; -- solo el stock, no precios ni nombres
+grant update (sin_stock) on productos to authenticated;
+-- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
+grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
+              sabores, presentaciones, rellenos, activo, sin_stock),
+      update (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
+              sabores, presentaciones, rellenos, activo)
+  on productos to authenticated;
+grant usage on sequence productos_id_seq to authenticated;
 
 -- Las funciones: crear_pedido para todos, vencer_pedidos solo la caja.
 -- Supabase da permiso a anon en cada funcion nueva, por eso se lo sacamos explicito.
-revoke execute on function crear_pedido(text, jsonb, text) from public;
+revoke execute on function crear_pedido(text, jsonb, text, text, text, text, text) from public;
 revoke execute on function vencer_pedidos() from public, anon;
-grant execute on function crear_pedido(text, jsonb, text) to anon, authenticated;
+grant execute on function crear_pedido(text, jsonb, text, text, text, text, text) to anon, authenticated;
+grant execute on function es_para_llevar(text), estado_pedido(text, int) to anon, authenticated;
 grant execute on function vencer_pedidos() to authenticated;
 revoke execute on function rotar_codigos() from public, anon;
 grant execute on function rotar_codigos() to authenticated;

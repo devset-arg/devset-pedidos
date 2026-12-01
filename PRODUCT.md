@@ -30,9 +30,10 @@ No es una app de delivery ni una carta digital genérica: está hecha para el ci
 - **Flujo de caja:** login → tablero en tres columnas: Por cobrar (`nuevo`) → En cocina (`pagado`) → Listos (`listo`) → entregado. Indicador "En vivo" o "Sin tiempo real" (en ese caso refresca cada 30 s).
 - **Ventas del día:** elige un día, suma solo lo cobrado, separado por efectivo y transferencia. Se imprime.
 - **QR de mesas:** una tarjeta por mesa para imprimir (Ctrl+P). Rotar códigos invalida los QR viejos; se hace con el local cerrado.
-- **Cocina:** cómo se entera de lo que tiene que preparar **todavía no está definido** (pantalla propia, la de caja, o aviso de la cajera).
+- **Cocina:** pantalla propia (`cocina.html`) con solo lo cobrado (`pagado`) y el botón Listo.
+- **Para llevar:** link fijo (mesa `para_llevar`) para Instagram/WhatsApp; retiro o envío, con nombre y celular. El cliente ve el estado de su pedido en el celular.
 - **Señal:** el cliente puede estar con poca señal; si Supabase no responde o el QR no trae mesa, la página dice "Pedí en caja".
-- Menú, precios, alias y nombre del local se cambian en Supabase > Table Editor, no desde la interfaz.
+- Menú y precios: los cambia el dueño en `menu.html` (cuenta con rol dueño). Alias y nombre del local: Supabase > Table Editor.
 
 ## Capabilities and Constraints
 
