@@ -44,9 +44,20 @@ async function listo(numero) {
   cargar();
 }
 
+// Sin sesion: link para ingresar en la caja. Al volver a esta pestaña arranca sola, sin recargar.
+function pedirIngreso() {
+  $('aviso').hidden = false;
+  $('aviso').replaceChildren('Primero ingresá en la caja: ',
+    el('a', { href: 'caja.html' }, 'ir a ingresar'), '. Después volvé a esta pestaña y se actualiza sola.');
+}
+
 // Igual que la caja: tiempo real y, por las dudas, recarga cada 30 s.
+let iniciada = false;
 async function iniciar() {
-  if (!(await haySesion())) return avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
+  if (iniciada) return;
+  if (!(await haySesion())) return pedirIngreso();
+  if (iniciada) return; // otra llamada arranco mientras se esperaba la sesion
+  iniciada = true;
   await cargar();
   sb.channel('cocina')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, cargar)
@@ -56,4 +67,7 @@ async function iniciar() {
   setInterval(cargar, 30000);
 }
 
+// Se reintenta al iniciar sesion (aunque sea en otra pestaña) y al volver a esta pestaña.
+sb.auth.onAuthStateChange((_evento, sesion) => { if (sesion) iniciar(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) iniciar(); });
 iniciar();
