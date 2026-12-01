@@ -3,6 +3,7 @@
 -- Precios de ejemplo inventados, no son del local.
 
 insert into mesas (nombre) values ('Mesa 1'), ('Mesa 2'), ('Mesa 3');
+insert into mesas (nombre, para_llevar) values ('Para llevar', true); -- link para Instagram/WhatsApp
 
 insert into productos (nombre, descripcion, categoria, precio, ingredientes, extras, aderezos, sabores, presentaciones, rellenos) values
   ('Hamburguesa clásica', 'Carne, lechuga, tomate y cebolla', 'Hamburguesas', 6500,

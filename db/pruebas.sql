@@ -172,6 +172,76 @@ begin
   raise notice 'OK: sin stock lo marca la cajera y la base rechaza el pedido';
 end $$;
 
+-- 9. Pedidos por link (mesa "para llevar"): datos del cliente, varios a la vez, envio.
+insert into mesas (nombre, codigo, para_llevar) values ('Prueba llevar', 'prueba-llevar', true);
+update config set valor = '1500' where clave = 'costo_envio';
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo') $$, 'retiro o envio');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', ' ', '3815551234') $$, 'tu nombre');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Juan', '123') $$, 'Telefono invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Juan', '3815551234') $$, 'direccion');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'envio', 'Juan', '3815551234', 'San Martin 123') $$, 'por transferencia');
+do $$
+declare v_retiro int; v_otro int; v_envio int; v_mesa int; p pedidos;
+begin
+  v_retiro := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', ' Juan ', '381 555-1234');
+  v_otro := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Ana', '3815550000');
+  v_envio := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":2,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Ana', '3815550000', 'San Martin 123');
+  select * into p from pedidos where numero = v_retiro;
+  assert p.entrega = 'retiro' and p.cliente = 'Juan' and p.telefono = '3815551234' and p.direccion is null,
+    'FALLO: datos del retiro mal guardados';
+  assert v_otro is not null, 'FALLO: "para llevar" no acepta varios pedidos a la vez';
+  select * into p from pedidos where numero = v_envio;
+  -- 2 gaseosas x 2000 + 1500 de envio = 5500
+  assert p.total = 5500 and p.costo_envio = 1500 and p.direccion = 'San Martin 123', 'FALLO: envio mal calculado: ' || p.total;
+  -- En una mesa normal los datos del cliente se ignoran.
+  insert into mesas (nombre, codigo) values ('Prueba G', 'prueba-g');
+  v_mesa := crear_pedido('prueba-g', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'envio', 'Juan', '3815551234', 'Calle 1');
+  select * into p from pedidos where numero = v_mesa;
+  assert p.entrega = 'mesa' and p.cliente is null and p.costo_envio = 0 and p.total = 2000, 'FALLO: mesa normal guardo datos de envio';
+  raise notice 'OK: pedidos por link con retiro y envio';
+end $$;
+
+-- 10. El cliente ve el estado de su pedido (solo con el codigo de su mesa).
+set local role anon;
+do $$
+declare v_numero int;
+begin
+  v_numero := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Coca-Cola"}]', 'efectivo', 'retiro', 'Lu', '3815559999');
+  assert estado_pedido('prueba-llevar', v_numero) = 'nuevo', 'FALLO: el cliente no ve su estado';
+  assert estado_pedido('prueba-g', v_numero) is null, 'FALLO: se ve el estado con otro codigo';
+  assert es_para_llevar('prueba-llevar') and not es_para_llevar('prueba-g') and es_para_llevar('no-existe') is null,
+    'FALLO: es_para_llevar';
+  raise notice 'OK: estado del pedido para el cliente';
+end $$;
+reset role;
+
+-- 11. Menu: lo cambia solo el dueno. La cajera solo el stock.
+set local role authenticated;
+select pg_temp.debe_fallar($$ insert into productos (nombre, precio) values ('Pirata', 1) $$, '42501');
+select pg_temp.debe_fallar($$ update productos set activo = false where id = 9004 $$, '42501');
+set local request.jwt.claims = '{"app_metadata":{"rol":"dueno"}}';
+do $$
+begin
+  update productos set precio = 2500, nombre = 'Gaseosa grande' where id = 9004;
+  insert into productos (nombre, precio, categoria) values ('Flan', 3000, 'Postres');
+  assert (select precio from productos where id = 9004) = 2500, 'FALLO: el dueno no pudo cambiar el precio';
+  assert exists (select 1 from productos where id = 9002), 'FALLO: el personal no ve los productos ocultos';
+  raise notice 'OK: el dueno cambia el menu';
+end $$;
+reset request.jwt.claims;
+reset role;
+set local role anon;
+select pg_temp.debe_fallar($$ insert into productos (nombre, precio) values ('Pirata', 1) $$, '42501');
+reset role;
+set local role authenticated;
+select rotar_codigos();
+reset role;
+do $$
+begin
+  assert (select codigo from mesas where nombre = 'Prueba llevar') = 'prueba-llevar', 'FALLO: roto el link de para llevar';
+  raise notice 'OK: rotar no cambia el link de para llevar';
+end $$;
+
 -- Supabase no muestra los NOTICE, solo el ultimo resultado: por eso esta fila.
 select 'TODAS LAS PRUEBAS OK' as resultado;
 

@@ -45,7 +45,8 @@ img { display: block; max-width: 100%; }
 .icono { width: 1.25em; height: 1.25em; flex: none; }
 
 /* ---------- Botones ---------- */
-button {
+button, .boton {
+  text-decoration: none; box-sizing: border-box;
   font: inherit; font-weight: 700; color: var(--tinta);
   min-height: 44px; padding: .6rem 1rem; border-radius: 14px; cursor: pointer;
   border: 1px solid var(--linea); background: var(--blanco);
@@ -288,6 +289,25 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 }
 .alias span { display: block; font-size: .85rem; color: var(--gris); }
 .alias strong { word-break: break-all; }
+
+/* Datos del cliente en el link "para llevar". 16px para que el celular no haga zoom. */
+.campo { display: grid; gap: .3rem; font-weight: 800; margin-top: .4rem; }
+.campo small { color: var(--gris); font-weight: 400; font-size: .85rem; }
+.campo input {
+  font: inherit; font-size: 16px; font-weight: 400; min-height: 48px; padding: .65rem .9rem;
+  border: 2px solid var(--linea); border-radius: 14px; color: var(--tinta); background: var(--blanco); width: 100%;
+}
+.campo input:focus { border-color: var(--tomate); outline: none; }
+.pago:has(input:disabled) { opacity: .45; cursor: not-allowed; }
+
+/* Estado del pedido en el ticket: se actualiza solo. */
+.estado-pedido {
+  margin-top: 1.25rem; padding: .9rem 1rem; border-radius: 14px;
+  background: var(--fondo-suave); font-weight: 800; font-size: 1.1rem;
+}
+.estado-pedido[data-estado="listo"] { background: #DCFAE6; color: var(--ok); font-size: 1.35rem; }
+#whatsapp-local { margin-top: 1rem; width: 100%; }
+#otro-pedido { margin-top: 1rem; }
 
 /* ======================================================================
    PANTALLAS MAS GRANDES (tablet o compu)

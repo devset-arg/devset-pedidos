@@ -70,3 +70,27 @@ Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
 ### Salida manual
 - Cambiar el menú, los precios o el alias: Supabase > Table Editor > `productos` o `config`.
 - Ver los pedidos si el panel de caja falla: Table Editor > `pedidos`.
+
+## Pedidos por link, cocina, menú y estado del pedido
+
+Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar-cocina-menu.sql`** y después
+**`db/cambios/06-parte2-crear-pedido.sql`**, una vez cada uno, en ese orden. Después correr `db/pruebas.sql`.
+
+- **Pedidos para retirar o con envío.** La parte 1 crea la mesa especial "Para llevar". Su link sale en `qr.html`
+  y va en la bio de Instagram o en el estado de WhatsApp. Ese link **no cambia** al rotar los códigos.
+  - El cliente deja nombre y celular (y dirección si es envío). Puede haber muchos pedidos a la vez.
+  - Retiro: paga en efectivo al llegar o por transferencia. Envío: solo transferencia (no se cocina sin pago).
+  - `config` > `costo_envio`: se suma al total de los envíos (`0` = no se cobra).
+  - `config` > `whatsapp_local`: celular del local (ej. `3815551234`). Si está, el cliente ve un botón para mandar el comprobante.
+  - En la caja, el celular del cliente abre WhatsApp para avisarle o pedirle el comprobante.
+- **Estado del pedido.** Después de pedir, el celular del cliente muestra "Esperando el pago", "Lo estamos preparando",
+  "¡Tu pedido está listo!"... Se actualiza cada 15 s y sigue ahí aunque recargue la página.
+- **Cocina** (`cocina.html`): solo los pedidos cobrados, en letra grande, con el botón "Listo". Suena cuando entra uno.
+  En la tablet de la cocina: ingresar primero en `caja.html` y después abrir Cocina.
+- **Menú** (`menu.html`): cambiar precios, fotos, opciones y agregar productos. Para sacar uno, destildar "Se muestra en el menú".
+  **Solo lo puede guardar el dueño.** Para marcar la cuenta del dueño (una vez), en SQL Editor:
+  ```
+  update auth.users set raw_app_meta_data = raw_app_meta_data || '{"rol":"dueno"}'
+  where email = 'EMAIL_DEL_DUENO';
+  ```
+  Después, el dueño sale y vuelve a ingresar. La cajera puede ver el menú y marcar stock, pero no cambiar precios.

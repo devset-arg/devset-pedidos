@@ -1,0 +1,88 @@
+// Editor de menu: el dueno cambia precios, fotos y opciones sin entrar a Supabase.
+// La cajera puede mirar, pero la base rechaza sus cambios (solo el dueno; ver db/schema.sql 6e).
+// Para sacar un producto no se borra: se destilda "Se muestra en el menu" (los pedidos viejos lo nombran).
+import { sb, haySesion } from './supabase.js';
+import { el, pesos } from './dom.js';
+import { renglones, extrasDeTexto, extrasATexto, presentacionesDeTexto, presentacionesATexto } from './menu-texto.js';
+
+const $ = (id) => document.getElementById(id);
+const form = $('editor');
+const LISTAS = ['ingredientes', 'aderezos', 'sabores', 'rellenos']; // columnas text[]
+let editando = null; // id del producto abierto; null = producto nuevo
+
+function avisar(texto) {
+  $('aviso').textContent = texto;
+  $('aviso').hidden = !texto;
+}
+
+async function dibujar() {
+  const { data, error } = await sb.from('productos').select('*').order('categoria').order('nombre');
+  if (error) return avisar('No se pudieron cargar los productos. Probá de nuevo.');
+
+  $('categorias').replaceChildren(...[...new Set(data.map((p) => p.categoria))].map((c) => el('option', { value: c })));
+  $('productos').replaceChildren(...data.map((p) => el('li', {},
+    el('button', { className: 'fila-producto', onclick: () => abrir(p) },
+      el('span', { className: 'texto-opcion' }, p.nombre,
+        el('small', {}, p.categoria + (p.activo ? '' : ' · No se muestra'))),
+      el('span', { className: 'extra' }, pesos.format(p.precio))))));
+}
+
+function abrir(p) {
+  editando = p?.id ?? null;
+  $('editor-titulo').textContent = p ? `Editar: ${p.nombre}` : 'Producto nuevo';
+  const f = form.elements;
+  f.nombre.value = p?.nombre ?? '';
+  f.categoria.value = p?.categoria ?? '';
+  f.precio.value = p?.precio ?? '';
+  f.descripcion.value = p?.descripcion ?? '';
+  f.foto_url.value = p?.foto_url ?? '';
+  f.activo.checked = p?.activo ?? true;
+  for (const c of LISTAS) f[c].value = (p?.[c] ?? []).join('\n');
+  f.extras.value = extrasATexto(p?.extras ?? []);
+  f.presentaciones.value = presentacionesATexto(p?.presentaciones ?? []);
+  form.hidden = false;
+  form.scrollIntoView({ behavior: 'smooth' });
+  f.nombre.focus({ preventScroll: true });
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = form.elements;
+  let datos;
+  try {
+    datos = {
+      nombre: f.nombre.value.trim(),
+      categoria: f.categoria.value.trim(),
+      precio: Number(f.precio.value),
+      descripcion: f.descripcion.value.trim(),
+      foto_url: f.foto_url.value.trim(),
+      activo: f.activo.checked,
+      extras: extrasDeTexto(f.extras.value),
+      presentaciones: presentacionesDeTexto(f.presentaciones.value),
+    };
+    for (const c of LISTAS) datos[c] = renglones(f[c].value);
+  } catch (error) {
+    return avisar(error.message); // un extra o presentacion mal escrito: no se guarda nada
+  }
+
+  const { error } = editando === null
+    ? await sb.from('productos').insert(datos)
+    : await sb.from('productos').update(datos).eq('id', editando);
+  if (error) {
+    return avisar(error.code === '42501'
+      ? 'Solo el dueño puede cambiar el menú. Ingresá en la caja con la cuenta del dueño.'
+      : 'No se pudo guardar. Probá de nuevo.');
+  }
+  avisar(`Guardado: ${datos.nombre}. El cliente lo ve al recargar el menú.`);
+  form.hidden = true;
+  dibujar();
+});
+
+$('cancelar').onclick = () => { form.hidden = true; avisar(''); };
+$('nuevo').onclick = () => abrir(null);
+
+if (!(await haySesion())) avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
+else {
+  $('botones').hidden = false;
+  dibujar();
+}

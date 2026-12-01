@@ -12,7 +12,7 @@
   <div class="cinta"></div>
   <header class="encabezado">
     <h1 id="nombre-local">Hacé tu pedido</h1>
-    <p>Pedí desde la mesa, pagá en caja</p>
+    <p id="bajada">Pedí desde la mesa, pagá en caja</p>
   </header>
 
   <p id="aviso" class="aviso" role="alert" hidden></p>
@@ -38,13 +38,36 @@
     <button id="seguir" class="texto volver"></button>
     <h2>Tu pedido</h2>
     <ul id="lineas" class="lineas"></ul>
+    <p id="linea-envio" class="nota" hidden></p>
     <div class="fila-total"><span>Total</span><span id="total"></span></div>
+
+    <!-- Solo en el link "para llevar" (Instagram, WhatsApp) -->
+    <fieldset id="entrega" class="pagos" hidden>
+      <legend>¿Cómo lo recibís?</legend>
+      <label class="pago">
+        <input type="radio" name="entrega" value="retiro" checked>
+        <span>Retiro en el local <small>Te avisamos acá cuando esté listo</small></span>
+      </label>
+      <label class="pago">
+        <input type="radio" name="entrega" value="envio">
+        <span>Envío a domicilio <small id="texto-envio">Se paga por transferencia</small></span>
+      </label>
+      <label class="campo">Tu nombre <input id="cliente" autocomplete="name" maxlength="60" required></label>
+      <label class="campo">Celular
+        <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="3815551234"
+               pattern="[0-9 +\-]{8,20}" required>
+        <small>Con código de área, sin 0 ni 15. Lo usamos solo para este pedido.</small>
+      </label>
+      <label class="campo" id="campo-direccion" hidden>Dirección
+        <input id="direccion" autocomplete="street-address" maxlength="200" placeholder="Calle, número, piso o depto">
+      </label>
+    </fieldset>
 
     <fieldset class="pagos">
       <legend>¿Cómo vas a pagar?</legend>
       <label class="pago">
-        <input type="radio" name="pago" value="efectivo" checked>
-        <span>Efectivo <small>Pagás en la caja con tu número de pedido</small></span>
+        <input type="radio" name="pago" value="efectivo" id="pago-efectivo" checked>
+        <span>Efectivo <small id="texto-efectivo">Pagás en la caja con tu número de pedido</small></span>
       </label>
       <label class="pago">
         <input type="radio" name="pago" value="transferencia">
@@ -67,6 +90,9 @@
         <p class="numero" id="numero"></p>
         <p id="instrucciones"></p>
         <div class="alias" id="alias-listo" hidden></div>
+        <a id="whatsapp-local" class="boton principal" target="_blank" rel="noopener" hidden>Mandar el comprobante por WhatsApp</a>
+        <p id="estado-pedido" class="estado-pedido" role="status" hidden></p>
+        <button id="otro-pedido" class="texto" hidden>Hacer otro pedido</button>
       </div>
     </div>
   </main>

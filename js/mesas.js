@@ -7,6 +7,15 @@ export function linkMesa(paginaActual, codigo) {
   return url.href;
 }
 
+// Link para abrir un chat de WhatsApp. Acepta el celular como lo escribe la gente en Argentina:
+// "381 555-1234" (10 numeros, con codigo de area) se completa con 549. Si no se entiende, devuelve ''.
+export function linkWhatsApp(telefono, texto = '') {
+  let numero = String(telefono ?? '').replace(/\D/g, '');
+  if (numero.length === 10) numero = '549' + numero;
+  if (numero.length < 11 || numero.length > 15) return '';
+  return `https://wa.me/${numero}` + (texto ? `?text=${encodeURIComponent(texto)}` : '');
+}
+
 // Un QR que apunta a localhost no abre en el celular de un cliente.
 export function esLocal(paginaActual) {
   return ['localhost', '127.0.0.1'].includes(new URL(paginaActual).hostname);

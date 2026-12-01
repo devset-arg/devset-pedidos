@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F2328">
+  <title>Caja - Menú</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/menu.js"></script>
+</head>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Menú</h1>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html">Pedidos</a>
+      <a href="cocina.html">Cocina</a>
+      <a href="stock.html">Stock</a>
+      <a href="menu.html" aria-current="page">Menú</a>
+      <a href="ventas.html">Ventas</a>
+      <a href="qr.html">QR de mesas</a>
+    </nav>
+  </header>
+
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
+  <main class="editor-menu">
+    <div id="botones" class="botones" hidden>
+      <button id="nuevo" class="principal">Agregar producto</button>
+    </div>
+
+    <form id="editor" class="tarjeta formulario" hidden>
+      <h2 id="editor-titulo">Producto</h2>
+      <label>Nombre <input name="nombre" required maxlength="80"></label>
+      <label>Categoría <input name="categoria" required maxlength="40" list="categorias"></label>
+      <datalist id="categorias"></datalist>
+      <label>Precio <input name="precio" type="number" min="0" step="1" required inputmode="numeric">
+        <small>Si tiene presentaciones (unidad, docena), se cobra el precio de cada presentación.</small></label>
+      <label>Descripción <input name="descripcion" maxlength="200"></label>
+      <label>Foto (dirección de la imagen) <input name="foto_url" maxlength="500" placeholder="img/demo/hamburguesa.jpg"></label>
+      <label class="opcion"><span class="texto-opcion">Se muestra en el menú</span><input name="activo" type="checkbox"></label>
+
+      <details>
+        <summary>Opciones (sin cebolla, extras, sabores...)</summary>
+        <p class="nota">Una opción por renglón. Si queda vacío, esa opción no aparece.</p>
+        <label>Ingredientes que se pueden sacar <textarea name="ingredientes" rows="3" placeholder="lechuga&#10;cebolla"></textarea></label>
+        <label>Extras con precio <textarea name="extras" rows="3" placeholder="Queso: 800"></textarea></label>
+        <label>Aderezos sin cargo <textarea name="aderezos" rows="3" placeholder="Mayonesa"></textarea></label>
+        <label>Sabores (el cliente elige uno) <textarea name="sabores" rows="3" placeholder="Coca-Cola"></textarea></label>
+        <label>Presentaciones: nombre (unidades): precio <textarea name="presentaciones" rows="3" placeholder="Docena (12): 12000"></textarea></label>
+        <label>Rellenos (el cliente reparte las unidades) <textarea name="rellenos" rows="3" placeholder="Carne"></textarea></label>
+      </details>
+
+      <div class="botones">
+        <button class="principal">Guardar</button>
+        <button type="button" id="cancelar">Cancelar</button>
+      </div>
+    </form>
+
+    <ul id="productos" class="stock"></ul>
+  </main>
+</body>
+</html>

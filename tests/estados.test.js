@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy } from '../js/estados.js';
+import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
+  ESTADO_CLIENTE, FINALES, dondeVa } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -70,4 +71,21 @@ test('el rango del dia dura 24 horas y arranca a la medianoche local', () => {
 
 test('hoy usa la fecha local', () => {
   assert.equal(hoy(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
+test('la cocina avisa solo por pedidos pagados nuevos', () => {
+  const ahora = [{ numero: 1, estado: 'pagado' }, { numero: 2, estado: 'nuevo' }];
+  assert.deepEqual(pedidosNuevos(new Set(), ahora, 'pagado'), [1]);
+});
+
+test('el cliente tiene un texto para cada estado, y los finales existen', () => {
+  assert.deepEqual(Object.keys(ESTADO_CLIENTE).sort(), [...VALIDOS].sort());
+  for (const e of FINALES) assert.ok(VALIDOS.includes(e));
+});
+
+test('dondeVa: mesa, retiro o envio', () => {
+  assert.equal(dondeVa({ entrega: 'mesa', mesas: { nombre: 'Mesa 2' } }), 'Mesa 2');
+  assert.equal(dondeVa({ mesas: { nombre: 'Mesa 1' } }), 'Mesa 1'); // pedidos viejos, sin entrega
+  assert.equal(dondeVa({ entrega: 'retiro', mesas: { nombre: 'Para llevar' } }), 'Retira');
+  assert.equal(dondeVa({ entrega: 'envio' }), 'Envío');
 });

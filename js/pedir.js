@@ -5,16 +5,22 @@ import {
 } from './carrito.js';
 import { detalles } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
+import { ESTADO_CLIENTE, FINALES } from './estados.js';
+import { linkWhatsApp } from './mesas.js';
 
 const API = SUPABASE_URL + '/rest/v1';
 const $ = (id) => document.getElementById(id);
 
 const codigoMesa = new URLSearchParams(location.search).get('mesa');
 const CLAVE_GUARDADO = 'carrito:' + codigoMesa;
+const CLAVE_TICKET = 'pedido:' + codigoMesa; // el ultimo pedido, para seguir su estado si recarga
 let productos = [];
 let carrito = [];
 let alias = '';
 let destacados = []; // id de los productos que van en el carrusel de arriba
+let paraLlevar = false; // true: link de Instagram/WhatsApp (retiro o envio), no una mesa
+let costoEnvio = 0;
+let whatsappLocal = '';
 
 // Llama a Supabase. Si falla, tira un error con el mensaje que manda la base.
 async function api(ruta, opciones = {}) {
@@ -298,6 +304,24 @@ function bloque(producto, op, titulo, i) {
 }
 
 // ======================= CARRITO =======================
+// ======================= RETIRO O ENVIO (solo link "para llevar") =======================
+const entrega = () => document.querySelector('input[name=entrega]:checked').value;
+const esEnvio = () => paraLlevar && entrega() === 'envio';
+const totalFinal = () => total(carrito) + (esEnvio() ? costoEnvio : 0);
+
+// El envio se paga por transferencia: sin pago previo no se puede cobrar antes de cocinar.
+function actualizarEntrega() {
+  $('campo-direccion').hidden = !esEnvio();
+  $('direccion').required = esEnvio();
+  $('pago-efectivo').disabled = esEnvio();
+  if (esEnvio()) document.querySelector('input[name=pago][value=transferencia]').checked = true;
+  $('linea-envio').hidden = !esEnvio() || !costoEnvio;
+  $('linea-envio').textContent = `Incluye envío: ${pesos.format(costoEnvio)}`;
+  $('total').textContent = pesos.format(totalFinal());
+  $('confirmar').textContent = `Confirmar pedido · ${pesos.format(totalFinal())}`;
+}
+for (const r of document.querySelectorAll('input[name=entrega]')) r.onchange = actualizarEntrega;
+
 function dibujarCarrito() {
   if (carrito.length === 0) return mostrar('vista-menu');
   $('lineas').replaceChildren(...carrito.map((l, i) => el('li', {},
@@ -310,8 +334,7 @@ function dibujarCarrito() {
       dibujarCarrito();
     }, l.nombre),
   )));
-  $('total').textContent = pesos.format(total(carrito));
-  $('confirmar').textContent = `Confirmar pedido · ${pesos.format(total(carrito))}`;
+  actualizarEntrega();
 }
 
 const metodoPago = () => document.querySelector('input[name=pago]:checked').value;
@@ -331,31 +354,85 @@ function cajaAlias(contenedor) {
   contenedor.replaceChildren(el('div', {}, el('span', {}, 'Alias para transferir'), el('strong', {}, alias)), boton);
 }
 
+// Que tiene que hacer el cliente para pagar, segun donde esta y como paga.
+function instrucciones(transferencia, monto) {
+  if (!paraLlevar) {
+    return transferencia
+      ? `Transferí ${monto} y mostrá el comprobante en caja diciendo tu número.`
+      : `Acercate a la caja, decí tu número y pagá ${monto}.`;
+  }
+  if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número. Lo preparamos cuando pagás.`;
+  return whatsappLocal
+    ? `Transferí ${monto} y mandá el comprobante por WhatsApp. Lo preparamos cuando se confirma el pago.`
+    : `Transferí ${monto}. Te escribimos por WhatsApp para confirmar el pago y empezamos a prepararlo.`;
+}
+
 $('confirmar').onclick = async () => {
+  // Datos del cliente (solo para llevar): el navegador marca lo que falta.
+  if (paraLlevar && !['cliente', 'telefono', 'direccion'].every((id) => $(id).reportValidity())) return;
   $('confirmar').disabled = true; // evita mandar el pedido dos veces
   avisar('');
   try {
-    const numero = await api('/rpc/crear_pedido', {
-      method: 'POST',
-      body: JSON.stringify({ p_codigo_mesa: codigoMesa, p_items: armarItems(carrito), p_metodo_pago: metodoPago() }),
-    });
-    const monto = pesos.format(total(carrito));
-    $('numero').textContent = numero;
+    const pedido = { p_codigo_mesa: codigoMesa, p_items: armarItems(carrito), p_metodo_pago: metodoPago() };
+    if (paraLlevar) {
+      Object.assign(pedido, {
+        p_entrega: entrega(), p_cliente: $('cliente').value, p_telefono: $('telefono').value,
+        p_direccion: esEnvio() ? $('direccion').value : null,
+      });
+    }
+    const numero = await api('/rpc/crear_pedido', { method: 'POST', body: JSON.stringify(pedido) });
     const transferencia = metodoPago() === 'transferencia';
-    $('instrucciones').textContent = transferencia
-      ? `Transferí ${monto} y mostrá el comprobante en caja diciendo tu número.`
-      : `Acercate a la caja, decí tu número y pagá ${monto}.`;
-    $('alias-listo').hidden = !transferencia;
-    if (transferencia) cajaAlias($('alias-listo'));
+    const ticket = { numero, transferencia, texto: instrucciones(transferencia, pesos.format(totalFinal())) };
+    localStorage.setItem(CLAVE_TICKET, JSON.stringify(ticket));
     carrito = [];
     guardar();
-    mostrar('vista-listo');
+    mostrarTicket(ticket);
   } catch (e) {
     avisar(`No se pudo enviar el pedido: ${e.message}. Si sigue fallando, pedí en caja.`);
     scrollTo(0, 0);
   } finally {
     $('confirmar').disabled = false;
   }
+};
+
+// ======================= PEDIDO ENVIADO Y SU ESTADO =======================
+function mostrarTicket({ numero, transferencia, texto }) {
+  $('numero').textContent = numero;
+  $('instrucciones').textContent = texto;
+  $('alias-listo').hidden = !transferencia;
+  if (transferencia) cajaAlias($('alias-listo'));
+  const wa = paraLlevar && transferencia ? linkWhatsApp(whatsappLocal, `Hola, mando el comprobante del pedido N° ${numero}`) : '';
+  $('whatsapp-local').hidden = !wa;
+  $('whatsapp-local').href = wa;
+  mostrar('vista-listo');
+  seguirEstado(numero);
+}
+
+// Pregunta a la base cada 15 s como va el pedido, hasta que termina (entregado, cancelado o vencido).
+// shortcut: consulta repetida en vez de tiempo real (el visitante no puede leer pedidos); alcanza para un local chico.
+async function seguirEstado(numero) {
+  try {
+    const estado = await api('/rpc/estado_pedido', {
+      method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa, p_numero: numero }),
+    });
+    if (!estado) return localStorage.removeItem(CLAVE_TICKET); // ya no existe: no hay nada que seguir
+    if (estado === 'listo' && $('estado-pedido').dataset.estado !== 'listo') navigator.vibrate?.(400);
+    $('estado-pedido').hidden = false;
+    $('estado-pedido').dataset.estado = estado; // para el color
+    $('estado-pedido').textContent = ESTADO_CLIENTE[estado];
+    if (FINALES.includes(estado)) {
+      $('otro-pedido').hidden = false;
+      return;
+    }
+  } catch {
+    // Sin señal: se vuelve a probar en el proximo intento; queda el ultimo estado conocido.
+  }
+  setTimeout(() => seguirEstado(numero), 15000);
+}
+
+$('otro-pedido').onclick = () => {
+  localStorage.removeItem(CLAVE_TICKET);
+  location.reload(); // vuelve al menu limpio y corta las consultas del pedido anterior
 };
 
 // ======================= INICIO =======================
@@ -367,13 +444,26 @@ async function iniciar() {
   }
   try {
     let config;
-    [productos, config] = await Promise.all([
+    [productos, config, paraLlevar] = await Promise.all([
       api('/productos?select=*&order=id'),
-      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados)'),
+      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados,costo_envio,whatsapp_local)'),
+      api('/rpc/es_para_llevar', { method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa }) }),
     ]);
+    if (paraLlevar === null) {
+      $('cargando').hidden = true;
+      return avisar('Este QR no es válido. Pedí en caja.');
+    }
     const valor = (clave) => config.find((c) => c.clave === clave)?.valor ?? '';
     alias = valor('alias_transferencia');
     destacados = valor('destacados').split(',').map(Number);
+    costoEnvio = Number(valor('costo_envio')) || 0;
+    whatsappLocal = valor('whatsapp_local');
+    if (paraLlevar) {
+      $('entrega').hidden = false;
+      $('bajada').textContent = 'Pedí para retirar o con envío';
+      $('texto-efectivo').textContent = 'Pagás en la caja al retirar';
+      if (costoEnvio) $('texto-envio').textContent = `Envío ${pesos.format(costoEnvio)} · se paga por transferencia`;
+    }
     if (valor('nombre_local')) {
       $('nombre-local').textContent = valor('nombre_local');
       document.title = valor('nombre_local') + ' - Hacé tu pedido';
@@ -384,6 +474,9 @@ async function iniciar() {
     const guardado = JSON.parse(sessionStorage.getItem(CLAVE_GUARDADO) ?? '[]');
     carrito = guardado.filter((l) => productos.some((p) => p.id === l.producto_id));
     guardar();
+    // Si ya habia hecho un pedido (recargo o volvio desde Instagram), se sigue mostrando su estado.
+    const ticket = JSON.parse(localStorage.getItem(CLAVE_TICKET) ?? 'null');
+    if (ticket) mostrarTicket(ticket);
   } catch {
     $('cargando').hidden = true;
     avisar('No pudimos cargar el menú. Pedí en caja.');

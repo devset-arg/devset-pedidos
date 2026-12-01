@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { linkMesa, esLocal } from '../js/mesas.js';
+import { linkMesa, esLocal, linkWhatsApp } from '../js/mesas.js';
 
 test('el link apunta a pedir.html en la misma carpeta publicada', () => {
   assert.equal(
@@ -17,4 +17,15 @@ test('detecta cuando se esta generando desde la compu', () => {
   assert.equal(esLocal('http://localhost:8080/qr.html'), true);
   assert.equal(esLocal('http://127.0.0.1:8080/qr.html'), true);
   assert.equal(esLocal('https://devset.github.io/devset-pedidos/qr.html'), false);
+});
+
+test('linkWhatsApp completa el 549 de un celular de 10 numeros', () => {
+  assert.equal(linkWhatsApp('381 555-1234'), 'https://wa.me/5493815551234');
+  assert.equal(linkWhatsApp('5493815551234', 'Pedido N° 3'), 'https://wa.me/5493815551234?text=Pedido%20N%C2%B0%203');
+});
+
+test('linkWhatsApp devuelve vacio si el numero no sirve', () => {
+  assert.equal(linkWhatsApp(''), '');
+  assert.equal(linkWhatsApp('12345'), '');
+  assert.equal(linkWhatsApp(null), '');
 });

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1F2328">
+  <title>Cocina</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/cocina.js"></script>
+</head>
+<body class="panel cocina">
+  <header class="encabezado">
+    <h1>Cocina</h1>
+    <span id="conexion" class="estado-conexion" role="status"></span>
+    <nav class="navegacion" aria-label="Secciones">
+      <a href="caja.html">Pedidos</a>
+      <a href="cocina.html" aria-current="page">Cocina</a>
+      <a href="stock.html">Stock</a>
+      <a href="menu.html">Menú</a>
+      <a href="ventas.html">Ventas</a>
+      <a href="qr.html">QR de mesas</a>
+    </nav>
+  </header>
+
+  <p id="aviso" class="aviso error" role="alert" hidden></p>
+
+  <main>
+    <p class="nota">Solo aparecen los pedidos cobrados. Tocá "Listo" cuando esté para entregar.</p>
+    <div id="pedidos" class="pedidos-cocina"></div>
+  </main>
+</body>
+</html>
