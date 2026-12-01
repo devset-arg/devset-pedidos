@@ -39,6 +39,13 @@ export const ESTADO_CLIENTE = {
   vencido: 'Venció porque no se pagó a tiempo. Podés hacer otro pedido.',
 };
 
+// En los pedidos por link (retiro o envio) el cliente no esta en el local: se le pide escribir por WhatsApp.
+export function textoEstado(estado, paraLlevar) {
+  if (paraLlevar && estado === 'cancelado') return 'Pedido cancelado. Escribinos por WhatsApp y lo resolvemos.';
+  if (paraLlevar && estado === 'vencido') return 'Venció porque no se confirmó el pago a tiempo. Escribinos por WhatsApp o hacé otro pedido.';
+  return ESTADO_CLIENTE[estado];
+}
+
 // Estados que ya no cambian: el celular deja de consultar.
 export const FINALES = ['entregado', 'cancelado', 'vencido'];
 

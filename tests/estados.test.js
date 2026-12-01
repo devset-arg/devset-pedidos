@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
-  ESTADO_CLIENTE, FINALES, dondeVa } from '../js/estados.js';
+  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -88,4 +88,11 @@ test('dondeVa: mesa, retiro o envio', () => {
   assert.equal(dondeVa({ mesas: { nombre: 'Mesa 1' } }), 'Mesa 1'); // pedidos viejos, sin entrega
   assert.equal(dondeVa({ entrega: 'retiro', mesas: { nombre: 'Para llevar' } }), 'Retira');
   assert.equal(dondeVa({ entrega: 'envio' }), 'Envío');
+});
+
+test('pedido por link cancelado o vencido: se pide escribir por WhatsApp, no ir a la caja', () => {
+  assert.match(textoEstado('cancelado', true), /WhatsApp/);
+  assert.match(textoEstado('vencido', true), /WhatsApp/);
+  assert.match(textoEstado('cancelado', false), /caja/);
+  assert.equal(textoEstado('listo', true), ESTADO_CLIENTE.listo);
 });

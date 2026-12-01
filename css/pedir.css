@@ -293,11 +293,14 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 /* Datos del cliente en el link "para llevar". 16px para que el celular no haga zoom. */
 .campo { display: grid; gap: .3rem; font-weight: 800; margin-top: .4rem; }
 .campo small { color: var(--gris); font-weight: 400; font-size: .85rem; }
-.campo input {
+.campo input, .campo select {
   font: inherit; font-size: 16px; font-weight: 400; min-height: 48px; padding: .65rem .9rem;
   border: 2px solid var(--linea); border-radius: 14px; color: var(--tinta); background: var(--blanco); width: 100%;
 }
 .campo input:focus { border-color: var(--tomate); outline: none; }
+.zonas { margin-top: .4rem; padding: .75rem 1rem; border-radius: 14px; background: var(--tomate-claro); font-weight: 700; }
+.boton-ubicacion { width: 100%; margin-top: .75rem; border: 2px dashed var(--linea); }
+#estado-ubicacion { margin-top: .4rem; }
 .pago:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
 /* Estado del pedido en el ticket: se actualiza solo. */

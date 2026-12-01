@@ -58,9 +58,17 @@
                pattern="[0-9 +\-]{8,20}" required>
         <small>Con código de área, sin 0 ni 15. Lo usamos solo para este pedido.</small>
       </label>
-      <label class="campo" id="campo-direccion" hidden>Dirección
-        <input id="direccion" autocomplete="street-address" maxlength="200" placeholder="Calle, número, piso o depto">
-      </label>
+      <div id="datos-envio" hidden>
+        <p id="zonas" class="zonas" hidden></p>
+        <label class="campo" id="campo-localidad" hidden>Localidad
+          <select id="localidad"></select>
+        </label>
+        <label class="campo">Dirección
+          <input id="direccion" autocomplete="street-address" maxlength="150" placeholder="Calle, número, piso o depto">
+        </label>
+        <button type="button" id="ubicacion" class="boton-ubicacion">Compartir mi ubicación (opcional)</button>
+        <p id="estado-ubicacion" class="nota">Ayuda al cadete a encontrar tu casa. Solo la ve el local.</p>
+      </div>
     </fieldset>
 
     <fieldset class="pagos">
