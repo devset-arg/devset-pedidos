@@ -21,8 +21,6 @@ let destacados = []; // id de los productos que van en el carrusel de arriba
 let paraLlevar = false; // true: link de Instagram/WhatsApp (retiro o envio), no una mesa
 let costoEnvio = 0;
 let whatsappLocal = '';
-let zonas = []; // localidades con envio (config > zonas_envio); vacio = no se pregunta
-let ubicacion = null; // 'lat,lng' si el cliente la compartio
 
 // Llama a Supabase. Si falla, tira un error con el mensaje que manda la base.
 async function api(ruta, opciones = {}) {
@@ -311,19 +309,20 @@ const entrega = () => document.querySelector('input[name=entrega]:checked').valu
 const esEnvio = () => paraLlevar && entrega() === 'envio';
 const totalFinal = () => total(carrito) + (esEnvio() ? costoEnvio : 0);
 
-// El envio se paga por transferencia: sin pago previo no se puede cobrar antes de cocinar.
+// Al elegir envio aparece la direccion y hasta donde llega el envio.
+// En efectivo se le paga al cadete; en retiro, en la caja.
 function actualizarEntrega() {
   $('datos-envio').hidden = !esEnvio();
+  $('zonas').hidden = !esEnvio() || !$('zonas').textContent;
   $('direccion').required = esEnvio();
-  $('localidad').required = esEnvio() && zonas.length > 0;
-  $('pago-efectivo').disabled = esEnvio();
-  if (esEnvio()) document.querySelector('input[name=pago][value=transferencia]').checked = true;
+  if (paraLlevar) $('texto-efectivo').textContent = esEnvio() ? 'Le pagás al cadete cuando te llega' : 'Pagás en la caja al retirar';
+  $('nota-pago').hidden = esEnvio() && metodoPago() === 'efectivo'; // ese va directo a cocina
   $('linea-envio').hidden = !esEnvio() || !costoEnvio;
   $('linea-envio').textContent = `Incluye envío: ${pesos.format(costoEnvio)}`;
   $('total').textContent = pesos.format(totalFinal());
   $('confirmar').textContent = `Confirmar pedido · ${pesos.format(totalFinal())}`;
 }
-for (const r of document.querySelectorAll('input[name=entrega]')) r.onchange = actualizarEntrega;
+for (const r of document.querySelectorAll('input[name=entrega], input[name=pago]')) r.onchange = actualizarEntrega;
 
 function dibujarCarrito() {
   if (carrito.length === 0) return mostrar('vista-menu');
@@ -339,25 +338,6 @@ function dibujarCarrito() {
   )));
   actualizarEntrega();
 }
-
-// Ubicacion del celular (opcional). Si el cliente no da permiso, alcanza con la direccion.
-function estadoUbicacion(texto) { $('estado-ubicacion').textContent = texto; }
-$('ubicacion').onclick = () => {
-  if (!navigator.geolocation) return estadoUbicacion('Tu celular no permite compartir la ubicación. Escribí bien la dirección.');
-  estadoUbicacion('Buscando tu ubicación...');
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      ubicacion = `${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-      $('ubicacion').textContent = 'Ubicación agregada · Actualizar';
-      estadoUbicacion('Listo. Igual revisá que la dirección esté bien escrita.');
-    },
-    () => estadoUbicacion('No pudimos tomar tu ubicación. No pasa nada: escribí bien la dirección.'),
-    { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
-  );
-};
-
-// La direccion que se guarda lleva la localidad elegida al final.
-const direccionCompleta = () => [$('direccion').value.trim(), $('localidad').value].filter(Boolean).join(', ');
 
 const metodoPago = () => document.querySelector('input[name=pago]:checked').value;
 
@@ -383,6 +363,7 @@ function instrucciones(transferencia, monto) {
       ? `Transferí ${monto} y mostrá el comprobante en caja diciendo tu número.`
       : `Acercate a la caja, decí tu número y pagá ${monto}.`;
   }
+  if (!transferencia && esEnvio()) return `Ya lo estamos preparando. Le pagás ${monto} en efectivo al cadete cuando te llega.`;
   if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número. Lo preparamos cuando pagás.`;
   return whatsappLocal
     ? `Transferí ${monto} y mandá el comprobante por WhatsApp. Lo preparamos cuando se confirma el pago.`
@@ -391,7 +372,7 @@ function instrucciones(transferencia, monto) {
 
 $('confirmar').onclick = async () => {
   // Datos del cliente (solo para llevar): el navegador marca lo que falta.
-  if (paraLlevar && !['cliente', 'telefono', 'localidad', 'direccion'].every((id) => $(id).reportValidity())) return;
+  if (paraLlevar && !['cliente', 'telefono', 'direccion'].every((id) => $(id).reportValidity())) return;
   $('confirmar').disabled = true; // evita mandar el pedido dos veces
   avisar('');
   try {
@@ -399,13 +380,13 @@ $('confirmar').onclick = async () => {
     if (paraLlevar) {
       Object.assign(pedido, {
         p_entrega: entrega(), p_cliente: $('cliente').value, p_telefono: $('telefono').value,
-        p_direccion: esEnvio() ? direccionCompleta() : null,
-        p_ubicacion: esEnvio() ? ubicacion : null,
+        p_direccion: esEnvio() ? $('direccion').value : null,
       });
     }
     const numero = await api('/rpc/crear_pedido', { method: 'POST', body: JSON.stringify(pedido) });
     const transferencia = metodoPago() === 'transferencia';
-    const ticket = { numero, transferencia, texto: instrucciones(transferencia, pesos.format(totalFinal())) };
+    const ticket = { numero, transferencia, texto: instrucciones(transferencia, pesos.format(totalFinal())),
+      alCadete: esEnvio() && !transferencia };
     localStorage.setItem(CLAVE_TICKET, JSON.stringify(ticket));
     carrito = [];
     guardar();
@@ -419,7 +400,7 @@ $('confirmar').onclick = async () => {
 };
 
 // ======================= PEDIDO ENVIADO Y SU ESTADO =======================
-function mostrarTicket({ numero, transferencia, texto }) {
+function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('numero').textContent = numero;
   $('instrucciones').textContent = texto;
   $('alias-listo').hidden = !transferencia;
@@ -429,12 +410,12 @@ function mostrarTicket({ numero, transferencia, texto }) {
   $('whatsapp-local').href = wa;
   $('whatsapp-local').textContent = 'Mandar el comprobante por WhatsApp';
   mostrar('vista-listo');
-  seguirEstado(numero);
+  seguirEstado(numero, alCadete);
 }
 
 // Pregunta a la base cada 15 s como va el pedido, hasta que termina (entregado, cancelado o vencido).
 // shortcut: consulta repetida en vez de tiempo real (el visitante no puede leer pedidos); alcanza para un local chico.
-async function seguirEstado(numero) {
+async function seguirEstado(numero, alCadete) {
   try {
     const estado = await api('/rpc/estado_pedido', {
       method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa, p_numero: numero }),
@@ -443,7 +424,7 @@ async function seguirEstado(numero) {
     if (estado === 'listo' && $('estado-pedido').dataset.estado !== 'listo') navigator.vibrate?.(400);
     $('estado-pedido').hidden = false;
     $('estado-pedido').dataset.estado = estado; // para el color
-    $('estado-pedido').textContent = textoEstado(estado, paraLlevar);
+    $('estado-pedido').textContent = textoEstado(estado, paraLlevar, alCadete);
     if (FINALES.includes(estado)) {
       $('otro-pedido').hidden = false;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
@@ -459,7 +440,7 @@ async function seguirEstado(numero) {
   } catch {
     // Sin señal: se vuelve a probar en el proximo intento; queda el ultimo estado conocido.
   }
-  setTimeout(() => seguirEstado(numero), 15000);
+  setTimeout(() => seguirEstado(numero, alCadete), 15000);
 }
 
 $('otro-pedido').onclick = () => {
@@ -493,20 +474,12 @@ async function iniciar() {
     if (paraLlevar) {
       $('entrega').hidden = false;
       $('bajada').textContent = 'Pedí para retirar o con envío';
-      $('texto-efectivo').textContent = 'Pagás en la caja al retirar';
-      zonas = valor('zonas_envio').split(',').map((z) => z.trim()).filter(Boolean);
-      const lista = new Intl.ListFormat('es', { type: 'conjunction' }).format(zonas); // "A, B y C"
-      $('texto-envio').textContent = [
-        zonas.length ? `Solo a ${lista}` : '',
-        costoEnvio ? `Envío ${pesos.format(costoEnvio)}` : '',
-        'se paga por transferencia',
-      ].filter(Boolean).join(' · ');
+      if (costoEnvio) $('texto-envio').textContent = `Envío ${pesos.format(costoEnvio)}`;
+      // config > zonas_envio: hasta donde llega el envio. Se muestra al elegir envio.
+      const zonas = valor('zonas_envio').split(',').map((z) => z.trim()).filter(Boolean);
       if (zonas.length) {
-        $('zonas').hidden = false;
-        $('zonas').textContent = `Hacemos envíos solo a ${lista}.`;
-        $('campo-localidad').hidden = false;
-        $('localidad').replaceChildren(el('option', { value: '' }, 'Elegí tu localidad'),
-          ...zonas.map((z) => el('option', { value: z }, z)));
+        const lista = new Intl.ListFormat('es', { type: 'conjunction' }).format(zonas); // "A, B y C"
+        $('zonas').textContent = `Llegamos hasta ${lista}. Si estás más lejos, elegí retiro en el local.`;
       }
     }
     if (valor('nombre_local')) {

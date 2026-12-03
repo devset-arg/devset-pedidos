@@ -179,7 +179,6 @@ select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', ' ', '3815551234') $$, 'tu nombre');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Juan', '123') $$, 'Telefono invalido');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Juan', '3815551234') $$, 'direccion');
-select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'envio', 'Juan', '3815551234', 'San Martin 123') $$, 'por transferencia');
 do $$
 declare v_retiro int; v_otro int; v_envio int; v_mesa int; p pedidos;
 begin
@@ -201,16 +200,15 @@ begin
   raise notice 'OK: pedidos por link con retiro y envio';
 end $$;
 
--- 9b. Ubicacion del celular en los envios (opcional y con formato fijo).
-select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Ana', '3815550000', 'San Martin 123', 'x; drop table pedidos') $$, 'Ubicacion invalida');
+-- 9b. Envio en efectivo: lo cobra el cadete, asi que el pedido va directo a cocina.
 do $$
 declare v_envio int; v_retiro int;
 begin
-  v_envio := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'transferencia', 'envio', 'Ana', '3815550000', 'San Martin 123', '-26.8241,-65.2226');
-  v_retiro := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Ana', '3815550000', null, '-26.8241,-65.2226');
-  assert (select ubicacion from pedidos where numero = v_envio) = '-26.8241,-65.2226', 'FALLO: no guardo la ubicacion';
-  assert (select ubicacion from pedidos where numero = v_retiro) is null, 'FALLO: guardo ubicacion en un retiro';
-  raise notice 'OK: ubicacion solo en envios';
+  v_envio := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'envio', 'Ana', '3815550000', 'San Martin 123');
+  v_retiro := crear_pedido('prueba-llevar', '[{"producto_id":9004,"cantidad":1,"sabor":"Sprite"}]', 'efectivo', 'retiro', 'Ana', '3815550000');
+  assert (select estado from pedidos where numero = v_envio) = 'pagado', 'FALLO: envio en efectivo no fue a cocina';
+  assert (select estado from pedidos where numero = v_retiro) = 'nuevo', 'FALLO: retiro en efectivo no espera el pago';
+  raise notice 'OK: envio en efectivo va directo a cocina';
 end $$;
 
 -- 10. El cliente ve el estado de su pedido (solo con el codigo de su mesa).

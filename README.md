@@ -79,13 +79,16 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 - **Pedidos para retirar o con envío.** La parte 1 crea la mesa especial "Para llevar". Su link sale en `qr.html`
   y va en la bio de Instagram o en el estado de WhatsApp. Ese link **no cambia** al rotar los códigos.
   - El cliente deja nombre y celular (y dirección si es envío). Puede haber muchos pedidos a la vez.
-  - Retiro: paga en efectivo al llegar o por transferencia. Envío: solo transferencia (no se cocina sin pago).
+  - Retiro: paga en efectivo al llegar o por transferencia.
+  - Envío: por transferencia (se cocina cuando se confirma el pago) o en efectivo al cadete.
+    El envío en efectivo entra directo a "En cocina", sin pasar por "Por cobrar". En Ventas cuenta como cobrado;
+    si el cadete vuelve sin cobrar, cancelarlo.
   - `config` > `costo_envio`: se suma al total de los envíos (`0` = no se cobra).
   - `config` > `whatsapp_local`: celular del local (ej. `3815551234`). Si está, el cliente ve un botón para mandar el comprobante.
-  - `config` > `zonas_envio`: localidades con envío separadas por coma (ej. `Yerba Buena, San Miguel de Tucumán`).
-    El cliente las ve en la página y tiene que elegir una. Vacío = no se pregunta localidad.
+  - `config` > `zonas_envio`: hasta dónde llega el envío, separado por coma (ej. `Yerba Buena, San Miguel de Tucumán`).
+    El cliente lo ve como aviso al elegir "Envío a domicilio". Vacío = no se muestra.
     Proyecto que ya tenía la migración 06: correr **`db/cambios/07-parte1-ubicacion-zonas.sql`** y después **`07-parte2-crear-pedido.sql`**.
-  - En los envíos el cliente puede compartir su ubicación (opcional). En la caja aparece "Ver ubicación en el mapa".
+    Proyecto que ya tenía la migración 07: correr **`db/cambios/08-envio-efectivo.sql`** (envío en efectivo, sin ubicación).
   - Si la caja cancela un pedido por link, el cliente ve "Escribinos por WhatsApp" con un botón al número del local.
   - En la caja, el celular del cliente abre WhatsApp para avisarle o pedirle el comprobante.
 - **Estado del pedido.** Después de pedir, el celular del cliente muestra "Esperando el pago", "Lo estamos preparando",
