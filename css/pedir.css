@@ -63,7 +63,13 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 /* Selector de cantidad: (-) 2 (+) */
 .stepper { display: inline-flex; align-items: center; gap: .35rem; }
 .stepper button { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
-.stepper output { min-width: 2ch; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stepper input {
+  width: 3.2em; min-height: 40px; padding: 0; text-align: center; font: inherit; font-size: 16px; font-weight: 800;
+  font-variant-numeric: tabular-nums; color: var(--tinta); background: none;
+  border: 1.5px solid var(--linea); border-radius: 10px; -moz-appearance: textfield;
+}
+.stepper input:focus { border-color: var(--tomate); outline: none; }
+.stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
 /* ---------- Encabezado ---------- */
 .cinta { height: 10px; background: var(--cuadrille); }
@@ -224,7 +230,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
   border-bottom: 1px solid var(--linea); cursor: pointer;
 }
 .opcion:last-child { border-bottom: none; }
-.opcion input { width: 22px; height: 22px; margin: 0; accent-color: var(--tomate); flex: none; }
+.opcion > input { width: 22px; height: 22px; margin: 0; accent-color: var(--tomate); flex: none; }
 .opcion .texto-opcion { flex: 1; }
 .opcion .extra { color: var(--gris); font-size: .9rem; font-variant-numeric: tabular-nums; }
 .opcion:has(input:checked) .texto-opcion { font-weight: 700; }
@@ -246,7 +252,14 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 .lineas .nombre { font-weight: 800; }
 .lineas .detalle { color: var(--gris); font-size: .875rem; }
 .lineas .subtotal { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-.lineas .stepper { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
+.lineas .stepper, .lineas .quitar { grid-column: 2; grid-row: 2 / span 3; align-self: end; }
+.lineas .editar, .lineas .quitar { min-height: 44px; font-weight: 800; color: var(--tomate); }
+.lineas .editar { justify-self: start; padding-inline: 0; }
+.lineas .problema { color: var(--tomate-oscuro); font-size: .875rem; font-weight: 700; }
+.ayuda-grupo { margin: 0 0 .25rem; color: var(--gris); font-size: .9rem; }
+.opcion:has(input:disabled) { cursor: default; }
+.opcion:has(input:disabled) .texto-opcion { color: var(--gris); }
+.opcion .agotado, .relleno .agotado { margin-left: auto; }
 .fila-total {
   display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem;
   font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums;
