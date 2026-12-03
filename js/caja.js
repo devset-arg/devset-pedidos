@@ -21,7 +21,7 @@ function avisar(texto) {
 async function cargar() {
   await sb.rpc('vencer_pedidos'); // los 'nuevo' sin pagar hace mucho pasan a 'vencido'
   const { data, error } = await sb.from('pedidos')
-    .select('numero, estado, items, total, metodo_pago, creado, entrega, cliente, telefono, direccion, ubicacion, costo_envio, mesas(nombre)')
+    .select('numero, estado, items, total, metodo_pago, creado, entrega, cliente, telefono, direccion, costo_envio, mesas(nombre)')
     .in('estado', COLUMNAS.map((c) => c.estado))
     .order('numero');
   if (error) {
@@ -32,6 +32,9 @@ async function cargar() {
   if (pedidosNuevos(vistos, data).length) {
     sonar();
     columnaActiva = 'nuevo'; // en el celular, salta a "Por cobrar" cuando entra uno
+  } else if (pedidosNuevos(vistos, data, 'pagado').length) {
+    sonar(); // envio en efectivo: entra directo a "En cocina"
+    columnaActiva = 'pagado';
   }
   vistos = new Set(data.map((p) => p.numero));
   dibujar(data);
@@ -63,7 +66,7 @@ function tarjeta(p) {
       el('span', { className: 'mesa' }, dondeVa(p))),
     el('p', { className: 'meta' },
       `${pesos.format(p.total)}${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
-      + ` · ${p.metodo_pago} · hace ${minutosDesde(p.creado)} min`),
+      + ` · ${p.metodo_pago}${alCadete(p) ? ' (lo cobra el cadete)' : ''} · hace ${minutosDesde(p.creado)} min`),
     p.cliente ? datosCliente(p) : '',
     el('ul', {}, ...p.items.map((i) => el('li', {},
       el('strong', {}, `${i.cantidad} x ${i.nombre}`),
@@ -76,16 +79,16 @@ function tarjeta(p) {
   );
 }
 
+// Envio en efectivo: no pasa por "Por cobrar", el cadete cobra al entregar.
+const alCadete = (p) => p.entrega === 'envio' && p.metodo_pago === 'efectivo';
+
 // Pedidos por link: a quien se le entrega. El telefono abre WhatsApp para avisarle o pedirle el comprobante.
 function datosCliente(p) {
   const wa = linkWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`);
   return el('p', { className: 'cliente' },
     el('strong', {}, p.cliente), ' · ',
     el('a', wa ? { href: wa, target: '_blank', rel: 'noopener' } : { href: 'tel:' + p.telefono }, p.telefono),
-    p.direccion ? el('span', { className: 'detalle' }, p.direccion) : '',
-    // La base solo acepta "lat,lng" con numeros, por eso se puede poner directo en el link.
-    p.ubicacion ? el('a', { className: 'detalle', href: `https://www.google.com/maps?q=${p.ubicacion}`, target: '_blank', rel: 'noopener' },
-      'Ver ubicación en el mapa') : '');
+    p.direccion ? el('span', { className: 'detalle' }, p.direccion) : '');
 }
 
 async function cambiarEstado(numero, estado) {

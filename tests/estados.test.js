@@ -95,4 +95,6 @@ test('pedido por link cancelado o vencido: se pide escribir por WhatsApp, no ir 
   assert.match(textoEstado('vencido', true), /WhatsApp/);
   assert.match(textoEstado('cancelado', false), /caja/);
   assert.equal(textoEstado('listo', true), ESTADO_CLIENTE.listo);
+  assert.match(textoEstado('pagado', true, true), /cadete/); // envio en efectivo: no dice "pago confirmado"
+  assert.equal(textoEstado('pagado', true), ESTADO_CLIENTE.pagado);
 });

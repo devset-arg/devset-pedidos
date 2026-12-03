@@ -40,7 +40,9 @@ export const ESTADO_CLIENTE = {
 };
 
 // En los pedidos por link (retiro o envio) el cliente no esta en el local: se le pide escribir por WhatsApp.
-export function textoEstado(estado, paraLlevar) {
+// alCadete: envio en efectivo, va a cocina sin pago previo.
+export function textoEstado(estado, paraLlevar, alCadete = false) {
+  if (alCadete && estado === 'pagado') return 'Lo estamos preparando. Le pagás al cadete cuando te llega.';
   if (paraLlevar && estado === 'cancelado') return 'Pedido cancelado. Escribinos por WhatsApp y lo resolvemos.';
   if (paraLlevar && estado === 'vencido') return 'Venció porque no se confirmó el pago a tiempo. Escribinos por WhatsApp o hacé otro pedido.';
   return ESTADO_CLIENTE[estado];

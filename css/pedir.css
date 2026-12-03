@@ -299,7 +299,6 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 }
 .campo input:focus { border-color: var(--tomate); outline: none; }
 .zonas { margin-top: .4rem; padding: .75rem 1rem; border-radius: 14px; background: var(--tomate-claro); font-weight: 700; }
-.boton-ubicacion { width: 100%; margin-top: .75rem; border: 2px dashed var(--linea); }
 #estado-ubicacion { margin-top: .4rem; }
 .pago:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 

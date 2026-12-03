@@ -15,7 +15,7 @@ insert into config (clave, valor) values
   ('minutos_vencimiento', '30'),
   ('costo_envio', '0'),     -- se suma al total de los envios
   ('whatsapp_local', ''),   -- celular del local para recibir comprobantes, ej. 5493815551234
-  ('zonas_envio', '');      -- localidades con envio separadas por coma, ej. 'Yerba Buena, San Miguel de Tucuman'
+  ('zonas_envio', '');      -- hasta donde llega el envio, separado por coma, ej. 'Yerba Buena, San Miguel de Tucuman'
 
 -- 2. MESAS ---------------------------------------------------------------
 -- El codigo va dentro del QR. Es aleatorio para que no se pueda adivinar otra mesa.
@@ -55,6 +55,7 @@ create table productos (
 
 -- 4. PEDIDOS -------------------------------------------------------------
 -- Estados: nuevo -> pagado (pasa a cocina) -> listo -> entregado
+--          Envio en efectivo: nace 'pagado' (va directo a cocina, lo cobra el cadete)
 --          nuevo -> vencido (nadie lo pago a tiempo) | cualquiera -> cancelado
 -- items guarda una copia de lo pedido, asi un cambio de precio no altera pedidos viejos.
 create table pedidos (
@@ -71,7 +72,6 @@ create table pedidos (
   cliente text,
   telefono text,
   direccion text,
-  ubicacion text, -- opcional, solo envios: 'latitud,longitud' que compartio el celular del cliente
   costo_envio numeric(10,2) not null default 0
 );
 
@@ -100,19 +100,20 @@ end $$;
 --    "aderezos":["Mayonesa"], "sabor":"Coca-Cola", "presentacion":"Docena",
 --    "rellenos":{"Carne":8,"Pollo":4}}
 -- Pedidos por link (mesa con para_llevar): ademas p_entrega ('retiro' o 'envio'),
--- p_cliente, p_telefono y, si es envio, p_direccion y (opcional) p_ubicacion 'lat,lng'.
+-- p_cliente, p_telefono y, si es envio, p_direccion.
 -- En una mesa normal se ignoran.
 -- El total lo calcula la base con sus precios: el del navegador no se usa.
 create or replace function crear_pedido(
   p_codigo_mesa text, p_items jsonb, p_metodo_pago text,
   p_entrega text default 'mesa', p_cliente text default null,
-  p_telefono text default null, p_direccion text default null, p_ubicacion text default null)
+  p_telefono text default null, p_direccion text default null)
 returns int
 language plpgsql security definer set search_path = public as $$
 declare
   v_mesa_id int;
   v_para_llevar boolean;
   v_envio numeric(10,2) := 0;
+  v_estado text := 'nuevo';
   v_item jsonb;
   v_producto productos;
   v_cantidad int;
@@ -165,25 +166,19 @@ begin
       if coalesce(length(p_direccion), 0) not between 5 and 200 then
         raise exception 'Escribi la direccion del envio';
       end if;
-      -- Sin pago previo un envio no se puede cobrar antes de cocinar.
-      if p_metodo_pago <> 'transferencia' then
-        raise exception 'Los envios se pagan por transferencia';
-      end if;
-      -- Ubicacion del celular (opcional): "-26.83,-65.21". Cualquier otra cosa se rechaza.
-      if p_ubicacion is not null and p_ubicacion !~ '^-?[0-9]{1,2}\.[0-9]{1,7},-?[0-9]{1,3}\.[0-9]{1,7}$' then
-        raise exception 'Ubicacion invalida';
+      -- Envio en efectivo: lo cobra el cadete al entregar, asi que va directo a cocina.
+      if p_metodo_pago = 'efectivo' then
+        v_estado := 'pagado';
       end if;
       select coalesce(max(valor::numeric), 0) into v_envio from config where clave = 'costo_envio';
     else
       p_direccion := null;
-      p_ubicacion := null;
     end if;
   else
     p_entrega := 'mesa';
     p_cliente := null;
     p_telefono := null;
     p_direccion := null;
-    p_ubicacion := null;
     -- Un pedido abierto por mesa (en la de "para llevar" hay muchos a la vez).
     if exists (select 1 from pedidos
                where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
@@ -288,9 +283,9 @@ begin
     );
   end loop;
 
-  insert into pedidos (mesa_id, items, total, metodo_pago, entrega, cliente, telefono, direccion, ubicacion, costo_envio)
-  values (v_mesa_id, v_items_final, v_total + v_envio, p_metodo_pago,
-          p_entrega, p_cliente, p_telefono, p_direccion, p_ubicacion, v_envio)
+  insert into pedidos (mesa_id, items, total, metodo_pago, estado, entrega, cliente, telefono, direccion, costo_envio)
+  values (v_mesa_id, v_items_final, v_total + v_envio, p_metodo_pago, v_estado,
+          p_entrega, p_cliente, p_telefono, p_direccion, v_envio)
   returning numero into v_numero;
 
   return v_numero;
@@ -401,9 +396,9 @@ grant usage on sequence productos_id_seq to authenticated;
 
 -- Las funciones: crear_pedido para todos, vencer_pedidos solo la caja.
 -- Supabase da permiso a anon en cada funcion nueva, por eso se lo sacamos explicito.
-revoke execute on function crear_pedido(text, jsonb, text, text, text, text, text, text) from public;
+revoke execute on function crear_pedido(text, jsonb, text, text, text, text, text) from public;
 revoke execute on function vencer_pedidos() from public, anon;
-grant execute on function crear_pedido(text, jsonb, text, text, text, text, text, text) to anon, authenticated;
+grant execute on function crear_pedido(text, jsonb, text, text, text, text, text) to anon, authenticated;
 grant execute on function es_para_llevar(text), estado_pedido(text, int) to anon, authenticated;
 grant execute on function vencer_pedidos() to authenticated;
 revoke execute on function rotar_codigos() from public, anon;

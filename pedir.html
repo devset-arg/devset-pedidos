@@ -50,25 +50,18 @@
       </label>
       <label class="pago">
         <input type="radio" name="entrega" value="envio">
-        <span>Envío a domicilio <small id="texto-envio">Se paga por transferencia</small></span>
+        <span>Envío a domicilio <small id="texto-envio">Te lo llevamos a tu casa</small></span>
       </label>
+      <p id="zonas" class="zonas" role="status" hidden></p>
       <label class="campo">Tu nombre <input id="cliente" autocomplete="name" maxlength="60" required></label>
-      <label class="campo">Celular
+      <label class="campo">Celular (obligatorio)
         <input id="telefono" type="tel" inputmode="tel" autocomplete="tel" placeholder="3815551234"
                pattern="[0-9 +\-]{8,20}" required>
         <small>Con código de área, sin 0 ni 15. Lo usamos solo para este pedido.</small>
       </label>
-      <div id="datos-envio" hidden>
-        <p id="zonas" class="zonas" hidden></p>
-        <label class="campo" id="campo-localidad" hidden>Localidad
-          <select id="localidad"></select>
-        </label>
-        <label class="campo">Dirección
-          <input id="direccion" autocomplete="street-address" maxlength="150" placeholder="Calle, número, piso o depto">
-        </label>
-        <button type="button" id="ubicacion" class="boton-ubicacion">Compartir mi ubicación (opcional)</button>
-        <p id="estado-ubicacion" class="nota">Ayuda al cadete a encontrar tu casa. Solo la ve el local.</p>
-      </div>
+      <label class="campo" id="datos-envio" hidden>Dirección
+        <input id="direccion" autocomplete="street-address" maxlength="150" placeholder="Calle, número, piso o depto">
+      </label>
     </fieldset>
 
     <fieldset class="pagos">
@@ -82,7 +75,7 @@
         <span>Transferencia <small>Transferís y mostrás el comprobante en caja</small></span>
       </label>
     </fieldset>
-    <p class="nota">Tu pedido se empieza a preparar cuando se confirma el pago.</p>
+    <p class="nota" id="nota-pago">Tu pedido se empieza a preparar cuando se confirma el pago.</p>
 
     <div class="confirmar">
       <button id="confirmar" class="principal">Confirmar pedido</button>
