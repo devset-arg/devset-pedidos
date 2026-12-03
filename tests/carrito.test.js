@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { precioUnitario, validar, agregar, cambiarCantidad, total, cantidadTotal, armarItems } from '../js/carrito.js';
+import { precioUnitario, validar, agregar, agregarConRellenos, cambiarCantidad, total, cantidadTotal, armarItems } from '../js/carrito.js';
 
 // Copias de como llegan los productos desde Supabase.
 const base = { ingredientes: [], extras: [], aderezos: [], sabores: [], presentaciones: [], rellenos: [] };
@@ -39,10 +39,39 @@ test('validar: sabor obligatorio en bebidas', () => {
 
 test('validar: los rellenos tienen que sumar la presentacion', () => {
   assert.equal(validar(empanadas, { rellenos: {} }), 'Elegí una presentación');
-  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 8, Pollo: 3 } }), 'Te falta elegir 1 relleno');
+  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 6, Pollo: 5 } }), 'Te falta elegir 1 relleno');
   assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 2 } }), 'Te faltan elegir 10 rellenos');
   assert.equal(validar(empanadas, { presentacion: 'Media docena', rellenos: { Carne: 7 } }), 'Elegiste 1 de más');
-  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 8, Pollo: 4 } }), null);
+  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 6, Pollo: 6 } }), null);
+});
+
+test('rellenos: se reparten entre toda la cantidad', () => {
+  // 3 unidades = 3 rellenos (antes pedia 1 de 1)
+  assert.equal(validar(empanadas, { presentacion: 'Unidad', rellenos: { Carne: 1 } }, 3), 'Te faltan elegir 2 rellenos');
+  assert.equal(validar(empanadas, { presentacion: 'Unidad', rellenos: { Carne: 2, Pollo: 1 } }, 3), null);
+  // 3 medias docenas = 18
+  assert.equal(validar(empanadas, { presentacion: 'Media docena', rellenos: { Carne: 13, Pollo: 5 } }, 3), null);
+  // 4 docenas = 48, de a media docena (2 gustos por docena)
+  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 24, Pollo: 24 } }, 4), null);
+  assert.equal(validar(empanadas, { presentacion: 'Docena', rellenos: { Carne: 8, Pollo: 4 } }), 'Los rellenos van de a 6');
+});
+
+test('agregar con rellenos: una linea con la cantidad y los rellenos de todo', () => {
+  const c = agregarConRellenos([], empanadas, { presentacion: 'Docena', rellenos: { Carne: 18, Pollo: 6, Humita: 0 } }, 2);
+  assert.equal(c.length, 1);
+  assert.equal(c[0].cantidad, 2);
+  assert.deepEqual(c[0].rellenos, { Carne: 18, Pollo: 6 });
+  assert.equal(total(c), 24000);
+  assert.throws(() => agregarConRellenos([], empanadas, { presentacion: 'Docena', rellenos: { Carne: 12 } }, 2), /faltan/);
+});
+
+test('opciones sin stock: no se pueden elegir', () => {
+  const sinQueso = { ...hamburguesa, opciones_sin_stock: ['Queso', 'lechuga'] };
+  assert.equal(validar(sinQueso, { extras: ['Queso'] }), 'Sin stock: Queso');
+  assert.equal(validar(sinQueso, { extras: ['Huevo'], quitar: ['lechuga'] }), null);
+  const sinPollo = { ...empanadas, opciones_sin_stock: ['Pollo'] };
+  assert.equal(validar(sinPollo, { presentacion: 'Docena', rellenos: { Carne: 6, Pollo: 6 } }), 'Sin stock: Pollo');
+  assert.equal(validar(sinPollo, { presentacion: 'Docena', rellenos: { Carne: 12, Pollo: 0 } }), null);
 });
 
 test('3 hamburguesas: 2 iguales y 1 distinta quedan en 2 lineas', () => {

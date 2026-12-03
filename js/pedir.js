@@ -1,7 +1,7 @@
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
 import {
-  agregar, cambiarCantidad, total, cantidadTotal, armarItems,
-  validar, precioUnitario, unidadesDe, MAX_POR_LINEA,
+  agregar, agregarConRellenos, cambiarCantidad, total, cantidadTotal, armarItems,
+  validar, precioUnitario, unidadesDe, pasoRellenos, agotada, MAX_POR_LINEA,
 } from './carrito.js';
 import { detalles } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
@@ -118,6 +118,7 @@ function dibujarMenu() {
 // ======================= HOJA DE OPCIONES =======================
 // Estado de la hoja abierta. "opciones" tiene una entrada por unidad si se personaliza
 // cada una por separado; si no, una sola que vale para todas.
+// editando: numero de linea del carrito que se esta cambiando (null = producto nuevo).
 let hoja = null;
 
 const tieneOpciones = (p) =>
@@ -126,22 +127,49 @@ const tieneOpciones = (p) =>
 
 function opcionNueva(p) {
   return {
-    presentacion: p.presentaciones[0]?.nombre ?? null, // la primera ya elegida: un toque menos
+    // la primera que haya ya elegida: un toque menos
+    presentacion: p.presentaciones.find((x) => !agotada(p, x.nombre))?.nombre ?? null,
     sabor: null,
     rellenos: {},
-    quitar: [],
+    quitar: p.ingredientes.filter((ing) => agotada(p, ing)), // lo que no hay va sin eso
     extras: [],
     aderezos: [],
   };
 }
 
-function abrirHoja(producto) {
-  hoja = { producto, cantidad: 1, separado: false, opciones: [opcionNueva(producto)] };
+// linea: numero de linea del carrito para editarla; sin linea, agrega un producto nuevo.
+function abrirHoja(producto, linea = null) {
+  hoja = { producto, cantidad: 1, separado: false, opciones: [opcionNueva(producto)], editando: linea };
+  if (linea !== null) {
+    // Arranca con lo que ya habia elegido. Si mientras tanto algo se termino, se saca
+    // (y lo que no hay de ingredientes va "sin"): el cliente elige de nuevo solo eso.
+    const l = carrito[linea];
+    const hay = (o) => o && !agotada(producto, o);
+    hoja.cantidad = l.cantidad;
+    hoja.opciones = [{
+      presentacion: hay(l.presentacion) ? l.presentacion : null,
+      sabor: hay(l.sabor) ? l.sabor : null,
+      rellenos: Object.fromEntries(Object.entries(l.rellenos ?? {}).filter(([r]) => hay(r))),
+      quitar: [...new Set([...l.quitar, ...opcionNueva(producto).quitar])],
+      extras: l.extras.filter(hay),
+      aderezos: l.aderezos.filter(hay),
+    }];
+  }
   $('hoja-nombre').textContent = producto.nombre;
   $('hoja-descripcion').textContent = producto.descripcion;
   // Foto grande arriba de la hoja, si el producto tiene.
   $('hoja-foto').hidden = !producto.foto_url;
   $('hoja-foto').replaceChildren(producto.foto_url ? el('img', { src: producto.foto_url, alt: '' }) : '');
+  // La cantidad se arma una sola vez: asi no se pierde lo que el cliente esta escribiendo.
+  $('hoja-cantidad').replaceChildren(stepper(hoja.cantidad, 1, MAX_POR_LINEA, (n) => {
+    hoja.cantidad = n;
+    if (hoja.separado) {
+      // Si suma una unidad, copia la ultima; si resta, saca la ultima.
+      while (hoja.opciones.length < n) hoja.opciones.push(structuredClone(hoja.opciones.at(-1)));
+      hoja.opciones.length = n;
+    }
+    dibujarHoja();
+  }, 'cantidad'));
   dibujarHoja();
   $('hoja').showModal();
   $('hoja').scrollTop = 0;
@@ -162,7 +190,8 @@ function dibujarHoja() {
   const scroll = $('hoja').scrollTop;
   const cuerpo = [];
 
-  if (cantidad > 1 && tieneOpciones(producto)) {
+  // Con rellenos no hace falta: se reparten entre todo lo pedido.
+  if (cantidad > 1 && tieneOpciones(producto) && !producto.rellenos.length) {
     const casilla = el('input', { type: 'checkbox', checked: separado });
     casilla.onchange = () => {
       hoja.separado = casilla.checked;
@@ -185,38 +214,40 @@ function dibujarHoja() {
 
   $('hoja-cuerpo').replaceChildren(...cuerpo);
   $('hoja').scrollTop = scroll;
-
-  $('hoja-cantidad').replaceChildren(stepper(cantidad, 1, MAX_POR_LINEA, (n) => {
-    hoja.cantidad = n;
-    if (hoja.separado) {
-      // Si suma una unidad, copia la ultima; si resta, saca la ultima.
-      while (hoja.opciones.length < n) hoja.opciones.push(structuredClone(hoja.opciones.at(-1)));
-      hoja.opciones.length = n;
-    }
-    dibujarHoja();
-  }, 'cantidad'));
-
   actualizarPie();
 }
 
 function actualizarPie() {
   const ops = opcionesPorUnidad();
   let error = null;
-  ops.some((op, i) => {
-    const e = validar(hoja.producto, op);
-    if (e) error = hoja.separado ? `${i + 1} de ${hoja.cantidad}: ${e}` : e;
-    return e;
-  });
+  if (hoja.producto.rellenos.length) {
+    error = validar(hoja.producto, hoja.opciones[0], hoja.cantidad);
+  } else {
+    ops.some((op, i) => {
+      const e = validar(hoja.producto, op);
+      if (e) error = hoja.separado ? `${i + 1} de ${hoja.cantidad}: ${e}` : e;
+      return e;
+    });
+  }
   const precio = ops.reduce((s, op) => s + precioUnitario(hoja.producto, op), 0);
   $('agregar').disabled = Boolean(error);
-  $('agregar').textContent = error ?? `Agregar ${hoja.cantidad} · ${pesos.format(precio)}`;
+  const accion = hoja.editando === null ? 'Agregar' : 'Guardar';
+  $('agregar').textContent = error ?? `${accion} ${hoja.cantidad} · ${pesos.format(precio)}`;
 }
 
 $('agregar').onclick = () => {
   try {
-    carrito = agregar(carrito, hoja.producto, opcionesPorUnidad());
+    const { producto, editando } = hoja;
+    // Al editar, la linea vieja se reemplaza por lo nuevo en el mismo lugar del carrito.
+    const antes = editando === null ? carrito : carrito.slice(0, editando);
+    const despues = editando === null ? [] : carrito.slice(editando + 1);
+    const nuevo = producto.rellenos.length
+      ? agregarConRellenos(antes, producto, hoja.opciones[0], hoja.cantidad)
+      : agregar(antes, producto, opcionesPorUnidad());
+    carrito = [...nuevo, ...despues];
     guardar();
     $('hoja').close();
+    if (editando !== null) dibujarCarrito();
   } catch (e) {
     $('agregar').textContent = e.message;
   }
@@ -230,8 +261,11 @@ function grupo(titulo, obligatorio, filas, etiqueta) {
     ...filas);
 }
 
-function opcion(tipo, nombre, texto, extra, marcado, alCambiar) {
-  const input = el('input', { type: tipo, name: nombre, checked: marcado });
+// sinStock: se ve pero no se puede tocar (lo marco la caja en stock.html).
+// Puede ser el texto de la marca; si no, dice "Sin stock".
+function opcion(tipo, nombre, texto, extra, marcado, alCambiar, sinStock = false) {
+  const input = el('input', { type: tipo, name: nombre, checked: marcado, disabled: Boolean(sinStock) });
+  if (sinStock) extra = el('span', { className: 'agotado' }, typeof sinStock === 'string' ? sinStock : 'Sin stock');
   input.onchange = () => alCambiar(input.checked);
   return el('label', { className: 'opcion' },
     input, el('span', { className: 'texto-opcion' }, texto), extra ? el('span', { className: 'extra' }, extra) : '');
@@ -249,39 +283,47 @@ function bloque(producto, op, titulo, i) {
         op.presentacion = p.nombre;
         op.rellenos = {}; // cambian las unidades: se vuelve a repartir
         dibujarHoja();
-      }))));
+      }, agotada(producto, p.nombre)))));
   }
 
   if (producto.rellenos.length) {
+    // Se reparten entre todo lo pedido: 3 medias docenas = 18 empanadas.
     const unidades = unidadesDe(producto, op);
+    const totalUnidades = unidades * hoja.cantidad;
+    const paso = pasoRellenos(unidades);
     const contador = el('span', { className: 'etiqueta obligatorio' });
     const actualizarContador = () => {
       const elegidas = Object.values(op.rellenos).reduce((s, n) => s + n, 0);
-      contador.textContent = `${elegidas} de ${unidades}`;
-      contador.className = 'etiqueta ' + (elegidas === unidades ? 'completo' : 'obligatorio');
+      contador.textContent = `${elegidas} de ${totalUnidades}`;
+      contador.className = 'etiqueta ' + (elegidas === totalUnidades ? 'completo' : 'obligatorio');
     };
     actualizarContador();
-    grupos.push(grupo(unidades === 1 ? 'Relleno' : 'Rellenos', true, producto.rellenos.map((r) =>
-      el('div', { className: 'opcion relleno' },
+    grupos.push(grupo(totalUnidades === 1 ? 'Relleno' : 'Rellenos', true, [
+      paso > 1 ? el('p', { className: 'ayuda-grupo' }, `De a ${paso}: hasta 2 gustos por docena.`) : '',
+      ...producto.rellenos.map((r) => el('div', { className: 'opcion relleno' },
         el('span', { className: 'texto-opcion' }, r),
-        stepper(op.rellenos[r] ?? 0, 0, unidades, (n) => {
-          op.rellenos[r] = n;
-          actualizarContador();
-          actualizarPie();
-        }, r))), contador));
+        agotada(producto, r)
+          ? el('span', { className: 'agotado' }, 'Sin stock')
+          : stepper(op.rellenos[r] ?? 0, 0, totalUnidades, (n) => {
+            op.rellenos[r] = n;
+            actualizarContador();
+            actualizarPie();
+          }, r, paso))),
+    ], contador));
   }
 
   if (producto.sabores.length) {
     grupos.push(grupo('Sabor', true, producto.sabores.map((s) =>
-      opcion('radio', 'sabor-' + i, s, '', op.sabor === s, () => { op.sabor = s; actualizarPie(); }))));
+      opcion('radio', 'sabor-' + i, s, '', op.sabor === s, () => { op.sabor = s; actualizarPie(); }, agotada(producto, s)))));
   }
 
   if (producto.ingredientes.length) {
+    // Un ingrediente sin stock queda marcado "Sin ..." y no se puede destildar.
     grupos.push(grupo('¿Le sacamos algo?', false, producto.ingredientes.map((ing) =>
       opcion('checkbox', 'quitar-' + i, 'Sin ' + ing, '', op.quitar.includes(ing), (m) => {
         op.quitar = alternar(op.quitar, ing, m);
         actualizarPie();
-      }))));
+      }, agotada(producto, ing) && 'No hay hoy'))));
   }
 
   if (producto.extras.length) {
@@ -289,7 +331,7 @@ function bloque(producto, op, titulo, i) {
       opcion('checkbox', 'extra-' + i, x.nombre, '+ ' + pesos.format(x.precio), op.extras.includes(x.nombre), (m) => {
         op.extras = alternar(op.extras, x.nombre, m);
         actualizarPie();
-      }))));
+      }, agotada(producto, x.nombre)))));
   }
 
   if (producto.aderezos.length) {
@@ -297,7 +339,7 @@ function bloque(producto, op, titulo, i) {
       opcion('checkbox', 'aderezo-' + i, a, 'Sin cargo', op.aderezos.includes(a), (m) => {
         op.aderezos = alternar(op.aderezos, a, m);
         actualizarPie();
-      }))));
+      }, agotada(producto, a)))));
   }
 
   return el('section', { className: 'bloque' }, titulo ? el('h3', {}, titulo) : '', ...grupos);
@@ -324,19 +366,56 @@ function actualizarEntrega() {
 }
 for (const r of document.querySelectorAll('input[name=entrega], input[name=pago]')) r.onchange = actualizarEntrega;
 
+// Que tiene mal una linea del carrito (algo que se termino), o null si esta bien.
+function problemaLinea(l) {
+  const p = productos.find((x) => x.id === l.producto_id);
+  if (!p || p.sin_stock) return 'Sin stock. Sacalo del pedido.';
+  return validar(p, l, p.rellenos.length ? l.cantidad : 1);
+}
+
 function dibujarCarrito() {
   if (carrito.length === 0) return mostrar('vista-menu');
-  $('lineas').replaceChildren(...carrito.map((l, i) => el('li', {},
-    el('span', { className: 'nombre' }, l.nombre),
-    el('span', { className: 'subtotal' }, pesos.format(l.unitario * l.cantidad)),
-    el('span', { className: 'detalle' }, detalles(l).join(' · ') || pesos.format(l.unitario) + ' c/u'),
-    stepper(l.cantidad, 0, MAX_POR_LINEA, (n) => {
-      carrito = cambiarCantidad(carrito, i, n - l.cantidad);
-      guardar();
-      dibujarCarrito();
-    }, l.nombre),
-  )));
+  $('lineas').replaceChildren(...carrito.map((l, i) => {
+    const producto = productos.find((p) => p.id === l.producto_id);
+    const hay = producto && !producto.sin_stock;
+    const problema = problemaLinea(l);
+    const subtotal = el('span', { className: 'subtotal' }, pesos.format(l.unitario * l.cantidad));
+    // Con rellenos la cantidad se cambia en "Editar", porque hay que repartirlos de nuevo.
+    const cantidad = hay && !producto.rellenos.length
+      ? stepper(l.cantidad, 0, MAX_POR_LINEA, (n) => {
+        carrito = cambiarCantidad(carrito, i, n - carrito[i].cantidad);
+        guardar();
+        if (n === 0) return dibujarCarrito();
+        subtotal.textContent = pesos.format(l.unitario * n);
+        actualizarEntrega();
+      }, l.nombre)
+      : el('button', { className: 'texto quitar', onclick: () => {
+        carrito = carrito.filter((_, j) => j !== i);
+        guardar();
+        dibujarCarrito();
+      } }, 'Quitar');
+    return el('li', {},
+      el('span', { className: 'nombre' }, l.nombre),
+      subtotal,
+      el('span', { className: 'detalle' }, detalles(l).join(' · ') || pesos.format(l.unitario) + ' c/u'),
+      problema ? el('span', { className: 'problema' }, problema) : '',
+      hay && tieneOpciones(producto)
+        ? el('button', { className: 'texto editar', onclick: () => abrirHoja(producto, i), ariaLabel: `Editar ${l.nombre}` }, 'Editar')
+        : '',
+      cantidad);
+  }));
   actualizarEntrega();
+}
+
+// Si la base avisa que algo se termino, se vuelve a pedir el menu para mostrar que falta.
+async function recargarProductos() {
+  try {
+    productos = await api('/productos?select=*&order=id');
+    dibujarMenu();
+    dibujarCarrito();
+  } catch {
+    // sin señal: queda el aviso de la base
+  }
 }
 
 const metodoPago = () => document.querySelector('input[name=pago]:checked').value;
@@ -372,6 +451,10 @@ function instrucciones(transferencia, monto) {
 
 $('confirmar').onclick = async () => {
   // Datos del cliente (solo para llevar): el navegador marca lo que falta.
+  if (carrito.some(problemaLinea)) {
+    avisar('Hay algo que se terminó. Revisá lo marcado en rojo en tu pedido.');
+    return scrollTo(0, 0);
+  }
   if (paraLlevar && !['cliente', 'telefono', 'direccion'].every((id) => $(id).reportValidity())) return;
   $('confirmar').disabled = true; // evita mandar el pedido dos veces
   avisar('');
@@ -394,6 +477,7 @@ $('confirmar').onclick = async () => {
   } catch (e) {
     avisar(`No se pudo enviar el pedido: ${e.message}. Si sigue fallando, pedí en caja.`);
     scrollTo(0, 0);
+    if (e.message.includes('Sin stock')) recargarProductos();
   } finally {
     $('confirmar').disabled = false;
   }

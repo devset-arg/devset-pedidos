@@ -38,18 +38,36 @@ export function icono(nombre) {
   return span.firstChild;
 }
 
-// Selector [-] n [+]. Avisa el valor nuevo con alCambiar(n).
-export function stepper(valor, min, max, alCambiar, etiqueta) {
-  const numero = el('output', { ariaLive: 'polite' });
+// Selector [-] n [+]. El numero tambien se puede escribir (para pedir 48 empanadas sin tocar 48 veces).
+// paso: de a cuanto suma o resta (6 = de a media docena). Avisa el valor nuevo con alCambiar(n).
+export function stepper(valor, min, max, alCambiar, etiqueta, paso = 1) {
+  const numero = el('input', { type: 'number', inputMode: 'numeric', min, max, step: paso, ariaLabel: etiqueta });
   const menos = el('button', { type: 'button', ariaLabel: `Restar ${etiqueta}` }, icono('menos'));
   const mas = el('button', { type: 'button', ariaLabel: `Sumar ${etiqueta}` }, icono('mas'));
   const actualizar = () => {
-    numero.textContent = valor;
+    numero.value = valor;
     menos.disabled = valor <= min;
     mas.disabled = valor >= max;
   };
-  menos.onclick = () => { valor -= 1; actualizar(); alCambiar(valor); };
-  mas.onclick = () => { valor += 1; actualizar(); alCambiar(valor); };
+  const cambiar = (n) => { valor = n; actualizar(); alCambiar(valor); };
+  menos.onclick = () => cambiar(Math.max(valor - paso, min));
+  mas.onclick = () => cambiar(Math.min(valor + paso, max));
+  // Mientras escribe: si el numero ya sirve, se toma al instante.
+  numero.oninput = () => {
+    const n = Number(numero.value);
+    if (numero.value !== '' && Number.isInteger(n) && n >= min && n <= max && n % paso === 0) {
+      valor = n;
+      menos.disabled = valor <= min;
+      mas.disabled = valor >= max;
+      alCambiar(valor);
+    }
+  };
+  // Al salir del numero: si quedo vacio o fuera de rango, se acomoda al valor valido mas cercano.
+  numero.onchange = () => {
+    const n = Math.round(Number(numero.value) / paso) * paso;
+    const valido = Math.min(Math.max(Number.isFinite(n) ? n : min, min), max);
+    if (valido !== valor) cambiar(valido); else actualizar();
+  };
   actualizar();
   return el('div', { className: 'stepper' }, menos, numero, mas);
 }

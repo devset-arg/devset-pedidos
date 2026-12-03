@@ -50,7 +50,10 @@ create table productos (
   presentaciones jsonb not null default '[]',
   rellenos text[] not null default '{}',
   activo boolean not null default true,  -- false: no aparece en el menu (ya no se vende)
-  sin_stock boolean not null default false -- true: aparece como "Sin stock" y no se puede pedir
+  sin_stock boolean not null default false, -- true: aparece como "Sin stock" y no se puede pedir
+  -- Opciones que se terminaron (ingredientes, extras, salsas, sabores, presentaciones, rellenos),
+  -- con el mismo nombre que en sus listas. Las marca la caja en stock.html.
+  opciones_sin_stock text[] not null default '{}'
 );
 
 -- 4. PEDIDOS -------------------------------------------------------------
@@ -98,7 +101,7 @@ end $$;
 -- p_items: lista de lineas, cada una asi (solo producto_id y cantidad son obligatorios):
 --   {"producto_id":1, "cantidad":2, "quitar":["cebolla"], "extras":["Queso"],
 --    "aderezos":["Mayonesa"], "sabor":"Coca-Cola", "presentacion":"Docena",
---    "rellenos":{"Carne":8,"Pollo":4}}
+--    "rellenos":{"Carne":6,"Pollo":6}}
 -- Pedidos por link (mesa con para_llevar): ademas p_entrega ('retiro' o 'envio'),
 -- p_cliente, p_telefono y, si es envio, p_direccion.
 -- En una mesa normal se ignoran.
@@ -125,6 +128,8 @@ declare
   v_presentacion jsonb;
   v_unidades int;
   v_rellenos jsonb;
+  v_paso int;
+  v_agotadas text;
   v_base numeric(10,2);
   v_unitario numeric(10,2);
   v_items_final jsonb := '[]';
@@ -203,6 +208,9 @@ begin
     if not v_quitar <@ v_producto.ingredientes then
       raise exception 'Ingrediente invalido para %', v_producto.nombre;
     end if;
+    -- Un ingrediente sin stock se saca solo: el producto va "sin" eso.
+    v_quitar := v_quitar || array(select i from unnest(v_producto.ingredientes) i
+                                  where i = any(v_producto.opciones_sin_stock) and not i = any(v_quitar));
 
     -- Extras: se buscan en el producto para tomar su precio real.
     v_extras_pedidos := array(select jsonb_array_elements_text(coalesce(v_item->'extras', '[]')));
@@ -245,7 +253,8 @@ begin
       raise exception 'Presentacion invalida para %', v_producto.nombre;
     end if;
 
-    -- Rellenos: {"Carne":8,"Pollo":4}. Tienen que sumar las unidades de la presentacion.
+    -- Rellenos: {"Carne":12,"Pollo":6}. Se reparten entre todo lo pedido:
+    -- 3 medias docenas = 18. Docena o mas: de a media docena (2 gustos por docena).
     v_rellenos := null;
     if cardinality(v_producto.rellenos) > 0 then
       v_rellenos := v_item->'rellenos';
@@ -254,14 +263,27 @@ begin
                     where not r.key = any(v_producto.rellenos) or r.value !~ '^[0-9]{1,3}$') then
         raise exception 'Relleno invalido para %', v_producto.nombre;
       end if;
-      if (select coalesce(sum(r.value::int), 0) from jsonb_each_text(v_rellenos) r) <> v_unidades then
-        raise exception 'Los rellenos de % tienen que sumar %', v_producto.nombre, v_unidades;
+      if (select coalesce(sum(r.value::int), 0) from jsonb_each_text(v_rellenos) r) <> v_unidades * v_cantidad then
+        raise exception 'Los rellenos de % tienen que sumar %', v_producto.nombre, v_unidades * v_cantidad;
+      end if;
+      v_paso := case when v_unidades >= 12 and v_unidades % 6 = 0 then 6 else 1 end;
+      if exists (select 1 from jsonb_each_text(v_rellenos) r where r.value::int % v_paso <> 0) then
+        raise exception 'Los rellenos de % van de a %', v_producto.nombre, v_paso;
       end if;
       -- Se guardan solo los rellenos elegidos (sin los que quedaron en 0).
       select jsonb_object_agg(r.key, r.value::int) into v_rellenos
       from jsonb_each_text(v_rellenos) r where r.value::int > 0;
     elsif coalesce(jsonb_typeof(v_item->'rellenos'), 'null') <> 'null' then
       raise exception 'Relleno invalido para %', v_producto.nombre;
+    end if;
+
+    -- Lo elegido que se termino (stock.html): se rechaza para que el cliente lo cambie.
+    select string_agg(distinct o, ', ') into v_agotadas
+    from unnest(v_extras_pedidos || v_aderezos || array[v_sabor, v_presentacion->>'nombre']
+                || array(select jsonb_object_keys(coalesce(v_rellenos, '{}')))) o
+    where o = any(v_producto.opciones_sin_stock);
+    if v_agotadas is not null then
+      raise exception 'Sin stock: % (%). Cambialo en tu pedido.', v_agotadas, v_producto.nombre;
     end if;
 
     select v_base + coalesce(sum((e->>'precio')::numeric), 0) into v_unitario
@@ -345,13 +367,13 @@ language sql stable as $$
   select coalesce(auth.jwt()->'app_metadata'->>'rol', '') = 'dueno';
 $$;
 
--- La cajera solo puede cambiar sin_stock; el resto del producto, solo el dueno.
+-- La cajera solo puede cambiar el stock; el resto del producto, solo el dueno.
 -- (Desde Table Editor se puede todo: ahi el rol no es "authenticated".)
 create function solo_dueno_cambia_menu() returns trigger
 language plpgsql as $$
 begin
   if current_user = 'authenticated' and not es_dueno()
-     and to_jsonb(new) - 'sin_stock' <> to_jsonb(old) - 'sin_stock' then
+     and to_jsonb(new) - 'sin_stock' - 'opciones_sin_stock' <> to_jsonb(old) - 'sin_stock' - 'opciones_sin_stock' then
     raise exception 'Solo el dueno puede cambiar el menu' using errcode = '42501';
   end if;
   return new;
@@ -385,7 +407,7 @@ revoke all on config, mesas, productos, pedidos from anon, authenticated;
 grant select on config, productos to anon, authenticated;
 grant select on mesas, pedidos to authenticated;
 grant update (estado) on pedidos to authenticated;
-grant update (sin_stock) on productos to authenticated;
+grant update (sin_stock, opciones_sin_stock) on productos to authenticated;
 -- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
 grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
               sabores, presentaciones, rellenos, activo, sin_stock),

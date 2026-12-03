@@ -69,27 +69,31 @@ select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":6,"Atun":6}}]', 'efectivo') $$, 'Relleno invalido');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":-2,"Pollo":14}}]', 'efectivo') $$, 'Relleno invalido');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Unidad"}]', 'efectivo') $$, 'Relleno invalido');
+-- Docena: de a media docena (2 gustos por docena).
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":8,"Pollo":4}}]', 'efectivo') $$, 'van de a 6');
+-- Los rellenos se reparten entre todo lo pedido: 2 docenas = 24, no 12.
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9003,"cantidad":2,"presentacion":"Docena","rellenos":{"Carne":6,"Pollo":6}}]', 'efectivo') $$, 'tienen que sumar 24');
 select pg_temp.debe_fallar($$ select crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1,"rellenos":{"Carne":1}}]', 'efectivo') $$, 'Relleno invalido');
 
 do $$
 declare v_numero int; v_pedido pedidos;
 begin
-  -- 2 docenas (cada una con su reparto) + 1 unidad + 2 gaseosas + 1 hamburguesa con aderezos gratis
+  -- 2 docenas (cada una con su reparto) + 3 unidades + 2 gaseosas + 1 hamburguesa con aderezos gratis
   v_numero := crear_pedido('prueba-e', '[
-    {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":8,"Pollo":4}},
+    {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":6,"Pollo":6}},
     {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":12,"Pollo":0}},
-    {"producto_id":9003,"cantidad":1,"presentacion":"Unidad","rellenos":{"Pollo":1}},
+    {"producto_id":9003,"cantidad":3,"presentacion":"Unidad","rellenos":{"Pollo":2,"Carne":1}},
     {"producto_id":9004,"cantidad":2,"sabor":"Sprite"},
     {"producto_id":9001,"cantidad":1,"aderezos":["Mayonesa","Ketchup"]}
   ]', 'transferencia');
   select * into v_pedido from pedidos where numero = v_numero;
-  -- 12000 + 12000 + 1200 + 2000 x 2 + 6500 = 35700 (la docena no cuesta 12 x 1200)
-  assert v_pedido.total = 35700, 'FALLO: total esperado 35700, salio ' || v_pedido.total;
+  -- 12000 + 12000 + 1200 x 3 + 2000 x 2 + 6500 = 38100 (la docena no cuesta 12 x 1200)
+  assert v_pedido.total = 38100, 'FALLO: total esperado 38100, salio ' || v_pedido.total;
   assert v_pedido.items->0->>'presentacion' = 'Docena', 'FALLO: no guardo la presentacion';
   assert v_pedido.items->1->'rellenos' = '{"Carne":12}', 'FALLO: no saco los rellenos en 0';
   assert v_pedido.items->3->>'sabor' = 'Sprite', 'FALLO: no guardo el sabor';
   assert v_pedido.items->4->'aderezos' = '["Mayonesa","Ketchup"]', 'FALLO: no guardo los aderezos';
-  raise notice 'OK: docenas, rellenos, sabores y aderezos = 35700';
+  raise notice 'OK: docenas, rellenos, sabores y aderezos = 38100';
 end $$;
 
 -- 3. Un pedido abierto por mesa: la mesa A ya tiene uno.
@@ -170,6 +174,28 @@ do $$
 begin
   assert (select precio from productos where id = 9001) = 6500, 'FALLO: la cajera cambio el precio';
   raise notice 'OK: sin stock lo marca la cajera y la base rechaza el pedido';
+end $$;
+
+-- 8b. Opciones sin stock: lo elegido se rechaza; el ingrediente que falta se saca solo.
+set local role anon;
+select pg_temp.debe_fallar($$ update productos set opciones_sin_stock = '{"Queso"}' where id = 9001 $$, '42501');
+reset role;
+set local role authenticated;
+update productos set sin_stock = false, opciones_sin_stock = '{"lechuga","Queso"}' where id = 9001;
+update productos set opciones_sin_stock = '{"Pollo"}' where id = 9003;
+reset role;
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-f', '[{"producto_id":9001,"cantidad":1,"extras":["Queso"]}]', 'efectivo') $$, 'Sin stock: Queso');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-f', '[{"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":6,"Pollo":6}}]', 'efectivo') $$, 'Sin stock: Pollo');
+do $$
+declare v_numero int; v_pedido pedidos;
+begin
+  v_numero := crear_pedido('prueba-f', '[
+    {"producto_id":9001,"cantidad":1,"quitar":["cebolla"]},
+    {"producto_id":9003,"cantidad":1,"presentacion":"Docena","rellenos":{"Carne":12}}
+  ]', 'efectivo');
+  select * into v_pedido from pedidos where numero = v_numero;
+  assert v_pedido.items->0->'quitar' = '["cebolla","lechuga"]', 'FALLO: no saco la lechuga sin stock: ' || (v_pedido.items->0->'quitar')::text;
+  raise notice 'OK: opciones sin stock';
 end $$;
 
 -- 9. Pedidos por link (mesa "para llevar"): datos del cliente, varios a la vez, envio.

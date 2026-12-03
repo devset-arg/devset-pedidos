@@ -48,8 +48,11 @@ Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
   Solo en la base de prueba: también `db/cambios/03-ejemplos-opciones.sql`, que carga opciones de ejemplo.
 - Fotos de demo y destacados (solo base de prueba): correr **`db/cambios/04-fotos-demo.sql`** una vez.
   Pone acentos al menú de prueba, las fotos de `img/demo/` y los destacados del carrusel (`config` > `destacados`).
-- **Stock** (link arriba en la caja): la cajera marca lo que se terminó. El cliente lo ve como "Sin stock" y no lo puede pedir.
+- **Stock** (link arriba en la caja): la cajera marca lo que se terminó: el producto entero o solo una opción
+  (un relleno, sabor, salsa, extra, presentación o ingrediente). Arriba muestra "Ahora sin stock" con todo lo que falta.
+  El cliente lo ve como "Sin stock" y no lo puede elegir; un ingrediente sin stock va "sin" eso solo.
   Proyecto que ya tenía el schema anterior: correr **`db/cambios/05-sin-stock.sql`** una vez.
+  Proyecto que ya tenía la migración 08: correr **`db/cambios/09-stock-opciones-rellenos.sql`** una vez.
   `activo = false` sigue sirviendo para sacar un producto del menú del todo.
 - Columnas de `productos` (se editan en Table Editor; si una lista queda vacía, esa opción no aparece):
 
@@ -61,9 +64,10 @@ Para volver a empezar: `psql -U postgres -c "drop database pedidos_prueba"`.
   | `aderezos` | Salsas sin cargo | `{Mayonesa,Ketchup}` |
   | `sabores` | El cliente elige uno (obligatorio) | `{Coca-Cola,Sprite}` |
   | `presentaciones` | Reemplazan al precio | `[{"nombre":"Docena","unidades":12,"precio":12000}]` |
-  | `rellenos` | El cliente reparte las unidades | `{Carne,Pollo,Humita}` |
+  | `rellenos` | El cliente reparte las unidades de todo lo pedido (3 medias docenas = 18). Docena o más: de a media docena (2 gustos por docena) | `{Carne,Pollo,Humita}` |
 
-- Si el cliente pide varias unidades, puede marcar "Elegir distinto para cada una".
+- Si el cliente pide varias unidades, puede marcar "Elegir distinto para cada una" (menos en productos con rellenos).
+- Antes de confirmar, el cliente puede tocar "Editar" en cualquier producto del pedido y cambiar todo.
 - **Ventas** (link arriba en la caja): elegir el día. Suma solo lo cobrado (en cocina, listo o entregado), separado por efectivo y transferencia. Se puede imprimir.
 - `config` > `nombre_local`: nombre que ve el cliente arriba en el menú.
 

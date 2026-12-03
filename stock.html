@@ -24,8 +24,13 @@
   <p id="aviso" class="aviso" role="alert" hidden></p>
 
   <main>
-    <p id="ayuda" class="nota" hidden>Marcá lo que se terminó: el cliente lo ve como "Sin stock" y no lo puede pedir.</p>
-    <ul id="productos" class="stock"></ul>
+    <p id="ayuda" class="nota" hidden>Tocá lo que se terminó: el producto entero o solo un relleno, sabor, salsa o ingrediente.
+      El cliente lo ve como "Sin stock" y no lo puede pedir. Cuando vuelva a haber, tocalo de nuevo.</p>
+    <section id="resumen" class="stock-resumen" hidden>
+      <h2>Ahora sin stock</h2>
+      <ul id="faltantes"></ul>
+    </section>
+    <div id="productos"></div>
   </main>
 </body>
 </html>

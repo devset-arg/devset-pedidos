@@ -1,33 +1,93 @@
-// Stock: la cajera marca los productos que se terminaron. El cliente los ve como "Sin stock".
+// Stock: la cajera marca lo que se terminó, el producto entero o una opción
+// (un relleno, un sabor, una salsa, un ingrediente...). El cliente lo ve como "Sin stock".
 import { sb, haySesion } from './supabase.js';
 import { el } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
+let productos = [];
 
 function avisar(texto) {
   $('aviso').textContent = texto;
   $('aviso').hidden = !texto;
 }
 
+// Las opciones de cada producto, en el orden en que las ve el cliente.
+const GRUPOS = [
+  ['Presentaciones', (p) => p.presentaciones.map((x) => x.nombre)],
+  ['Rellenos', (p) => p.rellenos],
+  ['Sabores', (p) => p.sabores],
+  ['Ingredientes', (p) => p.ingredientes],
+  ['Extras', (p) => p.extras.map((x) => x.nombre)],
+  ['Aderezos y salsas', (p) => p.aderezos],
+];
+
+// Guarda un cambio. Si la base no lo acepta, vuelve todo a como estaba.
+async function guardar(p, cambios, casilla) {
+  const antes = { sin_stock: p.sin_stock, opciones_sin_stock: p.opciones_sin_stock };
+  Object.assign(p, cambios);
+  dibujarResumen();
+  const { error } = await sb.from('productos').update(cambios).eq('id', p.id);
+  if (error) {
+    Object.assign(p, antes);
+    casilla.checked = !casilla.checked;
+    dibujarResumen();
+    return avisar(`No se pudo cambiar ${p.nombre}. Probá de nuevo.`);
+  }
+  avisar('');
+}
+
+// Arriba de todo: lo que falta ahora, para verlo de un vistazo.
+function dibujarResumen() {
+  const faltantes = productos
+    .filter((p) => p.sin_stock || p.opciones_sin_stock.length)
+    .map((p) => el('li', {}, el('strong', {}, p.nombre), ': ',
+      p.sin_stock ? 'todo el producto' : p.opciones_sin_stock.join(', ')));
+  $('faltantes').replaceChildren(...(faltantes.length ? faltantes : [el('li', {}, 'Hay de todo.')]));
+}
+
+function tarjeta(p) {
+  const todo = el('input', { type: 'checkbox', checked: p.sin_stock });
+  todo.onchange = () => guardar(p, { sin_stock: todo.checked }, todo);
+
+  const grupos = GRUPOS.map(([titulo, opciones]) => {
+    const nombres = opciones(p);
+    if (!nombres.length) return '';
+    return el('div', { className: 'stock-grupo' },
+      el('h3', {}, titulo),
+      el('div', { className: 'chips' }, ...nombres.map((nombre) => {
+        const casilla = el('input', { type: 'checkbox', checked: p.opciones_sin_stock.includes(nombre) });
+        casilla.onchange = () => guardar(p, {
+          opciones_sin_stock: casilla.checked
+            ? [...p.opciones_sin_stock, nombre]
+            : p.opciones_sin_stock.filter((n) => n !== nombre),
+        }, casilla);
+        return el('label', { className: 'chip' }, casilla, el('span', {}, nombre));
+      })));
+  });
+
+  return el('article', { className: 'stock-producto' },
+    el('label', { className: 'opcion stock-todo' },
+      el('span', { className: 'texto-opcion' }, p.nombre),
+      el('span', { className: 'extra' }, 'Sin stock todo'),
+      todo),
+    ...grupos);
+}
+
 async function dibujar() {
-  const { data, error } = await sb.from('productos').select('id, nombre, categoria, sin_stock').eq('activo', true).order('categoria').order('nombre');
+  const { data, error } = await sb.from('productos')
+    .select('id, nombre, categoria, sin_stock, opciones_sin_stock, presentaciones, rellenos, sabores, ingredientes, extras, aderezos')
+    .eq('activo', true).order('categoria').order('nombre');
   if (error) return avisar('No se pudieron cargar los productos. Probá de nuevo.');
+  productos = data;
 
   $('ayuda').hidden = false;
-  $('productos').replaceChildren(...data.map((p) => {
-    const casilla = el('input', { type: 'checkbox', checked: p.sin_stock });
-    casilla.onchange = async () => {
-      const { error: e } = await sb.from('productos').update({ sin_stock: casilla.checked }).eq('id', p.id);
-      if (e) {
-        casilla.checked = !casilla.checked; // vuelve a como estaba en la base
-        avisar(`No se pudo cambiar ${p.nombre}. Probá de nuevo.`);
-      } else avisar('');
-    };
-    return el('li', {}, el('label', { className: 'opcion' },
-      el('span', { className: 'texto-opcion' }, p.nombre, el('small', {}, p.categoria)),
-      el('span', { className: 'extra' }, 'Sin stock'),
-      casilla));
-  }));
+  $('resumen').hidden = false;
+  dibujarResumen();
+  // Un titulo por categoria y debajo sus productos.
+  const categorias = [...new Set(productos.map((p) => p.categoria))];
+  $('productos').replaceChildren(...categorias.map((cat) => el('section', { className: 'stock-categoria' },
+    el('h2', {}, cat),
+    el('div', { className: 'stock-lista' }, ...productos.filter((p) => p.categoria === cat).map(tarjeta)))));
 }
 
 if (!(await haySesion())) avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');

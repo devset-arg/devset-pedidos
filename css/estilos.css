@@ -318,6 +318,28 @@ input[type=email], input[type=password], input[type=date] {
 .stock small { display: block; color: var(--gris); font-size: .85rem; }
 .stock .opcion:has(input:checked) .texto-opcion { color: var(--error); font-weight: 600; }
 
+/* Stock (stock.html): por categoria, una tarjeta por producto con sus opciones como fichas. */
+.stock-resumen { margin-top: .75rem; padding: .9rem 1rem; border-radius: var(--radio); background: #FEF3F2; border: 1px solid #FDA29B; }
+.stock-resumen h2 { font-size: 1rem; color: var(--error); margin-bottom: .35rem; }
+.stock-resumen li { padding: .15rem 0; }
+.stock-categoria h2 { font-size: 1.15rem; margin: 1.5rem 0 .6rem; }
+.stock-lista { display: grid; gap: .75rem; }
+.stock-producto { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 1rem .5rem; }
+.stock-todo .texto-opcion { font-weight: 700; font-size: 1.05rem; }
+.stock-todo:has(input:checked) .texto-opcion, .stock-todo:has(input:checked) .extra { color: var(--error); }
+.stock-producto:has(.stock-todo input:checked) .stock-grupo { opacity: .45; }
+.stock-grupo { padding: .6rem 0; border-top: 1px solid var(--borde); }
+.stock-grupo h3 { font-size: .85rem; color: var(--gris); font-weight: 600; margin-bottom: .45rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .45rem; }
+.chip {
+  display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .85rem;
+  border: 1px solid var(--borde); border-radius: 999px; cursor: pointer; background: var(--blanco);
+}
+.chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--error); }
+.chip:has(input:checked) { background: #FEF3F2; border-color: #FDA29B; color: var(--error); font-weight: 600; }
+.chip:has(input:checked) span::after { content: " · sin stock"; font-weight: 400; }
+@media (min-width: 900px) { .stock-lista { grid-template-columns: 1fr 1fr; align-items: start; } }
+
 /* Cocina (cocina.html): letra grande para leer de lejos, un pedido al lado del otro. */
 .cocina .pedido { border-left-color: var(--oscuro); font-size: 1.15rem; }
 .cocina .pedido h2 { font-size: 1.8rem; }
