@@ -1,11 +1,12 @@
--- 10. Entrega rapida y varios pedidos por mesa
--- Pegar completo en Supabase > SQL Editor > Run (una sola vez, despues de 09).
+-- 10. Entrega rapida: lo que llevan los mozos (bebidas, postres) no pasa por cocina
+-- Pegar completo en Supabase > SQL Editor > Run (despues de 09). Se puede correr de nuevo sin problema.
 --
 -- 1) productos.listo_para_entregar: lo que ya esta hecho (bebidas, postres) no pasa por cocina.
 --    Un pedido de solo esas cosas va arriba en la caja y al cobrarlo pasa directo a "Listos".
--- 2) Una mesa puede tener hasta 3 pedidos abiertos: el cliente pide un postre o una gaseosa
---    despues de su primer pedido (antes la base lo rechazaba con "ya tiene un pedido en curso").
--- 3) Cada linea del pedido guarda "sin_cocina", asi la cocina sabe que no le toca.
+-- 2) Cada linea del pedido guarda "sin_cocina": la caja lo marca para que los mozos lo lleven
+--    apenas se paga, y la cocina sabe que no le toca.
+-- 3) Sigue un pedido abierto por mesa. Si ya corriste una version anterior de este archivo
+--    (la que dejaba 3 pedidos por mesa), corre este de nuevo y vuelve a uno.
 
 alter table productos add column if not exists listo_para_entregar boolean not null default false;
 
@@ -36,7 +37,6 @@ declare
   v_rellenos jsonb;
   v_paso int;
   v_agotadas text;
-  v_abiertos int;
   v_todo_listo boolean := true; -- todo lo pedido esta hecho (bebidas, postres)
   v_base numeric(10,2);
   v_unitario numeric(10,2);
@@ -92,12 +92,10 @@ begin
     p_cliente := null;
     p_telefono := null;
     p_direccion := null;
-    -- Hasta 3 pedidos abiertos por mesa: asi puede pedir un postre o una gaseosa despues,
-    -- pero nadie llena la caja de pedidos desde una mesa (en "para llevar" no hay limite).
-    select count(*) into v_abiertos from pedidos
-    where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo');
-    if v_abiertos >= 3 then
-      raise exception 'Esta mesa ya tiene 3 pedidos en curso. Consulta en caja.';
+    -- Un pedido abierto por mesa (en la de "para llevar" hay muchos a la vez).
+    if exists (select 1 from pedidos
+               where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
+      raise exception 'Esta mesa ya tiene un pedido en curso. Consulta en caja.';
     end if;
   end if;
 

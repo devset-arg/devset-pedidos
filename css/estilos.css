@@ -39,7 +39,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; } /* que hidden gane siempre sobre display */
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; }
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -62,7 +62,7 @@ button, .boton {
   min-height: 44px; padding: .6rem 1rem; border-radius: 12px; cursor: pointer;
   border: 2px solid var(--borde); background: var(--blanco);
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  text-decoration: none; -webkit-tap-highlight-color: transparent;
+  text-decoration: none; touch-action: manipulation; -webkit-user-select: none; user-select: none;
   transition: transform 160ms var(--salida), background-color 150ms ease, border-color 150ms ease;
 }
 button:active { transform: scale(.98); }
@@ -127,7 +127,7 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 .panel main { padding: 1rem; max-width: 84rem; margin: 0 auto; }
 
 .login { max-width: 24rem; margin: 2.5rem auto; display: grid; gap: 1rem; }
-.login h2 { font-size: 1.4rem; font-weight: 800; }
+.login h2 { font-size: 1.5rem; font-weight: 800; }
 .login label { display: grid; gap: .3rem; font-weight: 600; }
 .login .principal { min-height: 52px; font-size: 1.05rem; }
 input[type=email], input[type=password], input[type=date] {
@@ -142,7 +142,11 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
    ====================================================================== */
 .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-bottom: 1rem; }
 .pestanas button { min-height: 48px; font-size: .9rem; padding: .4rem; }
+/* La pestana elegida toma el color de su columna (y su nombre siempre esta escrito). */
 .pestanas button[aria-selected="true"] { background: var(--oscuro); color: var(--blanco); border-color: var(--oscuro); }
+.pestanas button[aria-selected="true"][data-estado="nuevo"] { background: var(--mostaza); border-color: var(--mostaza); color: var(--oscuro); }
+.pestanas button[aria-selected="true"][data-estado="pagado"] { background: var(--rojo); border-color: var(--rojo); }
+.pestanas button[aria-selected="true"][data-estado="listo"] { background: var(--ok); border-color: var(--ok); }
 .columna { display: none; }
 .columna.activa { display: block; }
 .columna > h2 { display: none; }
@@ -171,13 +175,12 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .pedido.afuera { background: var(--azul-claro); }
 .pedido.afuera .origen { background: var(--azul); }
 .pedido.afuera ul { border-color: #CFDDF3; }
-/* Entrega rapida (todo ya hecho) y otros pedidos de la misma mesa. */
-.marca-rapido, .marca-mesa {
+/* Entrega rapida: lo que llevan los mozos apenas se paga (bebidas, postres). */
+.marca-rapido {
   font-family: var(--letra-titulos); font-weight: 700; font-size: .95rem;
   padding: .5rem .75rem; border-radius: 10px;
 }
 .marca-rapido { background: var(--ok-claro); color: var(--ok); }
-.marca-mesa { background: var(--mostaza-claro); color: var(--oscuro); }
 .pedido.rapido { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
 .pedido .meta { color: var(--gris); font-size: .9rem; }
 .pedido .meta strong { color: var(--oscuro); font-family: var(--letra-titulos); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
@@ -212,6 +215,8 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; background: var(--mostaza); }
 .cocina .pedido li strong { line-height: 2.4rem; }
 .cocina .pedido > button { width: 100%; min-height: 60px; font-size: 1.2rem; }
+/* En la cocina, "Listo" es verde: el pedido pasa a la columna verde de la caja. */
+.cocina .pedido > button.principal { background: var(--ok); border-color: var(--ok); }
 .pedidos-cocina { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); align-items: start; }
 
 /* ======================================================================
@@ -232,7 +237,17 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .tabla th { background: var(--fondo); font-family: var(--letra-titulos); font-weight: 600; font-size: .85rem; color: var(--gris); }
 .tabla .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tabla .detalle { display: block; color: var(--gris); font-size: .875rem; }
-.titulo-seccion { font-size: 1.2rem; font-weight: 800; margin-bottom: .75rem; }
+.titulo-seccion { font-size: 1.4rem; font-weight: 800; margin-bottom: .75rem; }
+/* Estado de cada pedido en Ventas: pastilla de color con su nombre. */
+.pastilla {
+  display: inline-block; padding: .15rem .6rem; border-radius: 999px; white-space: nowrap;
+  font-family: var(--letra-titulos); font-weight: 700; font-size: .85rem; background: var(--fondo);
+}
+.pastilla.estado-nuevo { background: var(--mostaza); }
+.pastilla.estado-pagado { background: var(--rojo); color: var(--blanco); }
+.pastilla.estado-listo, .pastilla.estado-entregado { background: var(--ok-claro); color: var(--ok); }
+.pastilla.estado-cancelado, .pastilla.estado-vencido { background: var(--error-claro); color: var(--error); }
+.tabla tbody tr:nth-child(even) td { background: #FAFAFB; }
 .tabla .anulado { color: var(--gris); }
 .tabla .anulado .num { text-decoration: line-through; }
 /* En el celular cada fila de la tabla se ve como una tarjeta. */
@@ -273,6 +288,8 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .stock-todo .texto-opcion { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.1rem; }
 .stock-todo:has(input:checked) .texto-opcion, .stock-todo:has(input:checked) .extra { color: var(--error); }
 .stock-producto:has(.stock-todo input:checked) .stock-grupo { opacity: .45; }
+/* Producto entero sin stock: la tarjeta entera se pone roja, para verlo de un vistazo. */
+.stock-producto:has(.stock-todo input:checked) { background: var(--error-claro); box-shadow: 0 0 0 2px #FDA29B; }
 .stock-grupo { padding: .6rem 0; border-top: 1px solid var(--borde); }
 .stock-grupo h3 { font-size: .85rem; color: var(--gris); font-weight: 600; margin-bottom: .45rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
@@ -293,7 +310,15 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   border: none; border-bottom: 1px solid var(--borde); border-radius: 0; padding: .6rem 0;
 }
 .stock li:last-child .fila-producto { border-bottom: none; }
-.fila-producto .texto-opcion { font-weight: 600; }
+.fila-producto { gap: .85rem; }
+.fila-producto .texto-opcion { flex: 1; font-family: var(--letra-titulos); font-weight: 700; }
+.fila-producto .extra { font-family: var(--letra-titulos); font-weight: 800; color: var(--oscuro); font-size: 1.05rem; }
+/* Foto del producto (o el dibujo de su categoria) en la lista del editor. */
+.fila-producto .miniatura { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; background: var(--fondo); }
+.fila-producto .miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.dibujo { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; background: var(--mostaza-claro); color: var(--rojo); }
+.dibujo svg { width: 100%; height: auto; }
+@media (hover: hover) and (pointer: fine) { .fila-producto:hover { background: var(--fondo); } }
 .formulario { display: grid; gap: .9rem; margin-bottom: 1rem; }
 .formulario label { display: grid; gap: .3rem; font-weight: 600; }
 .formulario label.opcion { display: flex; }

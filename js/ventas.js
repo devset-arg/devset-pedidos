@@ -48,7 +48,7 @@ async function cargar() {
       celda('Mesa', p.mesas.nombre),
       celda('Pedido', ...p.items.map((i) => el('span', { className: 'detalle' }, describirItem(i)))),
       celda('Pago', p.metodo_pago),
-      celda('Estado', NOMBRE_ESTADO[p.estado]),
+      celda('Estado', el('span', { className: 'pastilla estado-' + p.estado }, NOMBRE_ESTADO[p.estado])),
       celda('Total', pesos.format(p.total)),
     );
     fila.lastChild.className = 'num';

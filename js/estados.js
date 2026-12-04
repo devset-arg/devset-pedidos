@@ -32,12 +32,10 @@ export function ordenar(pedidos) {
   return [...pedidos].sort((a, b) => Number(esRapido(b)) - Number(esRapido(a)) || a.numero - b.numero);
 }
 
-// Otros pedidos abiertos de la misma mesa (ej. pidio un postre despues): para entregarlos juntos.
-export function otrosDeLaMesa(p, pedidos) {
-  if (p.entrega !== 'mesa') return [];
-  return pedidos
-    .filter((o) => o.numero !== p.numero && o.entrega === 'mesa' && o.mesas?.nombre === p.mesas?.nombre)
-    .map((o) => o.numero);
+// Lo que llevan los mozos apenas se paga (bebidas, postres) en un pedido que tambien tiene comida.
+// En un pedido "rapido" no hace falta: todo es para llevar ya.
+export function paraLosMozos(p) {
+  return esRapido(p) ? [] : p.items.filter((i) => i.sin_cocina);
 }
 
 // Un pedido cuenta como venta recien cuando se cobro.

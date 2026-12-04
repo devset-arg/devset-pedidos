@@ -133,7 +133,6 @@ declare
   v_rellenos jsonb;
   v_paso int;
   v_agotadas text;
-  v_abiertos int;
   v_todo_listo boolean := true; -- todo lo pedido esta hecho (bebidas, postres)
   v_base numeric(10,2);
   v_unitario numeric(10,2);
@@ -189,12 +188,10 @@ begin
     p_cliente := null;
     p_telefono := null;
     p_direccion := null;
-    -- Hasta 3 pedidos abiertos por mesa: asi puede pedir un postre o una gaseosa despues,
-    -- pero nadie llena la caja de pedidos desde una mesa (en "para llevar" no hay limite).
-    select count(*) into v_abiertos from pedidos
-    where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo');
-    if v_abiertos >= 3 then
-      raise exception 'Esta mesa ya tiene 3 pedidos en curso. Consulta en caja.';
+    -- Un pedido abierto por mesa (en la de "para llevar" hay muchos a la vez).
+    if exists (select 1 from pedidos
+               where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
+      raise exception 'Esta mesa ya tiene un pedido en curso. Consulta en caja.';
     end if;
   end if;
 
