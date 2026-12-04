@@ -38,6 +38,21 @@ export function paraLosMozos(p) {
   return esRapido(p) ? [] : p.items.filter((i) => i.sin_cocina);
 }
 
+// Pedido cobrado con comida en cocina y bebidas o postres que los mozos todavia no llevaron:
+// esas cosas se muestran aparte, en "Listos", para entregarlas ya.
+export function mozosPendientes(p) {
+  return p.estado === 'pagado' && !p.mozos_entregado ? paraLosMozos(p) : [];
+}
+
+// Pedidos hechos antes de marcar "sin_cocina" en cada linea: se completa con los productos
+// que hoy son "listo para entregar" (ids). Asi la caja los separa igual.
+export function completarSinCocina(pedidos, idsListos) {
+  return pedidos.map((p) => ({
+    ...p,
+    items: p.items.map((i) => ({ ...i, sin_cocina: Boolean(i.sin_cocina || (i.producto_id != null && idsListos.has(i.producto_id))) })),
+  }));
+}
+
 // Un pedido cuenta como venta recien cuando se cobro.
 export const COBRADOS = ['pagado', 'listo', 'entregado'];
 

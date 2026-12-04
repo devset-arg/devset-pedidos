@@ -78,7 +78,9 @@ create table pedidos (
   cliente text,
   telefono text,
   direccion text,
-  costo_envio numeric(10,2) not null default 0
+  costo_envio numeric(10,2) not null default 0,
+  -- true: los mozos ya llevaron las bebidas y postres de un pedido que tambien tiene comida.
+  mozos_entregado boolean not null default false
 );
 
 -- 5. VENCER PEDIDOS SIN PAGAR --------------------------------------------
@@ -417,7 +419,7 @@ create policy "dueno agrega productos" on productos for insert to authenticated 
 revoke all on config, mesas, productos, pedidos from anon, authenticated;
 grant select on config, productos to anon, authenticated;
 grant select on mesas, pedidos to authenticated;
-grant update (estado) on pedidos to authenticated;
+grant update (estado, mozos_entregado) on pedidos to authenticated;
 grant update (sin_stock, opciones_sin_stock) on productos to authenticated;
 -- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
 grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,

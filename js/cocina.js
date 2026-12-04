@@ -1,7 +1,7 @@
 // Pantalla de cocina: solo los pedidos cobrados (estado 'pagado'), en letra grande.
 // El login se hace en caja.html (la sesion es la misma). Pensada para una tablet en la cocina.
 import { sb, haySesion } from './supabase.js';
-import { pedidosNuevos, minutosDesde, dondeVa } from './estados.js';
+import { pedidosNuevos, minutosDesde, dondeVa, completarSinCocina } from './estados.js';
 import { detalles } from './describir.js';
 import { el, sonar } from './dom.js';
 
@@ -20,10 +20,13 @@ async function cargar() {
     .order('numero'); // el mas viejo primero: es el que se prepara antes
   if (error) return avisar('No se pudieron cargar los pedidos. Preguntá en caja qué hay que preparar.');
   avisar('');
+  // Bebidas y postres (listos para entregar) no se preparan aca, aunque el pedido sea viejo.
+  const listos = await sb.from('productos').select('id').eq('listo_para_entregar', true);
+  const pedidos = completarSinCocina(data, new Set((listos.data ?? []).map((p) => p.id)));
   if (pedidosNuevos(vistos, data, 'pagado').length) sonar();
   vistos = new Set(data.map((p) => p.numero));
 
-  $('pedidos').replaceChildren(...(data.length ? data.map(tarjeta) : [el('p', { className: 'vacio' }, 'No hay nada para preparar')]));
+  $('pedidos').replaceChildren(...(pedidos.length ? pedidos.map(tarjeta) : [el('p', { className: 'vacio' }, 'No hay nada para preparar')]));
 }
 
 function tarjeta(p) {
@@ -37,7 +40,7 @@ function tarjeta(p) {
       el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
       el('div', {},
         el('strong', {}, i.nombre),
-        el('span', { className: 'detalle' }, i.sin_cocina ? 'Lo entrega la caja' : detalles(i).join(' · ')))))),
+        el('span', { className: 'detalle' }, i.sin_cocina ? 'Lo llevan los mozos' : detalles(i).join(' · ')))))),
     el('button', { className: 'principal', onclick: () => listo(p.numero) }, 'Listo'));
 }
 

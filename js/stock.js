@@ -34,6 +34,7 @@ async function guardar(p, cambios, casilla) {
     return avisar(`No se pudo cambiar ${p.nombre}. Probá de nuevo.`);
   }
   avisar('');
+  dibujarGenerales(); // por si con este cambio una opcion quedo sin stock en todos
 }
 
 // Arriba de todo: lo que falta ahora, para verlo de un vistazo.
@@ -43,6 +44,39 @@ function dibujarResumen() {
     .map((p) => el('li', {}, el('strong', {}, p.nombre), ': ',
       p.sin_stock ? 'todo el producto' : p.opciones_sin_stock.join(', ')));
   $('faltantes').replaceChildren(...(faltantes.length ? faltantes : [el('li', {}, 'Hay de todo.')]));
+}
+
+// Opciones que se repiten en varios productos (Doble, Cheddar, Coca-Cola...): se marcan de una sola vez.
+function dibujarGenerales() {
+  const usos = new Map(); // nombre de la opcion -> productos que la tienen
+  for (const p of productos) {
+    for (const [, opciones] of GRUPOS) {
+      for (const nombre of opciones(p)) {
+        if (!usos.has(nombre)) usos.set(nombre, new Set());
+        usos.get(nombre).add(p);
+      }
+    }
+  }
+  const repetidas = [...usos].filter(([, lista]) => lista.size > 1).sort(([a], [b]) => a.localeCompare(b, 'es'));
+  $('generales').hidden = !repetidas.length;
+  $('generales-chips').replaceChildren(...repetidas.map(([nombre, lista]) => {
+    const todos = [...lista];
+    const casilla = el('input', { type: 'checkbox', checked: todos.every((p) => p.opciones_sin_stock.includes(nombre)) });
+    casilla.onchange = () => marcarEnTodos(nombre, todos, casilla.checked);
+    return el('label', { className: 'chip' }, casilla, el('span', {}, nombre), el('small', {}, `en ${todos.length}`));
+  }));
+}
+
+// Marca (o desmarca) una opcion en todos los productos que la tienen, y vuelve a leer todo.
+async function marcarEnTodos(nombre, lista, sinStock) {
+  const resultados = await Promise.all(lista.map((p) => {
+    const opciones = sinStock
+      ? [...new Set([...p.opciones_sin_stock, nombre])]
+      : p.opciones_sin_stock.filter((n) => n !== nombre);
+    return sb.from('productos').update({ opciones_sin_stock: opciones }).eq('id', p.id);
+  }));
+  await dibujar();
+  if (resultados.some((r) => r.error)) avisar(`No se pudo cambiar "${nombre}" en todos los productos. Probá de nuevo.`);
 }
 
 function tarjeta(p) {
@@ -83,6 +117,7 @@ async function dibujar() {
   $('ayuda').hidden = false;
   $('resumen').hidden = false;
   dibujarResumen();
+  dibujarGenerales();
   // Un titulo por categoria y debajo sus productos.
   const categorias = [...new Set(productos.map((p) => p.categoria))];
   $('productos').replaceChildren(...categorias.map((cat) => el('section', { className: 'stock-categoria' },

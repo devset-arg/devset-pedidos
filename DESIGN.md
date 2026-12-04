@@ -260,7 +260,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Mosaico de producto:** todo el mosaico es un botón con borde fino: foto cuadrada (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre centrado en 700 y precio en 800 tinta debajo. Sin stock: fondo gris, foto en gris y pastilla tinta "Sin stock".
 - **Producto abierto:** nombre en 1.75rem 800 centrado, descripción y el precio en 1.5rem 800; presentación y sabor en fichas de a dos con el precio en negrita; pie con la cantidad y "Agregar · $total" de 60px.
 - **Total a pagar:** caja mostaza claro con borde mostaza de 2px, "Total a pagar" a la izquierda y el monto en 2rem 800. El botón "Confirmar pedido" lleva el total en negrita a la derecha.
-- **Monto en el ticket:** el monto a pagar va en negrita sobre mostaza dentro de las instrucciones.
+- **Monto en el ticket:** el monto a pagar va en negrita sobre mostaza dentro de las instrucciones. Cuando el pedido se cobra, las instrucciones de pago desaparecen; al entregarse, vuelve solo al menú.
 - **Ficha de categoría:** pastilla blanca de 48px con la foto del primer producto de la categoría; la actual en tinta con texto blanco.
 - **Hoja de opciones:** sube desde abajo; foto de 220px, nombre en 800, bloques separados por 8px de fondo, opciones como fichas de 56px con borde de 2px (la elegida en rojo con fondo rojo claro), pie pegado abajo con la cantidad y "Agregar · $total". Si falta elegir algo, el botón dice qué falta en rojo oscuro sobre fondo gris.
 - **Forma de pago:** tarjeta blanca con radio; la elegida con borde rojo y fondo rojo claro.
@@ -274,6 +274,8 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Cabecera de columna:** banda llena de 16px de esquina con el nombre y la cantidad: mostaza Por cobrar, rojo En cocina, verde Listos.
 - **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
 - **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error. En la cocina, "Listo" es verde.
+- **Para los mozos (caja):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con aro verde, "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
+- **Stock > En todos los productos:** tarjeta blanca con las opciones repetidas como fichas ("Doble en 9"), que marcan sin stock en todos los productos a la vez.
 - **Pestañas de la caja (celular):** la elegida toma el color de su columna (mostaza, rojo o verde).
 - **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
@@ -285,7 +287,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Do** usar solo los colores de `:root` de cada hoja (`--rojo`, `--mostaza`, `--tinta`, …).
 - **Do** dejar el rojo para lo que se toca y lo elegido, siempre con texto blanco.
 - **Do** poner la mostaza con texto tinta, en precios, contadores y "Por cobrar".
-- **Do** mostrar cada producto con foto; sin foto, el dibujo de su categoría.
+- **Do** mostrar cada producto con foto (todos tienen una, de muestra hasta que el local suba las suyas); sin foto, el dibujo de su categoría.
 - **Do** poner arriba de su columna los pedidos de entrega rápida.
 - **Do** escribir títulos, precios, números y botones en Rubik; el texto corrido en la fuente del sistema.
 - **Do** mantener todo lo tocable en 44px o más.

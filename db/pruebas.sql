@@ -152,7 +152,9 @@ do $$
 begin
   update pedidos set estado = 'pagado' where mesa_id = (select id from mesas where codigo = 'prueba-a');
   assert found, 'FALLO: la cajera no pudo marcar pagado';
-  raise notice 'OK: cajera cambia el estado';
+  update pedidos set mozos_entregado = true where mesa_id = (select id from mesas where codigo = 'prueba-a');
+  assert found, 'FALLO: la cajera no pudo marcar que los mozos ya llevaron lo suyo';
+  raise notice 'OK: cajera cambia el estado y marca lo de los mozos';
 end $$;
 select pg_temp.debe_fallar($$ update pedidos set total = 1 $$, '42501');
 reset role;
