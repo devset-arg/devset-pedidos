@@ -49,6 +49,12 @@ function guardar() {
   sessionStorage.setItem(CLAVE_GUARDADO, JSON.stringify(carrito));
   const n = cantidadTotal(carrito);
   $('barra').hidden = n === 0;
+  // Si sumo algo, el contador da un saltito: el cliente ve que se agrego.
+  if (n > Number($('contador').textContent)) {
+    $('contador').classList.remove('salto');
+    void $('contador').offsetWidth; // reinicia la animacion si agrega dos veces seguidas
+    $('contador').classList.add('salto');
+  }
   $('contador').textContent = n;
   $('total-barra').textContent = pesos.format(total(carrito));
 }
@@ -59,14 +65,18 @@ function precioDesde(p) {
   return 'Desde ' + pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
 }
 
-// El "+" tomate (o "Sin stock"). Si el producto tiene foto, va sobre la esquina de la foto.
-function fotoYMas(p) {
-  const mas = p.sin_stock
-    ? el('span', { className: 'agotado' }, 'Sin stock')
-    : el('span', { className: 'mas' }, icono('mas'));
-  if (!p.foto_url) return mas;
-  return el('span', { className: 'foto' },
-    el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: 104, height: 104 }), mas);
+// La foto del producto. Sin foto, un cuadro de color con la inicial: la tarjeta se ve completa igual.
+function foto(p, tamano) {
+  if (p.foto_url) return el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: tamano, height: tamano });
+  return el('span', { className: 'inicial', ariaHidden: 'true' }, p.nombre.charAt(0));
+}
+
+// La categoria que se ve en pantalla queda marcada en la fila de categorias.
+let observador = null;
+function marcarCategoria(i) {
+  for (const b of $('categorias').children) b.ariaCurrent = String(b.dataset.i === String(i));
+  // en el celular, la ficha marcada se corre para que se vea
+  $('categorias').querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 function dibujarMenu() {
@@ -78,15 +88,16 @@ function dibujarMenu() {
   const elegidos = destacados
     .map((id) => productos.find((p) => p.id === id))
     .filter((p) => p && p.foto_url && !p.sin_stock);
-  $('destacados').hidden = elegidos.length < 2;
+  $('bloque-destacados').hidden = elegidos.length < 2;
   $('destacados').replaceChildren(...elegidos.map((p) =>
     el('button', { className: 'destacado', onclick: () => abrirHoja(p), ariaLabel: `${p.nombre}, ${precioDesde(p)}. Agregar` },
-      el('img', { src: p.foto_url, alt: '', width: 300, height: 190 }),
+      el('img', { src: p.foto_url, alt: '', width: 280, height: 168 }),
       el('span', { className: 'etiqueta-foto' },
         el('span', { className: 'nombre' }, p.nombre),
         el('span', { className: 'precio' }, precioDesde(p))),
     )));
 
+  // Cada producto es una tarjeta: foto arriba, nombre, y abajo el precio y el "+".
   $('secciones').replaceChildren(...categorias.map((cat, i) => el('section', { className: 'categoria', id: 'cat-' + i },
     el('h2', {}, cat),
     el('div', { className: 'productos' }, ...productos.filter((p) => p.categoria === cat).map((p) =>
@@ -94,25 +105,36 @@ function dibujarMenu() {
         className: 'producto', onclick: () => abrirHoja(p), disabled: p.sin_stock,
         ariaLabel: p.sin_stock ? `${p.nombre}, sin stock` : `${p.nombre}, ${precioDesde(p)}. Agregar`,
       },
+        el('span', { className: 'foto' }, foto(p, 240),
+          p.sin_stock ? el('span', { className: 'agotado' }, 'Sin stock') : ''),
         el('span', { className: 'info' },
           el('span', { className: 'nombre' }, p.nombre),
-          p.descripcion ? el('span', { className: 'descripcion' }, p.descripcion) : '',
+          p.descripcion ? el('span', { className: 'descripcion' }, p.descripcion) : ''),
+        el('span', { className: 'pie' },
           el('span', { className: 'precio' }, precioDesde(p)),
-        ),
-        fotoYMas(p),
+          p.sin_stock ? '' : el('span', { className: 'mas' }, icono('mas'))),
       ))),
   )));
 
-  // Botones de categoria: llevan a su seccion.
+  // Fichas de categoria, con la foto del primer producto que tenga. Llevan a su seccion.
   $('categorias').hidden = categorias.length < 2;
-  $('categorias').replaceChildren(...categorias.map((cat, i) => el('button', {
-    onclick: (e) => {
-      for (const b of $('categorias').children) b.ariaCurrent = 'false';
-      e.currentTarget.ariaCurrent = 'true';
-      $('cat-' + i).scrollIntoView({ behavior: 'smooth' });
-    },
-  }, cat)));
-  $('categorias').firstChild?.setAttribute('aria-current', 'true');
+  $('categorias').replaceChildren(...categorias.map((cat, i) => {
+    const conFoto = productos.find((p) => p.categoria === cat && p.foto_url);
+    const ficha = el('button', {
+      onclick: () => { marcarCategoria(i); $('cat-' + i).scrollIntoView({ behavior: 'smooth' }); },
+    }, foto(conFoto ?? { nombre: cat }, 40), el('span', {}, cat));
+    ficha.dataset.i = i;
+    return ficha;
+  }));
+  marcarCategoria(0);
+
+  // Al bajar con el dedo, se marca la categoria que esta arriba de la pantalla.
+  observador?.disconnect();
+  observador = new IntersectionObserver((vistas) => {
+    const arriba = vistas.find((v) => v.isIntersecting);
+    if (arriba) marcarCategoria(arriba.target.id.slice(4));
+  }, { rootMargin: '-80px 0px -70% 0px' });
+  for (const seccion of $('secciones').children) observador.observe(seccion);
 }
 
 // ======================= HOJA DE OPCIONES =======================
@@ -395,6 +417,7 @@ function dibujarCarrito() {
         dibujarCarrito();
       } }, 'Quitar');
     return el('li', {},
+      el('span', { className: 'miniatura' }, foto(producto ?? { nombre: l.nombre }, 64)),
       el('span', { className: 'nombre' }, l.nombre),
       subtotal,
       el('span', { className: 'detalle' }, detalles(l).join(' · ') || pesos.format(l.unitario) + ' c/u'),

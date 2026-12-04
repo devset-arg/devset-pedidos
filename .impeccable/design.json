@@ -1,529 +1,182 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-29T12:00:00Z",
+  "generatedAt": "2026-12-04T03:00:00Z",
   "title": "Design System: dev/SET Pedidos",
   "extensions": {
     "colorMeta": {
-      "amarillo-yema": {
+      "rojo": {
         "role": "primary",
-        "displayName": "Amarillo yema (local)",
-        "canonical": "#FFC400",
+        "displayName": "Rojo ketchup",
         "tonalRamp": [
-          "#3D2E00",
-          "#664D00",
-          "#996F00",
-          "#CC9600",
-          "#FFC400",
-          "#FFD54D",
-          "#FFE699",
-          "#FFF6D6"
+          "#FDECEA",
+          "#D7261E",
+          "#A8160F"
         ]
       },
-      "carbon": {
-        "role": "neutral",
-        "displayName": "Carbón (local)",
-        "canonical": "#1F2328",
+      "mostaza": {
+        "role": "secondary",
+        "displayName": "Mostaza",
         "tonalRamp": [
-          "#0F1114",
-          "#1F2328",
-          "#3A4049",
-          "#5B6270",
-          "#8A909C",
-          "#C9CDD4",
-          "#E2E4E8",
-          "#F4F5F7"
+          "#FFF1D2",
+          "#FFB020",
+          "#B37400"
         ]
       },
-      "gris-texto": {
+      "tinta": {
         "role": "neutral",
-        "displayName": "Gris texto (local)",
-        "canonical": "#5B6270"
+        "displayName": "Tinta"
       },
-      "gris-mostrador": {
+      "fondo": {
         "role": "neutral",
-        "displayName": "Gris mostrador (local)",
-        "canonical": "#F4F5F7"
+        "displayName": "Fondo gris"
       },
-      "borde": {
-        "role": "neutral",
-        "displayName": "Borde (local)",
-        "canonical": "#E2E4E8"
+      "ok": {
+        "role": "success",
+        "displayName": "Verde Listos"
       },
-      "blanco": {
-        "role": "neutral",
-        "displayName": "Blanco",
-        "canonical": "#FFFFFF"
-      },
-      "gris-sobre-carbon": {
-        "role": "neutral",
-        "displayName": "Gris sobre carbón (local)",
-        "canonical": "#C9CDD4"
-      },
-      "crema-aviso": {
-        "role": "neutral",
-        "displayName": "Crema aviso (local)",
-        "canonical": "#FFF6D6"
-      },
-      "crema-aviso-borde": {
-        "role": "neutral",
-        "displayName": "Borde de aviso (local)",
-        "canonical": "#F5D76E"
-      },
-      "rojo-error": {
+      "error": {
         "role": "error",
-        "displayName": "Rojo error (local)",
-        "canonical": "#B42318",
-        "tonalRamp": [
-          "#55100B",
-          "#7A1710",
-          "#B42318",
-          "#D92D20",
-          "#F04438",
-          "#FDA29B",
-          "#FECDCA",
-          "#FEF3F2"
-        ]
-      },
-      "rojo-error-fondo": {
-        "role": "error",
-        "displayName": "Fondo de error (local)",
-        "canonical": "#FEF3F2"
-      },
-      "rojo-error-borde": {
-        "role": "error",
-        "displayName": "Borde de error (local)",
-        "canonical": "#FDA29B"
-      },
-      "verde-ok": {
-        "role": "success",
-        "displayName": "Verde ok (local)",
-        "canonical": "#067647",
-        "tonalRamp": [
-          "#053321",
-          "#085D3A",
-          "#067647",
-          "#079455",
-          "#17B26A",
-          "#75E0A7",
-          "#ABEFC6",
-          "#DCFAE6"
-        ]
-      },
-      "verde-ok-fondo": {
-        "role": "success",
-        "displayName": "Fondo ok (local)",
-        "canonical": "#DCFAE6"
-      },
-      "tomate": {
-        "role": "primary",
-        "displayName": "Rojo tomate",
-        "canonical": "#C8231B",
-        "tonalRamp": [
-          "#3A0906",
-          "#5E0F0A",
-          "#9C160F",
-          "#C8231B",
-          "#E0473E",
-          "#EE8A84",
-          "#F7C7C3",
-          "#FCEDEB"
-        ]
-      },
-      "tomate-oscuro": {
-        "role": "primary",
-        "displayName": "Tomate oscuro",
-        "canonical": "#9C160F"
-      },
-      "tomate-claro": {
-        "role": "primary",
-        "displayName": "Tomate claro",
-        "canonical": "#FCEDEB"
-      },
-      "tinta-bodegon": {
-        "role": "neutral",
-        "displayName": "Tinta de bodegón",
-        "canonical": "#211714",
-        "tonalRamp": [
-          "#110B0A",
-          "#211714",
-          "#3D302C",
-          "#6F6460",
-          "#9C928E",
-          "#CFC7C3",
-          "#EEE8E5",
-          "#F8F5F3"
-        ]
-      },
-      "gris-bodegon": {
-        "role": "neutral",
-        "displayName": "Gris de bodegón",
-        "canonical": "#6F6460"
-      },
-      "linea-bodegon": {
-        "role": "neutral",
-        "displayName": "Línea",
-        "canonical": "#EEE8E5"
-      },
-      "fondo-suave-bodegon": {
-        "role": "neutral",
-        "displayName": "Fondo suave",
-        "canonical": "#F8F5F3"
-      },
-      "verde-bodegon": {
-        "role": "success",
-        "displayName": "Verde de bodegón",
-        "canonical": "#17703C"
-      },
-      "verde-bodegon-fondo": {
-        "role": "success",
-        "displayName": "Fondo verde de bodegón",
-        "canonical": "#E3F4E9"
+        "displayName": "Rojo error"
       }
     },
     "typographyMeta": {
-      "cifra": {
-        "displayName": "Cifra",
-        "purpose": "Total del día en Ventas."
+      "numero-ticket": {
+        "displayName": "Número del ticket",
+        "purpose": "El número que el cliente dice en caja."
       },
-      "headline": {
-        "displayName": "Headline",
-        "purpose": "Título de pantalla, como \"Tu pedido\"."
+      "numero-pedido": {
+        "displayName": "Número en caja",
+        "purpose": "Lo más grande de cada tarjeta de pedido."
       },
-      "title": {
-        "displayName": "Title",
-        "purpose": "Títulos de sección y del encabezado en las pantallas del local."
+      "precio": {
+        "displayName": "Precio",
+        "purpose": "Dentro de la etiqueta mostaza."
       },
       "body": {
-        "displayName": "Body",
-        "purpose": "Texto corrido e inputs (16px para evitar zoom en iPhone)."
-      },
-      "body-strong": {
-        "displayName": "Body strong",
-        "purpose": "Nombre de cada línea del pedido en la caja."
-      },
-      "secundario": {
-        "displayName": "Secundario",
-        "purpose": "Descripciones, detalles de opciones, metadatos."
-      },
-      "label": {
-        "displayName": "Label",
-        "purpose": "Etiquetas en pastilla: obligatorio, completo."
-      },
-      "bodegon-numero": {
-        "displayName": "Número del ticket",
-        "purpose": "El número que el cliente dice en caja, en tomate. Lo más grande del producto."
-      },
-      "bodegon-local": {
-        "displayName": "Nombre del local",
-        "purpose": "Título de arriba en pedir.html y \"Tu pedido\"."
-      },
-      "bodegon-seccion": {
-        "displayName": "Sección",
-        "purpose": "Títulos de categoría y nombre del producto en la hoja."
-      },
-      "bodegon-producto": {
-        "displayName": "Producto",
-        "purpose": "Nombre del plato en la lista, destacados y carrito."
-      },
-      "bodegon-precio": {
-        "displayName": "Precio",
-        "purpose": "Precios en 900 con cifras tabulares; tomate oscuro en destacados."
-      },
-      "bodegon-body": {
-        "displayName": "Body (cliente)",
-        "purpose": "Texto corrido de pedir.html."
-      },
-      "bodegon-secundario": {
-        "displayName": "Secundario (cliente)",
-        "purpose": "Descripciones a dos líneas y detalles del carrito."
-      },
-      "bodegon-etiqueta": {
-        "displayName": "Etiqueta (cliente)",
-        "purpose": "Pastillas obligatorio y completo."
+        "displayName": "Texto",
+        "purpose": "Descripciones, ayudas y campos, en la fuente del sistema."
       }
     },
     "shadows": [
       {
-        "name": "comanda-tarjeta",
-        "value": "0 1px 2px rgb(31 35 40 / .06), 0 2px 8px rgb(31 35 40 / .06)",
-        "purpose": "Pedidos y tarjetas en caja, ventas y QR."
+        "name": "tarjeta",
+        "value": "0 1px 2px rgb(28 21 18 / .06), 0 6px 16px rgb(28 21 18 / .07)",
+        "purpose": "Tarjetas blancas sobre el fondo gris."
       },
       {
-        "name": "bodegon-barra",
-        "value": "0 -8px 24px rgb(33 23 20 / .08)",
-        "purpose": "Barras fijas de Ver pedido y Confirmar pedido en pedir.html."
+        "name": "tarjeta-hover",
+        "value": "0 2px 4px rgb(28 21 18 / .08), 0 12px 28px rgb(28 21 18 / .12)",
+        "purpose": "Producto con el mouse encima."
       },
       {
-        "name": "bodegon-etiqueta-foto",
-        "value": "0 4px 14px rgb(33 23 20 / .18)",
-        "purpose": "Etiqueta blanca apoyada sobre la foto de cada destacado."
-      },
-      {
-        "name": "bodegon-cerrar",
-        "value": "0 2px 10px rgb(33 23 20 / .2)",
-        "purpose": "La X blanca que flota sobre la foto de la hoja."
-      },
-      {
-        "name": "bodegon-ticket",
-        "value": "0 1px 2px rgb(33 23 20 / .06), 0 8px 24px rgb(33 23 20 / .08)",
-        "purpose": "Tarjeta del número de pedido (--sombra en pedir.css)."
-      },
-      {
-        "name": "bodegon-velo",
-        "value": "rgb(33 23 20 / .55)",
-        "purpose": "Fondo detrás de la hoja de opciones."
+        "name": "flota",
+        "value": "0 -6px 24px rgb(28 21 18 / .12)",
+        "purpose": "Barras fijas abajo y pie de la hoja."
       }
     ],
     "motion": [
       {
-        "name": "comanda-presionar",
-        "value": "transform: scale(.98)",
-        "purpose": "Respuesta al tocar un botón en las pantallas del local."
+        "name": "salida",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Hoja que sube (0.35s) y barra que aparece (0.3s)."
       },
       {
-        "name": "bodegon-presionar",
-        "value": "transform: scale(.97); .12s ease-out",
-        "purpose": "Respuesta al tocar un botón en pedir.html (no aplica a pestañas ni filas de producto)."
-      },
-      {
-        "name": "bodegon-aparecer",
-        "value": ".3s cubic-bezier(.16, 1, .3, 1), desde translateY(100%)",
-        "purpose": "Entrada de la barra del pedido."
-      },
-      {
-        "name": "bodegon-subir",
-        "value": ".35s cubic-bezier(.16, 1, .3, 1), desde translateY(40%)",
-        "purpose": "Entrada de la hoja de opciones. Ambas se apagan con prefers-reduced-motion."
+        "name": "toque",
+        "value": "transform .12s ease-out",
+        "purpose": "Botones que se achican al tocar."
       }
     ],
     "breakpoints": [
       {
-        "name": "comanda-sm",
-        "value": "600px"
-      },
-      {
-        "name": "comanda-tabla-tarjetas",
-        "value": "max-width: 699px"
-      },
-      {
-        "name": "comanda-lg",
-        "value": "900px"
-      },
-      {
-        "name": "bodegon-columna",
+        "name": "tablet",
         "value": "700px"
       },
       {
-        "name": "bodegon-dos-columnas",
+        "name": "kiosco",
         "value": "1000px"
+      },
+      {
+        "name": "caja-columnas",
+        "value": "900px"
       }
     ]
   },
   "components": [
     {
-      "name": "Bodegón · Botón principal",
+      "name": "Botón principal",
       "kind": "button",
-      "refersTo": "bodegon-button-principal",
-      "description": "Lo que se toca en pedir.html: tomate con texto blanco, tomate oscuro al apretar.",
-      "html": "<button class=\"ds-b-btn ds-b-principal\">Confirmar pedido</button> <button class=\"ds-b-btn\">Seguir pidiendo</button>",
-      "css": ".ds-b-btn { font: 700 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); min-height: 44px; padding: .6rem 1rem; border-radius: 14px; cursor: pointer; border: 1px solid var(--linea, #EEE8E5); background: var(--blanco, #FFFFFF); display: inline-flex; align-items: center; justify-content: center; gap: .5rem; transition: transform .12s ease-out, background-color .12s ease-out; } .ds-b-btn:active { transform: scale(.97); } .ds-b-btn:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-principal { background: var(--tomate, #C8231B); border-color: var(--tomate, #C8231B); color: var(--blanco, #FFFFFF); } .ds-b-principal:hover, .ds-b-principal:active { background: var(--tomate-oscuro, #9C160F); border-color: var(--tomate-oscuro, #9C160F); }"
+      "refersTo": "boton-principal",
+      "description": "Agregar, Confirmar, Cobrado, Listo.",
+      "html": "<button class=\"ds-principal\">Confirmar pedido</button>",
+      "css": ".ds-principal{font:700 1.125rem/1 \"Rubik\", system-ui, sans-serif;background:#D7261E;color:#fff;border:2px solid #D7261E;border-radius:18px;min-height:60px;padding:0 1.25rem;cursor:pointer}.ds-principal:hover{background:#A8160F;border-color:#A8160F}"
     },
     {
-      "name": "Bodegón · Barra del pedido",
-      "kind": "button",
-      "refersTo": "bodegon-button-barra",
-      "description": "Botón fijo de 60px: Ver pedido con contador a la izquierda y total a la derecha.",
-      "html": "<div class=\"ds-b-barra\"><button class=\"ds-b-barra-btn\"><span>Ver pedido<span class=\"ds-b-contador\">3</span></span><span>$ 21.400</span></button></div>",
-      "css": ".ds-b-barra { padding: .75rem 1rem 1rem; background: var(--blanco, #FFFFFF); box-shadow: 0 -8px 24px rgb(33 23 20 / .08); } .ds-b-barra-btn { font: 800 1.0625rem/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; width: 100%; max-width: 40rem; min-height: 60px; padding: 0 1.25rem; display: flex; justify-content: space-between; align-items: center; border-radius: 18px; border: 1px solid var(--tomate, #C8231B); background: var(--tomate, #C8231B); color: var(--blanco, #FFFFFF); cursor: pointer; transition: transform .12s ease-out, background-color .12s ease-out; } .ds-b-barra-btn:hover, .ds-b-barra-btn:active { background: var(--tomate-oscuro, #9C160F); } .ds-b-barra-btn:active { transform: scale(.97); } .ds-b-barra-btn:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-contador { background: var(--blanco, #FFFFFF); color: var(--tomate, #C8231B); border-radius: 999px; padding: .05rem .6rem; font-size: .875rem; margin-left: .5rem; font-variant-numeric: tabular-nums; }"
+      "name": "Etiqueta de precio",
+      "kind": "chip",
+      "refersTo": "etiqueta-precio",
+      "description": "El precio de cada producto.",
+      "html": "<span class=\"ds-precio\">$ 6.500</span>",
+      "css": ".ds-precio{font:800 1rem/1.4 \"Rubik\", system-ui, sans-serif;background:#FFB020;color:#1C1512;border-radius:999px;padding:.2rem .65rem;font-variant-numeric:tabular-nums}"
     },
     {
-      "name": "Bodegón · Pestañas de categoría",
-      "kind": "nav",
-      "refersTo": "bodegon-pestana",
-      "description": "Texto con subrayado tomate de 3px en la categoría actual; pegadas arriba al bajar.",
-      "html": "<nav class=\"ds-b-cats\"><button aria-current=\"true\">Hamburguesas</button><button>Lomitos</button><button>Empanadas</button><button>Bebidas</button></nav>",
-      "css": ".ds-b-cats { display: flex; gap: 1.25rem; padding: .75rem 1.25rem 0; background: var(--blanco, #FFFFFF); border-bottom: 1px solid var(--linea, #EEE8E5); overflow-x: auto; } .ds-b-cats button { font: 700 .95rem/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; flex: none; min-height: 44px; padding: 0 0 .5rem; border: none; border-bottom: 3px solid transparent; background: none; color: var(--gris, #6F6460); cursor: pointer; } .ds-b-cats button:hover { color: var(--tinta, #211714); } .ds-b-cats button[aria-current=\"true\"] { color: var(--tinta, #211714); border-bottom-color: var(--tomate, #C8231B); } .ds-b-cats button:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; }"
-    },
-    {
-      "name": "Bodegón · Producto con foto",
+      "name": "Tarjeta de producto",
       "kind": "card",
-      "refersTo": "bodegon-producto",
-      "description": "Fila de la lista: texto a la izquierda, foto de 104px a la derecha con el + tomate montado.",
-      "html": "<button class=\"ds-b-prod\"><span class=\"ds-b-info\"><span class=\"ds-b-nombre\">Milanesa napolitana</span><span class=\"ds-b-desc\">Con jamón, salsa de tomate y muzzarella gratinada</span><span class=\"ds-b-precio\">$ 9.800</span></span><span class=\"ds-b-foto\"><img alt=\"\" src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='%23D9A273'/><circle cx='2' cy='1.6' r='1' fill='%23B5562E'/></svg>\"><span class=\"ds-b-mas\"><svg class=\"ds-b-icono\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 5v14M5 12h14\"/></svg></span></span></button>",
-      "css": ".ds-b-prod { font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); width: 100%; max-width: 26rem; min-height: 104px; padding: 1rem 0; border: none; border-bottom: 1px solid var(--linea, #EEE8E5); background: none; display: flex; align-items: center; gap: 1rem; text-align: left; cursor: pointer; } .ds-b-prod:active { background: var(--fondo-suave, #F8F5F3); } .ds-b-prod:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; } .ds-b-nombre { font-size: 1.0625rem; font-weight: 800; line-height: 1.25; } .ds-b-desc { color: var(--gris, #6F6460); font-size: .875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .ds-b-precio { margin-top: .3rem; font-weight: 900; font-size: 1.0625rem; font-variant-numeric: tabular-nums; } .ds-b-foto { position: relative; flex: none; width: 104px; height: 104px; } .ds-b-foto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radio, 18px); background: var(--fondo-suave, #F8F5F3); } .ds-b-mas { position: absolute; right: -6px; bottom: -6px; width: 40px; height: 40px; border-radius: 50%; background: var(--tomate, #C8231B); color: var(--blanco, #FFFFFF); border: 3px solid var(--blanco, #FFFFFF); display: grid; place-items: center; } .ds-b-icono { width: 1.25em; height: 1.25em; }"
+      "refersTo": "tarjeta-producto",
+      "description": "Foto arriba, nombre, precio y +.",
+      "html": "<div class=\"ds-prod\"><div class=\"ds-foto\">H</div><div class=\"ds-txt\"><b>Hamburguesa clásica</b><small>Carne, lechuga, tomate y cebolla</small></div><div class=\"ds-pie\"><span class=\"ds-precio\">$ 6.500</span><span class=\"ds-mas\">+</span></div></div>",
+      "css": ".ds-prod{width:180px;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgb(28 21 18/.06),0 6px 16px rgb(28 21 18/.07);font-family:system-ui}.ds-foto{aspect-ratio:4/3;display:grid;place-items:center;background:#FFF1D2;color:#D7261E;font:800 3.5rem \"Rubik\", system-ui, sans-serif}.ds-txt{padding:.7rem .8rem 0;display:grid;gap:.2rem}.ds-txt b{font:700 1rem/1.2 \"Rubik\", system-ui, sans-serif}.ds-txt small{color:#5D6068}.ds-pie{display:flex;justify-content:space-between;align-items:center;padding:.7rem}.ds-precio{font:800 1rem/1.4 \"Rubik\", system-ui, sans-serif;background:#FFB020;color:#1C1512;border-radius:999px;padding:.2rem .65rem}.ds-mas{width:40px;height:40px;border-radius:50%;background:#D7261E;color:#fff;display:grid;place-items:center;font:700 1.4rem \"Rubik\", system-ui, sans-serif}"
     },
     {
-      "name": "Bodegón · Destacado",
+      "name": "Ficha de categoría",
+      "kind": "chip",
+      "refersTo": "ficha-categoria",
+      "description": "Fila de categorías; la actual en tinta.",
+      "html": "<span class=\"ds-ficha ds-actual\">Hamburguesas</span> <span class=\"ds-ficha\">Lomitos</span>",
+      "css": ".ds-ficha{display:inline-flex;align-items:center;min-height:48px;padding:0 1rem;border-radius:999px;border:2px solid #E2E4E8;background:#fff;color:#1C1512;font:600 .95rem \"Rubik\", system-ui, sans-serif}.ds-actual{background:#1C1512;border-color:#1C1512;color:#fff}"
+    },
+    {
+      "name": "Cabecera de columna",
       "kind": "custom",
-      "refersTo": "bodegon-destacado",
-      "description": "Tarjeta del carrusel (config > destacados): foto a sangre de 300×190 y etiqueta blanca con precio tomate oscuro.",
-      "html": "<button class=\"ds-b-dest\"><img alt=\"\" src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='%23D9A273'/><circle cx='2' cy='1.6' r='1' fill='%23B5562E'/></svg>\"><span class=\"ds-b-etq\"><span class=\"ds-b-etq-nombre\">Bife de chorizo con papas</span><span class=\"ds-b-etq-precio\">$ 14.200</span></span></button>",
-      "css": ".ds-b-dest { position: relative; width: min(300px, 80vw); height: 190px; padding: 0; border: none; border-radius: 22px; overflow: hidden; background: var(--fondo-suave, #F8F5F3); font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); text-align: left; cursor: pointer; transition: transform .12s ease-out; } .ds-b-dest:active { transform: scale(.97); } .ds-b-dest:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-dest img { display: block; width: 100%; height: 100%; object-fit: cover; } .ds-b-etq { position: absolute; left: .75rem; right: .75rem; bottom: .75rem; display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .6rem .75rem; border-radius: 14px; background: var(--blanco, #FFFFFF); box-shadow: 0 4px 14px rgb(33 23 20 / .18); } .ds-b-etq-nombre { font-weight: 800; line-height: 1.2; } .ds-b-etq-precio { flex: none; font-weight: 900; color: var(--tomate-oscuro, #9C160F); }"
-    },
-    {
-      "name": "Bodegón · Hoja de opciones",
-      "kind": "custom",
-      "refersTo": "bodegon-hoja",
-      "description": "Hoja con foto, X flotante, bloques con franja de 8px, opciones de 52px y pie con Agregar.",
-      "html": "<div class=\"ds-b-hoja\"><button class=\"ds-b-cerrar\" aria-label=\"Cerrar\"><svg class=\"ds-b-icono\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6L6 18\"/></svg></button><div class=\"ds-b-hoja-foto\"><img alt=\"\" src=\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 3'><rect width='4' height='3' fill='%23D9A273'/><circle cx='2' cy='1.6' r='1' fill='%23B5562E'/></svg>\"></div><div class=\"ds-b-hoja-cab\"><h2>Empanadas</h2><p>Elegí los sabores de tu docena</p></div><div class=\"ds-b-hoja-cuerpo\"><div class=\"ds-b-grupo-tit\"><h4>Sabor</h4><span class=\"ds-b-etiqueta ds-b-oblig\">obligatorio</span></div><label class=\"ds-b-opcion\"><input type=\"radio\" name=\"s\" checked><span>Carne cortada a cuchillo</span><span class=\"ds-b-extra\">+ $ 300</span></label><label class=\"ds-b-opcion\"><input type=\"radio\" name=\"s\"><span>Jamón y queso</span></label></div><div class=\"ds-b-pie\"><button class=\"ds-b-agregar\">Agregar 1 · $ 1.200</button></div></div>",
-      "css": ".ds-b-hoja { font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); max-width: 26rem; background: var(--blanco, #FFFFFF); border-radius: 24px 24px 0 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 0 0 100vmax rgb(33 23 20 / .55); } .ds-b-cerrar { align-self: flex-end; margin: .75rem .75rem -56px 0; position: relative; z-index: 1; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--blanco, #FFFFFF); color: var(--tinta, #211714); display: grid; place-items: center; cursor: pointer; box-shadow: 0 2px 10px rgb(33 23 20 / .2); } .ds-b-cerrar:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-icono { width: 1.25em; height: 1.25em; } .ds-b-hoja-foto { height: 200px; } .ds-b-hoja-foto img { display: block; width: 100%; height: 100%; object-fit: cover; } .ds-b-hoja-cab { padding: 1.1rem 4rem .9rem 1.25rem; border-bottom: 1px solid var(--linea, #EEE8E5); } .ds-b-hoja-cab h2 { margin: 0; font-size: 1.375rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.2; } .ds-b-hoja-cab p { margin: .2rem 0 0; color: var(--gris, #6F6460); font-size: .9rem; } .ds-b-hoja-cuerpo { padding: .75rem 1.25rem 1rem; } .ds-b-grupo-tit { display: flex; justify-content: space-between; align-items: baseline; } .ds-b-grupo-tit h4 { margin: 0; font-size: 1rem; font-weight: 800; } .ds-b-etiqueta { font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; } .ds-b-oblig { background: var(--tinta, #211714); color: var(--blanco, #FFFFFF); } .ds-b-opcion { display: flex; align-items: center; gap: .85rem; min-height: 52px; border-bottom: 1px solid var(--linea, #EEE8E5); cursor: pointer; } .ds-b-opcion:last-child { border-bottom: none; } .ds-b-opcion input { width: 22px; height: 22px; margin: 0; accent-color: var(--tomate, #C8231B); } .ds-b-opcion span:first-of-type { flex: 1; } .ds-b-opcion:has(input:checked) span:first-of-type { font-weight: 700; } .ds-b-extra { color: var(--gris, #6F6460); font-size: .9rem; } .ds-b-pie { padding: .75rem 1rem .9rem; border-top: 1px solid var(--linea, #EEE8E5); } .ds-b-agregar { font: 700 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; width: 100%; min-height: 56px; border-radius: 16px; border: 1px solid var(--tomate, #C8231B); background: var(--tomate, #C8231B); color: var(--blanco, #FFFFFF); cursor: pointer; } .ds-b-agregar:hover, .ds-b-agregar:active { background: var(--tomate-oscuro, #9C160F); } .ds-b-agregar:focus-visible { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; }"
-    },
-    {
-      "name": "Bodegón · Forma de pago",
-      "kind": "input",
-      "refersTo": "bodegon-pago",
-      "description": "Fila elegible con borde de 2px; la elegida en tomate sobre tomate claro.",
-      "html": "<fieldset class=\"ds-b-pagos\"><label class=\"ds-b-pago\"><input type=\"radio\" name=\"p\" checked><span>Efectivo <small>Pagás en la caja con tu número de pedido</small></span></label><label class=\"ds-b-pago\"><input type=\"radio\" name=\"p\"><span>Transferencia <small>Transferís y mostrás el comprobante en caja</small></span></label></fieldset>",
-      "css": ".ds-b-pagos { border: none; padding: 0; margin: 0; display: grid; gap: .6rem; max-width: 26rem; font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); } .ds-b-pago { display: flex; gap: .85rem; align-items: center; padding: 1rem; border: 2px solid var(--linea, #EEE8E5); border-radius: var(--radio, 18px); cursor: pointer; } .ds-b-pago:hover { border-color: var(--tomate-claro, #FCEDEB); } .ds-b-pago:has(input:checked) { border-color: var(--tomate, #C8231B); background: var(--tomate-claro, #FCEDEB); } .ds-b-pago:has(input:focus-visible) { outline: 3px solid var(--tomate-oscuro, #9C160F); outline-offset: 2px; } .ds-b-pago input { width: 22px; height: 22px; margin: 0; accent-color: var(--tomate, #C8231B); flex: none; } .ds-b-pago span { font-weight: 800; } .ds-b-pago small { display: block; color: var(--gris, #6F6460); font-weight: 400; }"
-    },
-    {
-      "name": "Bodegón · Ticket con número",
-      "kind": "card",
-      "refersTo": "bodegon-ticket",
-      "description": "Pantalla final: cinta de cuadrillé de 14px y el número grande en tomate para decir en caja.",
-      "html": "<div class=\"ds-b-ticket\"><div class=\"ds-b-cinta\"></div><div class=\"ds-b-ticket-cuerpo\"><p class=\"ds-b-ticket-lead\">Tu número de pedido es</p><p class=\"ds-b-numero\">47</p><p class=\"ds-b-instr\">Acercate a la caja, decí tu número y pagá en efectivo.</p></div></div>",
-      "css": ".ds-b-ticket { font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); max-width: 22rem; text-align: center; background: var(--blanco, #FFFFFF); border-radius: 24px; overflow: hidden; border: 1px solid var(--linea, #EEE8E5); box-shadow: var(--sombra, 0 1px 2px rgb(33 23 20 / .06), 0 8px 24px rgb(33 23 20 / .08)); } .ds-b-cinta { height: 14px; background: var(--cuadrille, repeating-linear-gradient(90deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px), repeating-linear-gradient(0deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px), var(--tomate, #C8231B)); } .ds-b-ticket-cuerpo { padding: 1.75rem 1.25rem 1.5rem; } .ds-b-ticket-cuerpo p { margin: 0; } .ds-b-ticket-lead { color: var(--gris, #6F6460); font-weight: 600; } .ds-b-numero { font-size: 5.5rem; font-weight: 900; letter-spacing: -.04em; line-height: 1; color: var(--tomate, #C8231B); margin: .35rem 0 1rem !important; font-variant-numeric: tabular-nums; } .ds-b-instr { font-size: 1.0625rem; max-width: 26ch; margin: 0 auto !important; }"
-    },
-    {
-      "name": "Bodegón · Encabezado con cinta",
-      "kind": "nav",
-      "description": "Cinta de cuadrillé de 10px y el nombre del local en 900 apretado.",
-      "html": "<div class=\"ds-b-cinta-top\"></div><header class=\"ds-b-enc\"><h1>Hacé tu pedido</h1><p>Pedí desde la mesa, pagá en caja</p></header>",
-      "css": ".ds-b-cinta-top { height: 10px; background: var(--cuadrille, repeating-linear-gradient(90deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px), repeating-linear-gradient(0deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px), var(--tomate, #C8231B)); } .ds-b-enc { padding: 1rem 1.25rem .25rem; background: var(--blanco, #FFFFFF); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--tinta, #211714); } .ds-b-enc h1 { margin: 0; font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; } .ds-b-enc p { margin: .2rem 0 0; color: var(--gris, #6F6460); font-size: .875rem; }"
-    },
-    {
-      "name": "Comanda · Botón principal",
-      "kind": "button",
-      "refersTo": "button-principal",
-      "description": "La acción que avanza el pedido. Una por pantalla. (caja, ventas, QR)",
-      "html": "<button class=\"ds-btn ds-btn-principal\">Confirmar pedido</button>",
-      "css": ".ds-btn { font: 600 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--oscuro, #1F2328); min-height: 44px; padding: .6rem 1rem; border-radius: 10px; cursor: pointer; border: 1px solid var(--borde, #E2E4E8); background: var(--blanco, #FFFFFF); display: inline-flex; align-items: center; justify-content: center; gap: .5rem; } .ds-btn:active { transform: scale(.98); } .ds-btn:focus-visible { outline: 3px solid var(--oscuro, #1F2328); outline-offset: 2px; } .ds-btn-principal { background: var(--acento, #FFC400); border-color: var(--acento, #FFC400); }"
-    },
-    {
-      "name": "Comanda · Botón por defecto",
-      "kind": "button",
-      "refersTo": "button-default",
-      "description": "Acciones secundarias como Imprimir. (caja, ventas, QR)",
-      "html": "<button class=\"ds-btn-default\">Imprimir</button>",
-      "css": ".ds-btn-default { font: 600 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--oscuro, #1F2328); min-height: 44px; padding: .6rem 1rem; border-radius: 10px; cursor: pointer; border: 1px solid var(--borde, #E2E4E8); background: var(--blanco, #FFFFFF); } .ds-btn-default:active { transform: scale(.98); } .ds-btn-default:focus-visible { outline: 3px solid var(--oscuro, #1F2328); outline-offset: 2px; }"
-    },
-    {
-      "name": "Comanda · Botón oscuro",
-      "kind": "button",
-      "refersTo": "button-oscuro",
-      "description": "Confirmación neutra, como \"Ver\" en Ventas. (caja, ventas, QR)",
-      "html": "<button class=\"ds-btn-oscuro\">Ver</button>",
-      "css": ".ds-btn-oscuro { font: 600 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--blanco, #FFFFFF); min-height: 44px; padding: .6rem 1rem; border-radius: 10px; cursor: pointer; border: 1px solid var(--oscuro, #1F2328); background: var(--oscuro, #1F2328); } .ds-btn-oscuro:active { transform: scale(.98); } .ds-btn-oscuro:focus-visible { outline: 3px solid var(--oscuro, #1F2328); outline-offset: 2px; }"
-    },
-    {
-      "name": "Comanda · Pedido en caja",
-      "kind": "custom",
-      "description": "La comanda: borde izquierdo con el color del estado, número primero. (caja, ventas, QR)",
-      "html": "<article class=\"ds-pedido\"><div class=\"ds-pedido-cab\"><h3>#42</h3><span class=\"ds-mesa\">Terraza 2</span></div><p class=\"ds-meta\">Efectivo · hace 2 min</p><ul><li>2 × Hamburguesa clásica<span class=\"ds-det\">Sin cebolla · Queso</span></li></ul><button class=\"ds-cobrar\">Cobrar $ 14.600</button></article>",
-      "css": ".ds-pedido { font: 400 16px/1.45 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--oscuro, #1F2328); max-width: 22rem; background: var(--blanco, #FFFFFF); border: 1px solid var(--borde, #E2E4E8); border-left: 5px solid var(--acento, #FFC400); border-radius: 12px; padding: .9rem; box-shadow: 0 1px 2px rgb(31 35 40 / .06), 0 2px 8px rgb(31 35 40 / .06); } .ds-pedido-cab { display: flex; justify-content: space-between; align-items: baseline; } .ds-pedido h3 { margin: 0; font-size: 1.4rem; } .ds-mesa { font-weight: 600; } .ds-meta { margin: 0; color: var(--gris, #5B6270); font-size: .875rem; } .ds-pedido ul { list-style: none; padding: 0; margin: .6rem 0; } .ds-pedido li { padding-left: .75rem; border-left: 2px solid var(--borde, #E2E4E8); } .ds-det { display: block; color: var(--gris, #5B6270); font-size: .875rem; } .ds-cobrar { font: inherit; font-weight: 600; width: 100%; min-height: 44px; border-radius: 10px; border: 1px solid var(--acento, #FFC400); background: var(--acento, #FFC400); color: var(--oscuro, #1F2328); cursor: pointer; } .ds-cobrar:active { transform: scale(.98); } .ds-cobrar:focus-visible { outline: 3px solid var(--oscuro, #1F2328); outline-offset: 2px; }"
-    },
-    {
-      "name": "Comanda · Campo de texto",
-      "kind": "input",
-      "refersTo": "input",
-      "description": "Inputs del login y del filtro de Ventas. (caja, ventas, QR)",
-      "html": "<label class=\"ds-campo\">Email <input type=\"email\" class=\"ds-input\" placeholder=\"caja@local.com\"></label>",
-      "css": ".ds-campo { display: grid; gap: .3rem; font: 600 16px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: var(--oscuro, #1F2328); max-width: 20rem; } .ds-input { font: 400 16px system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: .6rem .8rem; border: 1px solid var(--borde, #E2E4E8); border-radius: 10px; background: var(--blanco, #FFFFFF); color: var(--oscuro, #1F2328); min-height: 44px; } .ds-input:focus-visible { outline: 3px solid var(--oscuro, #1F2328); outline-offset: 2px; }"
-    },
-    {
-      "name": "Comanda · Encabezado con navegación",
-      "kind": "nav",
-      "refersTo": "encabezado",
-      "description": "Franja carbón de los paneles de caja. (caja, ventas, QR)",
-      "html": "<header class=\"ds-enc\"><h1>Caja</h1><nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Pedidos</a><a href=\"#\">Ventas</a><a href=\"#\">QR de mesas</a></nav></header>",
-      "css": ".ds-enc { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; background: var(--oscuro, #1F2328); color: var(--blanco, #FFFFFF); padding: .75rem 1rem; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; } .ds-enc h1 { margin: 0 auto 0 0; font-size: 1.15rem; } .ds-nav { display: flex; gap: .25rem; } .ds-nav a { color: #C9CDD4; text-decoration: none; padding: .45rem .8rem; border-radius: 8px; font-weight: 600; font-size: .95rem; } .ds-nav a:hover { color: var(--blanco, #FFFFFF); } .ds-nav a[aria-current=\"page\"] { background: rgb(255 255 255 / .14); color: var(--blanco, #FFFFFF); } .ds-nav a:focus-visible { outline: 3px solid var(--acento, #FFC400); outline-offset: 2px; }"
+      "refersTo": "columna-por-cobrar",
+      "description": "Mostaza Por cobrar, rojo En cocina, verde Listos.",
+      "html": "<div class=\"ds-col\" style=\"background:#FFB020;color:#1C1512\">Por cobrar (2)</div><div class=\"ds-col\" style=\"background:#D7261E;color:#fff\">En cocina (1)</div><div class=\"ds-col\" style=\"background:#12723A;color:#fff\">Listos (1)</div>",
+      "css": ".ds-col{font:800 1.15rem \"Rubik\", system-ui, sans-serif;padding:.7rem 1rem;border-radius:16px;margin-bottom:.5rem;width:240px}"
     }
   ],
   "narrative": {
-    "northStar": "La comanda (local) y Bodegón tomate (cliente)",
-    "overview": "Hoy conviven dos sistemas, cada uno con su hoja de estilos y su pantalla. El usuario pidió rediseñar solo la página del cliente por ahora, así que **pedir.html** estrena el sistema \"Bodegón tomate\" (`css/pedir.css`, autosuficiente) mientras **caja.html, ventas.html y qr.html** siguen con \"La comanda\" (`css/estilos.css`). No se mezclan: un token del bodegón no entra en la caja y viceversa. Si algún día se rediseñan las pantallas del local, se decide de nuevo; mientras tanto, cada alcance manda en lo suyo.\n\n**Bodegón tomate (pedir.html).** Un bodegón de barrio hecho con oficio de marca grande. La comida en foto manda: la primera vista es un carrusel de destacados con fotos grandes y, abajo, una lista con foto de cada plato a la derecha. El fondo es blanco puro, el texto una tinta marrón casi negra, y un solo rojo tomate marca todo lo que se toca. El cuadrillé del mantel aparece solo como una cinta fina arriba y en la cabecera del ticket, nunca como fondo. Los títulos van en peso 900 con interletra apretada, siempre en la fuente del sistema, para que la página cargue al instante con poca señal. Se rechaza la carta de delivery: nada de buscador, tarjetas grises todas iguales ni rojo chillón por todos lados.\n\n**La comanda (caja, ventas, QR).** Se lee como el papelito del pedido que pasa del mostrador a la cocina: un número grande, líneas claras, lo esencial a la vista. Base neutra y fría (carbón, grises y blanco), una franja carbón arriba que dice dónde estás, y un único amarillo yema que marca la acción. Más compacto que el cliente, porque la cajera necesita ver muchos pedidos a la vez sin perder el número de cada uno.",
+    "northStar": "El kiosco de comida rápida",
+    "overview": "El cliente pide como en un kiosco de autoservicio de comida rápida, en su celular: fotos grandes en tarjetas blancas, precio en etiqueta mostaza y botones rojos gruesos. La caja y la cocina son la pantalla de pedidos del mismo local: columnas de color y números enormes.",
     "keyCharacteristics": [
-      "Dos alcances separados: Bodegón tomate en pedir.html, La comanda en caja, ventas y QR.",
-      "Bodegón: blanco puro, tinta marrón, un solo rojo tomate para lo que se toca; precios destacados en tomate oscuro.",
-      "Bodegón: cinta de cuadrillé tomate de 10px arriba, como único adorno.",
-      "Bodegón: la foto manda; esquinas de 18 a 24px en fotos, hojas y tickets.",
-      "Comanda: franja carbón pegada arriba y amarillo yema solo en la acción principal.",
-      "Ambos: tipografía del sistema, objetivos táctiles de 44px o más, mobile first con `@media (min-width: ...)` al final."
+      "Rojo para lo que se toca",
+      "Mostaza con tinta para precios y Por cobrar",
+      "Fondo gris neutro con tarjetas blancas",
+      "Rubik en títulos, precios y botones"
     ],
     "rules": [
       {
-        "name": "La regla del tomate que se toca",
-        "body": "El rojo tomate es para lo que se toca y lo que el cliente eligió. Lo que solo se lee (nombres, descripciones, títulos) va en tinta o gris; el tomate oscuro queda para precios destacados y textos de estado.",
+        "name": "La regla del rojo que se toca",
+        "body": "El rojo es para lo que se toca y lo elegido, con texto blanco.",
         "section": "colors"
       },
       {
-        "name": "La regla del blanco puro",
-        "body": "El fondo de la página es blanco (#FFFFFF), no crema ni gris. La calidez la ponen las fotos y la tinta marrón, no el fondo.",
+        "name": "La regla de la mostaza con tinta",
+        "body": "La mostaza nunca lleva texto blanco y nunca es un botón.",
         "section": "colors"
-      },
-      {
-        "name": "La regla del mantel en cinta",
-        "body": "El cuadrillé es una cinta fina (10px arriba, 14px en el ticket), nunca un fondo de sección, de botón o de tarjeta.",
-        "section": "colors"
-      },
-      {
-        "name": "La regla del amarillo que se toca",
-        "body": "El amarillo yema es para lo que se toca y avanza el pedido. Si no es la acción principal de la pantalla, no es amarillo.",
-        "section": "colors"
-      },
-      {
-        "name": "La regla de lo elegido es carbón",
-        "body": "Selección, pestaña activa y página actual se muestran en carbón, no en amarillo.",
-        "section": "colors"
-      },
-      {
-        "name": "La regla del estado con forma",
-        "body": "Rojo y verde nunca son la única señal: el estado también se dice con texto (Por cobrar, En cocina, Listos, completo) o con la columna donde está el pedido.",
-        "section": "colors"
-      },
-      {
-        "name": "La regla del 900 apretado",
-        "body": "En el bodegón, todo título lleva peso 900 e interletra negativa (−0.01em a −0.04em según el tamaño). Un título en 700 con interletra normal ya es otra marca.",
-        "section": "typography"
       },
       {
         "name": "La regla del número primero",
-        "body": "En cualquier pantalla donde aparezca un pedido, su número es el texto más pesado de ese bloque.",
+        "body": "El número de pedido es lo más grande de su bloque.",
         "section": "typography"
-      },
-      {
-        "name": "La regla de una sola familia",
-        "body": "No se suman fuentes web en ningún alcance: el sistema tiene que verse completo sin descargar nada.",
-        "section": "typography"
-      },
-      {
-        "name": "La regla de lo que flota",
-        "body": "Solo lo que está fijo o apoyado sobre el contenido lleva sombra marcada. Todo lo demás se apoya en la línea, el borde y el contraste.",
-        "section": "elevation"
       }
     ],
     "dos": [
-      "Do usar en pedir.html solo los colores de `:root` de `css/pedir.css` (`--tomate`, `--tinta`, `--linea`, ...), y en caja, ventas y QR solo los de `css/estilos.css` (`--oscuro`, `--acento`, `--fondo`, ...).",
-      "Do dejar el rojo tomate para lo que se toca y lo elegido, con texto blanco encima; los precios destacados van en tomate oscuro.",
-      "Do mostrar la foto de cada plato a 104px con 18px de esquina y el \"+\" tomate montado en su esquina; sin foto, la fila tiene que verse completa igual.",
-      "Do elegir los destacados desde `config > destacados`, con foto y al menos dos.",
-      "Do escribir los títulos del bodegón en 900 con interletra negativa.",
-      "Do dejar el amarillo yema para la acción principal de cada pantalla del local, con texto carbón encima.",
-      "Do mantener todo lo tocable en 44px o más (filas de opción de 52px en el bodegón).",
-      "Do escribir las reglas mobile first y agregar las de pantallas grandes al final, dentro de `@media (min-width: ...)`.",
-      "Do respetar `env(safe-area-inset-*)` en todo lo que esté pegado arriba o abajo, y apagar las animaciones con `prefers-reduced-motion`.",
-      "Do dejar los inputs en 16px para que iPhone no haga zoom."
+      "Do usar los colores de :root",
+      "Do mantener lo tocable en 44px o más"
     ],
     "donts": [
-      "Don't mezclar los dos sistemas: nada de tomate ni cinta de cuadrillé en la caja, nada de amarillo yema ni franja carbón en pedir.html.",
-      "Don't usar el cuadrillé como fondo de una sección, tarjeta o botón: es una cinta fina y nada más.",
-      "Don't convertir pedir.html en una carta de delivery: sin buscador, sin tarjetas grises todas iguales, sin rojo por todos lados.",
-      "Don't mostrar en pedir.html la mesa del cliente: el cliente anónimo no puede leer su nombre por las reglas RLS de la base.",
-      "Don't poner texto blanco sobre el amarillo yema.",
-      "Don't sumar fuentes web, librerías de iconos ni frameworks de CSS.",
-      "Don't usar el color como única señal de estado: siempre con texto o con la columna.",
-      "Don't agregar sombras marcadas a elementos que no flotan sobre el contenido.",
-      "Don't escribir colores sueltos fuera de `:root` cuando ya existe un token que sirve."
+      "Don't usar logos, nombres ni colores exactos de otra cadena",
+      "Don't volver al cuadrillé ni al bodegón",
+      "Don't poner texto blanco sobre mostaza"
     ]
   }
 }

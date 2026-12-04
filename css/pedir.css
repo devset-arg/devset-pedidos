@@ -1,24 +1,38 @@
-/* Estilos de la pagina del cliente (pedir.html). Caja, ventas y QR usan estilos.css.
+/* Estilos de la pagina del cliente (pedir.html). Caja, cocina, ventas y QR usan estilos.css.
+   Estilo kiosco de comida rapida: fotos grandes en tarjetas blancas, precios a la vista y botones gruesos.
    Pensado primero para celular: las reglas para pantallas grandes estan al final. */
+
+/* Letra de titulos, precios y botones. Esta en la carpeta fonts/ (no se baja de internet).
+   Si tarda en cargar, se ve la letra del celular y despues cambia sola. */
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../fonts/rubik-latin.woff2") format("woff2");
+}
 
 /* Colores y medidas en un solo lugar: para otro local se cambian estas lineas. */
 :root {
-  --tomate: #C8231B;       /* botones y lo que se toca */
-  --tomate-oscuro: #9C160F; /* precios destacados, boton apretado */
-  --tomate-claro: #FCEDEB;  /* fondo de lo elegido */
-  --tinta: #211714;         /* texto principal */
-  --gris: #6F6460;          /* textos secundarios */
-  --linea: #EEE8E5;         /* bordes y divisores */
-  --fondo-suave: #F8F5F3;   /* fondos de apoyo */
+  --rojo: #D7261E;          /* banda de arriba y todo lo que se toca */
+  --rojo-oscuro: #A8160F;   /* boton apretado, textos de aviso */
+  --rojo-claro: #FDECEA;    /* fondo de lo elegido */
+  --mostaza: #FFB020;       /* etiqueta de precio y contador (siempre con texto tinta) */
+  --mostaza-claro: #FFF1D2; /* fondo de los productos sin foto */
+  --tinta: #1C1512;         /* texto principal */
+  --gris: #5D6068;          /* textos secundarios */
+  --linea: #E2E4E8;         /* bordes y divisores */
+  --fondo: #F2F3F5;         /* fondo de la pagina */
   --blanco: #FFFFFF;
-  --ok: #17703C;
-  --radio: 18px;
-  --sombra: 0 1px 2px rgb(33 23 20 / .06), 0 8px 24px rgb(33 23 20 / .08);
-  /* Cuadrille del mantel: dos rayas blancas cruzadas sobre el tomate. */
-  --cuadrille:
-    repeating-linear-gradient(90deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px),
-    repeating-linear-gradient(0deg, rgb(255 255 255 / .35) 0 5px, transparent 5px 10px),
-    var(--tomate);
+  --ok: #12723A;
+  --ok-claro: #DDF5E4;
+  --radio: 20px;
+  --letra-titulos: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sombra: 0 1px 2px rgb(28 21 18 / .06), 0 6px 16px rgb(28 21 18 / .07);
+  --sombra-flota: 0 -6px 24px rgb(28 21 18 / .12);
+  /* Curvas de movimiento: salen rapido y frenan suave (nada arranca lento). */
+  --salida: cubic-bezier(.23, 1, .32, 1);      /* toques, apariciones */
+  --cajon: cubic-bezier(.32, .72, 0, 1);       /* la hoja que sube, como en iPhone */
 }
 
 * { box-sizing: border-box; }
@@ -31,15 +45,16 @@ body {
   font-size: 16px;
   line-height: 1.45;
   color: var(--tinta);
-  background: var(--blanco);
-  caret-color: var(--tomate);
+  background: var(--fondo);
+  caret-color: var(--rojo);
   -webkit-tap-highlight-color: transparent;
 }
-::selection { background: var(--tomate-claro); color: var(--tinta); }
+::selection { background: var(--mostaza); color: var(--tinta); }
 h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3, h4 { font-family: var(--letra-titulos); }
 ul { list-style: none; padding: 0; margin: 0; }
 img { display: block; max-width: 100%; }
-:focus-visible { outline: 3px solid var(--tomate-oscuro); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
 
 /* Los iconos son SVG dibujados con trazo (ver icono() en js/dom.js). */
 .icono { width: 1.25em; height: 1.25em; flex: none; }
@@ -47,300 +62,408 @@ img { display: block; max-width: 100%; }
 /* ---------- Botones ---------- */
 button, .boton {
   text-decoration: none; box-sizing: border-box;
-  font: inherit; font-weight: 700; color: var(--tinta);
+  font: inherit; font-family: var(--letra-titulos); font-weight: 600; color: var(--tinta);
   min-height: 44px; padding: .6rem 1rem; border-radius: 14px; cursor: pointer;
-  border: 1px solid var(--linea); background: var(--blanco);
+  border: 2px solid var(--linea); background: var(--blanco);
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  transition: transform .12s ease-out, background-color .12s ease-out;
+  transition: transform 160ms var(--salida), background-color 150ms ease, border-color 150ms ease;
 }
+/* Al apretar, todo boton se achica un poquito: la pantalla "escucho" el toque. */
 button:active { transform: scale(.97); }
 button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.principal { background: var(--tomate); border-color: var(--tomate); color: var(--blanco); }
-.principal:active { background: var(--tomate-oscuro); }
+.principal { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); font-weight: 700; }
+.principal:active { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); }
 .oscuro { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
 .texto { border: none; background: none; padding-inline: .25rem; }
-
-/* Selector de cantidad: (-) 2 (+) */
-.stepper { display: inline-flex; align-items: center; gap: .35rem; }
-.stepper button { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; }
-.stepper input {
-  width: 3.2em; min-height: 40px; padding: 0; text-align: center; font: inherit; font-size: 16px; font-weight: 800;
-  font-variant-numeric: tabular-nums; color: var(--tinta); background: none;
-  border: 1.5px solid var(--linea); border-radius: 10px; -moz-appearance: textfield;
+@media (hover: hover) and (pointer: fine) {
+  .principal:hover { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); }
 }
-.stepper input:focus { border-color: var(--tomate); outline: none; }
+
+/* Selector de cantidad: (-) 2 (+). El numero tambien se puede escribir. */
+.stepper { display: inline-flex; align-items: center; gap: .35rem; }
+.stepper button { width: 44px; min-height: 44px; padding: 0; border-radius: 50%; }
+.stepper input {
+  width: 3em; min-height: 44px; padding: 0; text-align: center;
+  font: inherit; font-family: var(--letra-titulos); font-size: 17px; font-weight: 700;
+  font-variant-numeric: tabular-nums; color: var(--tinta); background: none;
+  border: 2px solid transparent; border-radius: 12px; -moz-appearance: textfield;
+}
+.stepper input:focus { border-color: var(--rojo); outline: none; background: var(--blanco); }
 .stepper input::-webkit-inner-spin-button, .stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 
-/* ---------- Encabezado ---------- */
-.cinta { height: 10px; background: var(--cuadrille); }
-/* La cinta de arriba de todo tambien cubre la zona del notch del iPhone. */
-body > .cinta { height: calc(10px + env(safe-area-inset-top)); }
-.encabezado { padding: 1rem 1.25rem .25rem; }
-.encabezado h1 { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; line-height: 1.1; text-wrap: balance; }
-.encabezado p { color: var(--gris); font-size: .875rem; margin-top: .2rem; }
+/* ---------- Banda roja de arriba con el nombre del local ---------- */
+.encabezado {
+  background: var(--rojo); color: var(--blanco);
+  padding: 1.1rem 1.25rem 1.25rem; padding-top: calc(1.1rem + env(safe-area-inset-top));
+}
+.encabezado h1 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.1; text-wrap: balance; }
+.encabezado p { font-size: .95rem; margin-top: .25rem; font-weight: 500; }
 
 .aviso {
-  margin: 1rem 1.25rem; padding: .85rem 1rem; border-radius: 14px;
-  background: var(--tomate-claro); color: var(--tomate-oscuro); font-weight: 600;
+  margin: 1rem 1.25rem 0; padding: .85rem 1rem; border-radius: 14px;
+  background: var(--rojo-claro); color: var(--rojo-oscuro); font-weight: 600;
+  border: 2px solid #F6C4BF;
 }
 
-/* ---------- Destacados: tarjetas grandes con foto que se deslizan ---------- */
+/* ---------- Lo mas pedido: tarjetas grandes que se deslizan ---------- */
+.bloque-destacados { padding-top: 1.25rem; }
+.bloque-destacados h2 { font-size: 1.25rem; font-weight: 800; padding: 0 1.25rem; }
 .destacados {
   display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory;
-  padding: .9rem 1.25rem .4rem; scroll-padding-inline: 1.25rem; scrollbar-width: none;
+  padding: .75rem 1.25rem .5rem; scroll-padding-inline: 1.25rem; scrollbar-width: none;
 }
 .destacados::-webkit-scrollbar { display: none; }
 .destacado {
-  position: relative; flex: none; width: min(300px, 80vw); height: 190px; padding: 0;
-  border: none; border-radius: 22px; overflow: hidden; scroll-snap-align: start;
-  background: var(--fondo-suave); font-weight: 400; text-align: left;
+  flex: none; width: min(280px, 78vw); padding: 0; border: none; border-radius: var(--radio);
+  overflow: hidden; scroll-snap-align: start; background: var(--blanco); box-shadow: var(--sombra);
+  display: flex; flex-direction: column; align-items: stretch; text-align: left; font-weight: 400;
 }
-.destacado img { width: 100%; height: 100%; object-fit: cover; }
-.destacado .etiqueta-foto {
-  position: absolute; left: .75rem; right: .75rem; bottom: .75rem;
-  display: flex; justify-content: space-between; align-items: center; gap: .75rem;
-  padding: .6rem .75rem; border-radius: 14px; background: var(--blanco);
-  box-shadow: 0 4px 14px rgb(33 23 20 / .18);
-}
-.destacado .nombre { font-weight: 800; line-height: 1.2; }
-.destacado .precio { flex: none; font-weight: 900; color: var(--tomate-oscuro); }
+.destacado img { width: 100%; height: 168px; object-fit: cover; background: var(--linea); }
+.destacado .etiqueta-foto { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem .9rem .85rem; }
+.destacado .nombre { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.05rem; line-height: 1.2; }
 
-/* ---------- Pestanas de categoria (pegadas arriba al bajar) ---------- */
+/* La etiqueta de precio mostaza: la firma del menu. */
+.precio {
+  flex: none; font-family: var(--letra-titulos); font-weight: 800; font-size: 1rem;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+  background: var(--mostaza); color: var(--tinta); border-radius: 999px; padding: .2rem .65rem;
+}
+
+/* ---------- Fichas de categoria (pegadas arriba al bajar) ---------- */
 .categorias {
   position: sticky; top: 0; z-index: 10;
-  display: flex; gap: 1.25rem; overflow-x: auto; scrollbar-width: none;
-  padding: .75rem 1.25rem 0; background: var(--blanco); border-bottom: 1px solid var(--linea);
+  display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none;
+  padding: .75rem 1.25rem; background: var(--fondo);
+  box-shadow: 0 1px 0 var(--linea);
 }
 .categorias::-webkit-scrollbar { display: none; }
 .categorias button {
-  flex: none; min-height: 44px; padding: 0 0 .5rem; border: none; border-radius: 0;
-  background: none; color: var(--gris); font-size: .95rem;
-  border-bottom: 3px solid transparent;
+  flex: none; min-height: 48px; padding: .3rem 1rem .3rem .3rem; border-radius: 999px;
+  border: 2px solid var(--linea); background: var(--blanco); color: var(--tinta);
+  font-size: .95rem; font-weight: 600;
 }
-.categorias button:active { transform: none; }
-.categorias button[aria-current="true"] { color: var(--tinta); border-bottom-color: var(--tomate); }
+.categorias button:active { transform: scale(.97); }
+.categorias img, .categorias .inicial {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; font-size: 1rem;
+}
+.categorias button[aria-current="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
 
-/* ---------- Menu ---------- */
-.menu { padding: 0 1.25rem 2rem; max-width: 64rem; margin: 0 auto; }
+/* ---------- Menu: grilla de tarjetas ---------- */
+.menu { padding: 0 1.25rem 2rem; }
 /* Si la barra del pedido esta a la vista, se deja lugar para que no tape el ultimo producto. */
 body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
-.categoria { scroll-margin-top: 64px; padding-top: 1.5rem; }
-.categoria h2 { font-size: 1.375rem; font-weight: 900; letter-spacing: -.01em; }
+.categoria { scroll-margin-top: 80px; padding-top: 1.5rem; }
+.categoria h2 { font-size: 1.375rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: .75rem; }
 .vacio { color: var(--gris); text-align: center; padding: 3rem 1rem; }
+.creditos { margin-top: 2rem; color: var(--gris); font-size: .8125rem; text-align: center; }
+.creditos a { color: inherit; text-underline-offset: 3px; }
+.productos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
 
-/* Cada producto es un boton grande: texto a la izquierda, foto a la derecha. */
+/* Toda la tarjeta es un boton grande. */
 .producto {
-  width: 100%; min-height: 104px; padding: 1rem 0; border: none; border-radius: 0;
-  border-bottom: 1px solid var(--linea); background: none;
-  display: flex; align-items: center; gap: 1rem; text-align: left; font-weight: 400;
+  width: 100%; padding: 0; border: none; border-radius: var(--radio); overflow: hidden;
+  background: var(--blanco); box-shadow: var(--sombra);
+  display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  font-family: inherit; font-weight: 400;
 }
-.producto:active { transform: none; background: var(--fondo-suave); }
-.producto .info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
-.producto .nombre { font-size: 1.0625rem; font-weight: 800; line-height: 1.25; }
+.producto .foto { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--linea); }
+.producto .foto img { width: 100%; height: 100%; object-fit: cover; }
+.producto .info { display: flex; flex-direction: column; gap: .2rem; padding: .7rem .8rem 0; }
+.producto .nombre { font-family: var(--letra-titulos); font-size: 1rem; font-weight: 700; line-height: 1.2; }
 .producto .descripcion {
-  color: var(--gris); font-size: .875rem;
+  color: var(--gris); font-size: .85rem; line-height: 1.35;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.producto .precio { margin-top: .3rem; font-weight: 900; font-size: 1.0625rem; font-variant-numeric: tabular-nums; }
-.producto .foto { position: relative; flex: none; width: 104px; height: 104px; }
-.producto .foto img { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radio); background: var(--fondo-suave); }
-/* El "+" tomate: sobre la esquina de la foto, o solo cuando no hay foto. */
+.producto .pie {
+  margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .7rem .7rem .7rem .8rem;
+}
+/* Si el precio es largo ("Desde $ 1.200"), el "+" baja a su propia fila, a la derecha. */
+.producto .pie .mas { margin-left: auto; }
+/* La tarjeta es grande: al apretarla se achica menos que un boton chico. */
+.producto:active, .destacado:active { transform: scale(.98); }
+.producto .foto, .destacado { overflow: hidden; }
+.producto, .destacado { transition: transform 200ms var(--salida), box-shadow 200ms ease; }
+.producto .foto img, .destacado img { transition: transform 300ms var(--salida); }
+@media (hover: hover) and (pointer: fine) {
+  .producto:not(:disabled):hover, .destacado:hover {
+    transform: translateY(-2px); box-shadow: 0 2px 4px rgb(28 21 18 / .08), 0 12px 28px rgb(28 21 18 / .12);
+  }
+  .producto:not(:disabled):hover .foto img, .destacado:hover img { transform: scale(1.03); }
+  .producto:not(:disabled):active, .destacado:active { transform: translateY(0) scale(.98); }
+}
+
+/* En el celular, una tarjeta que queda sola en su fila ocupa todo el ancho, con la foto a la izquierda. */
+@media (max-width: 699px) {
+  .productos > .producto:last-child:nth-child(odd) { grid-column: 1 / -1; display: grid; grid-template-columns: 38% minmax(0, 1fr); }
+  .productos > .producto:last-child:nth-child(odd) .foto { grid-row: 1 / span 2; aspect-ratio: auto; min-height: 136px; }
+}
+
+/* Sin foto: un cuadro mostaza con la inicial, asi la tarjeta se ve completa. */
+.inicial {
+  display: grid; place-items: center; width: 100%; height: 100%;
+  background: var(--mostaza-claro); color: var(--rojo);
+  font-family: var(--letra-titulos); font-weight: 800; font-size: 3.5rem; line-height: 1;
+}
+
+/* El "+" rojo de cada tarjeta. */
 .mas {
   width: 40px; height: 40px; border-radius: 50%; flex: none;
-  background: var(--tomate); color: var(--blanco); display: grid; place-items: center;
+  background: var(--rojo); color: var(--blanco); display: grid; place-items: center;
 }
-.producto .foto .mas { position: absolute; right: -6px; bottom: -6px; border: 3px solid var(--blanco); }
 
 /* Sin stock: se ve, pero apagado y no se puede tocar. */
-.producto:disabled { opacity: 1; cursor: default; }
-.producto:disabled .nombre, .producto:disabled .precio { color: var(--gris); }
+.producto:disabled { opacity: 1; cursor: default; box-shadow: none; }
+.producto:disabled .nombre { color: var(--gris); }
+.producto:disabled .precio { background: var(--linea); color: var(--gris); }
 .producto:disabled img { filter: grayscale(1); opacity: .6; }
 .agotado {
-  flex: none; font-size: .8125rem; font-weight: 800; white-space: nowrap;
+  flex: none; font-family: var(--letra-titulos); font-size: .8125rem; font-weight: 700; white-space: nowrap;
   color: var(--blanco); background: var(--tinta); border-radius: 999px; padding: .3rem .7rem;
 }
-.producto .foto .agotado { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); }
+.producto .foto .agotado { position: absolute; left: .6rem; top: .6rem; }
 
 /* ---------- Barra de abajo con el pedido ---------- */
 .barra {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   padding: .75rem 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  background: var(--blanco); box-shadow: 0 -8px 24px rgb(33 23 20 / .08);
-  animation: aparecer .3s cubic-bezier(.16, 1, .3, 1);
+  background: var(--blanco); box-shadow: var(--sombra-flota);
+  animation: aparecer 400ms var(--cajon);
 }
 .barra button, .confirmar button {
   width: 100%; max-width: 40rem; margin: 0 auto; display: flex; justify-content: space-between;
-  min-height: 60px; padding-inline: 1.25rem; border-radius: 18px; font-size: 1.0625rem; font-weight: 800;
+  min-height: 60px; padding-inline: 1.25rem; border-radius: 18px; font-size: 1.125rem; font-weight: 700;
 }
 .contador {
-  background: var(--blanco); color: var(--tomate); border-radius: 999px;
-  padding: .05rem .6rem; font-size: .875rem; margin-left: .5rem; font-variant-numeric: tabular-nums;
+  display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem;
+  background: var(--mostaza); color: var(--tinta); border-radius: 999px;
+  padding: 0 .45rem; font-size: .9rem; font-weight: 800; margin-left: .6rem; font-variant-numeric: tabular-nums;
 }
+#total-barra { font-variant-numeric: tabular-nums; }
+.contador.salto { animation: salto 300ms var(--salida); }
+@keyframes salto { 40% { transform: scale(1.3); } }
 @keyframes aparecer { from { transform: translateY(100%); } }
 
 /* ---------- Hoja de opciones del producto (sube desde abajo) ---------- */
 /* Toda la hoja hace scroll junta (foto, titulo y opciones); el pie queda pegado abajo. */
 .hoja {
   padding: 0; border: none; width: 100%; max-width: 100%; max-height: 92dvh;
-  margin: auto 0 0; border-radius: 24px 24px 0 0; background: var(--blanco); color: var(--tinta);
+  margin: auto 0 0; border-radius: 28px 28px 0 0; background: var(--blanco); color: var(--tinta);
   overflow-y: auto; overscroll-behavior: contain;
 }
-.hoja[open] { display: flex; flex-direction: column; animation: subir .35s cubic-bezier(.16, 1, .3, 1); }
-.hoja::backdrop { background: rgb(33 23 20 / .55); }
-@keyframes subir { from { transform: translateY(40%); } }
+/* Sube en 400ms y baja mas rapido (250ms): lo que responde al cliente es veloz.
+   @starting-style da el punto de partida al abrir; en navegadores viejos aparece sin animar. */
+.hoja {
+  transform: translateY(100%);
+  transition: transform 250ms var(--salida), overlay 250ms allow-discrete, display 250ms allow-discrete;
+}
+.hoja[open] { display: flex; flex-direction: column; transform: none; transition-duration: 400ms; transition-timing-function: var(--cajon); }
+@starting-style { .hoja[open] { transform: translateY(100%); } }
+.hoja::backdrop { background: rgb(28 21 18 / 0); transition: background-color 250ms ease, overlay 250ms allow-discrete, display 250ms allow-discrete; }
+.hoja[open]::backdrop { background: rgb(28 21 18 / .6); }
+@starting-style { .hoja[open]::backdrop { background: rgb(28 21 18 / 0); } }
 
-.hoja-foto { height: 200px; flex: none; }
+.hoja-foto { height: 220px; flex: none; background: var(--linea); }
 .hoja-foto img { width: 100%; height: 100%; object-fit: cover; }
-.hoja-cabecera { padding: 1.1rem 4rem .9rem 1.25rem; border-bottom: 1px solid var(--linea); }
-.hoja-cabecera h2 { font-size: 1.375rem; font-weight: 900; letter-spacing: -.01em; line-height: 1.2; }
-.hoja-cabecera p { color: var(--gris); font-size: .9rem; margin-top: .2rem; }
+.hoja-cabecera { padding: 1.1rem 4rem 1rem 1.25rem; }
+.hoja-cabecera h2 { font-size: 1.5rem; font-weight: 800; letter-spacing: -.01em; line-height: 1.15; }
+.hoja-cabecera p { color: var(--gris); font-size: .95rem; margin-top: .25rem; }
 /* La X queda pegada arriba a la derecha aunque bajes, haya foto o no.
    El margen negativo de abajo hace que la foto pase por debajo de la X. */
 .cerrar {
   position: sticky; top: .75rem; z-index: 1; align-self: flex-end; flex: none;
   margin: .75rem .75rem -56px 0;
   width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: none;
-  background: var(--blanco); box-shadow: 0 2px 10px rgb(33 23 20 / .2);
+  background: var(--blanco); box-shadow: 0 2px 10px rgb(28 21 18 / .25);
 }
 
-.hoja-cuerpo { padding: .25rem 1.25rem 1rem; flex: 1; }
+.hoja-cuerpo { padding: 0 1.25rem 1rem; flex: 1; }
 .hoja-pie {
   position: sticky; bottom: 0; margin-top: auto;
   display: flex; gap: .75rem; align-items: center;
   padding: .75rem 1rem; padding-bottom: max(.9rem, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--linea); background: var(--blanco);
+  background: var(--blanco); box-shadow: var(--sombra-flota);
 }
-.hoja-pie .agregar { flex: 1; min-height: 56px; border-radius: 16px; }
+.hoja-pie .agregar { flex: 1; min-height: 56px; border-radius: 16px; font-size: 1.05rem; }
 /* Si falta elegir algo, el boton dice que falta: tiene que leerse bien, no apagado. */
-.hoja-pie .agregar:disabled { opacity: 1; background: var(--fondo-suave); border-color: var(--linea); color: var(--tomate-oscuro); }
+.hoja-pie .agregar:disabled { opacity: 1; background: var(--fondo); border-color: var(--fondo); color: var(--rojo-oscuro); }
 
-.bloque { border-top: 8px solid var(--fondo-suave); margin: 0 -1.25rem; padding: .5rem 1.25rem; }
+.bloque { border-top: 8px solid var(--fondo); margin: 0 -1.25rem; padding: .5rem 1.25rem; }
 .bloque:first-child { border-top: none; }
-.bloque > h3 { font-size: 1rem; font-weight: 900; padding: .5rem 0 0; color: var(--tomate-oscuro); }
-.grupo { padding: .75rem 0 .25rem; margin: 0; border: none; min-width: 0; }
-.grupo-titulo { width: 100%; padding: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .25rem; }
-.grupo-titulo h4 { font-size: 1rem; font-weight: 800; }
-.etiqueta { font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; background: var(--fondo-suave); color: var(--gris); white-space: nowrap; }
+.bloque > h3 { font-size: 1.05rem; font-weight: 800; padding: .6rem 0 0; color: var(--rojo-oscuro); }
+.grupo { padding: .85rem 0 .25rem; margin: 0; border: none; min-width: 0; }
+.grupo-titulo { width: 100%; padding: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .6rem; }
+.grupo-titulo h4 { font-size: 1.05rem; font-weight: 700; }
+.etiqueta { font-family: var(--letra-titulos); font-size: .75rem; font-weight: 700; padding: .2rem .6rem; border-radius: 999px; background: var(--fondo); color: var(--gris); white-space: nowrap; }
 .etiqueta.obligatorio { background: var(--tinta); color: var(--blanco); }
-.etiqueta.completo { background: #E3F4E9; color: var(--ok); }
+.etiqueta.completo { background: var(--ok-claro); color: var(--ok); }
 
-/* Cada opcion es una fila alta, facil de tocar con el pulgar. */
+/* Cada opcion es una ficha grande, facil de tocar con el pulgar. La elegida se pone roja. */
 .opcion {
-  display: flex; align-items: center; gap: .85rem; min-height: 52px; padding: .25rem 0;
-  border-bottom: 1px solid var(--linea); cursor: pointer;
+  display: flex; align-items: center; gap: .85rem; min-height: 56px; padding: .5rem 1rem;
+  margin-bottom: .5rem; border: 2px solid var(--linea); border-radius: 16px; cursor: pointer;
+  transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--salida);
 }
-.opcion:last-child { border-bottom: none; }
-.opcion > input { width: 22px; height: 22px; margin: 0; accent-color: var(--tomate); flex: none; }
+.opcion:not(.relleno):active, .pago:active { transform: scale(.99); }
+.opcion > input { width: 22px; height: 22px; margin: 0; accent-color: var(--rojo); flex: none; }
 .opcion .texto-opcion { flex: 1; }
 .opcion .extra { color: var(--gris); font-size: .9rem; font-variant-numeric: tabular-nums; }
+.opcion:has(input:checked) { border-color: var(--rojo); background: var(--rojo-claro); }
 .opcion:has(input:checked) .texto-opcion { font-weight: 700; }
-.relleno { cursor: default; }
+.relleno { cursor: default; padding-block: .35rem; }
 
 .interruptor {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .85rem 1rem; margin: 1rem 0 .25rem; background: var(--fondo-suave); border-radius: 14px; cursor: pointer;
+  padding: .85rem 1rem; margin: .25rem 0 .5rem; background: var(--mostaza-claro); border-radius: 16px; cursor: pointer;
+  font-weight: 600;
 }
-.interruptor small { display: block; color: var(--gris); }
-.interruptor input { width: 22px; height: 22px; accent-color: var(--tomate); flex: none; }
+.interruptor small { display: block; color: var(--gris); font-weight: 400; }
+.interruptor input { width: 22px; height: 22px; accent-color: var(--rojo); flex: none; }
 
 /* ---------- Carrito ---------- */
 .pantalla { padding: 1rem 1.25rem 9rem; max-width: 40rem; margin: 0 auto; }
-.volver { margin: 0 0 .5rem -.25rem; color: var(--gris); }
-.pantalla > h2 { font-size: 1.75rem; font-weight: 900; letter-spacing: -.02em; margin-bottom: 1rem; }
-.lineas li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; padding: 1rem 0; border-bottom: 1px solid var(--linea); }
-.lineas li:first-child { padding-top: 0; }
-.lineas .nombre { font-weight: 800; }
+.volver { margin: 0 0 .5rem -.25rem; color: var(--tinta); }
+.pantalla > h2 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 1rem; }
+.lineas { background: var(--blanco); border-radius: var(--radio); padding: 0 1rem; box-shadow: var(--sombra); }
+/* Cada linea: foto chica a la izquierda, nombre y detalle en el medio, precio y cantidad a la derecha. */
+.lineas li {
+  display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; column-gap: .85rem; row-gap: .15rem;
+  padding: 1rem 0; border-bottom: 1px solid var(--linea);
+}
+.lineas li:last-child { border-bottom: none; }
+.lineas .miniatura { grid-column: 1; grid-row: 1 / span 3; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; background: var(--linea); }
+.lineas .miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.lineas .miniatura .inicial { font-size: 1.75rem; }
+.lineas .nombre { grid-column: 2; grid-row: 1; }
+.lineas .detalle { grid-column: 2 / -1; grid-row: 2; }
+.lineas .problema { grid-column: 2 / -1; grid-row: 3; }
+.lineas .editar { grid-column: 2; grid-row: 4; }
+.lineas .nombre { font-family: var(--letra-titulos); font-weight: 700; line-height: 1.25; }
 .lineas .detalle { color: var(--gris); font-size: .875rem; }
-.lineas .subtotal { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-.lineas .stepper, .lineas .quitar { grid-column: 2; grid-row: 2 / span 3; align-self: end; }
-.lineas .editar, .lineas .quitar { min-height: 44px; font-weight: 800; color: var(--tomate); }
-.lineas .editar { justify-self: start; padding-inline: 0; }
-.lineas .problema { color: var(--tomate-oscuro); font-size: .875rem; font-weight: 700; }
-.ayuda-grupo { margin: 0 0 .25rem; color: var(--gris); font-size: .9rem; }
-.opcion:has(input:disabled) { cursor: default; }
+.lineas .subtotal {
+  grid-column: 3; grid-row: 1; font-family: var(--letra-titulos); font-weight: 700;
+  text-align: right; font-variant-numeric: tabular-nums;
+}
+/* La cantidad va abajo a la derecha, en la misma fila que "Editar". */
+.lineas .stepper, .lineas .quitar { grid-column: 2 / -1; grid-row: 4; justify-self: end; margin-top: .35rem; }
+.lineas .editar, .lineas .quitar { min-height: 44px; font-weight: 700; color: var(--rojo); }
+.lineas .editar { justify-self: start; align-self: end; padding-inline: 0; }
+.lineas .problema { color: var(--rojo-oscuro); font-size: .875rem; font-weight: 700; }
+.ayuda-grupo { margin: 0 0 .6rem; color: var(--gris); font-size: .9rem; }
+.opcion:has(input:disabled) { cursor: default; background: var(--fondo); }
 .opcion:has(input:disabled) .texto-opcion { color: var(--gris); }
 .opcion .agotado, .relleno .agotado { margin-left: auto; }
 .fila-total {
-  display: flex; justify-content: space-between; align-items: baseline; padding-top: 1rem;
-  font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums;
+  display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem .25rem 0;
+  font-family: var(--letra-titulos); font-size: 1.375rem; font-weight: 800; font-variant-numeric: tabular-nums;
 }
 
 .pagos { border: none; padding: 0; margin: 2rem 0 0; display: grid; gap: .6rem; }
-.pagos legend { font-weight: 900; margin-bottom: .75rem; font-size: 1.125rem; padding: 0; }
+.pagos legend { font-family: var(--letra-titulos); font-weight: 800; margin-bottom: .75rem; font-size: 1.2rem; padding: 0; }
 .pago {
   display: flex; gap: .85rem; align-items: center; padding: 1rem;
-  border: 2px solid var(--linea); border-radius: var(--radio); cursor: pointer;
+  background: var(--blanco); border: 2px solid var(--blanco); border-radius: 18px; cursor: pointer;
+  box-shadow: var(--sombra); transition: border-color 150ms ease, background-color 150ms ease, transform 160ms var(--salida);
 }
-.pago:has(input:checked) { border-color: var(--tomate); background: var(--tomate-claro); }
-.pago input { width: 22px; height: 22px; accent-color: var(--tomate); margin: 0; flex: none; }
-.pago span { font-weight: 800; }
-.pago small { display: block; color: var(--gris); font-weight: 400; }
+.pago:has(input:checked) { border-color: var(--rojo); background: var(--rojo-claro); box-shadow: none; }
+.pago input { width: 22px; height: 22px; accent-color: var(--rojo); margin: 0; flex: none; }
+.pago span { font-family: var(--letra-titulos); font-weight: 700; }
+.pago small { display: block; color: var(--gris); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 400; }
 .nota { color: var(--gris); font-size: .9rem; margin-top: 1rem; }
 
 .confirmar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
   padding: .75rem 1rem; padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  background: var(--blanco); box-shadow: 0 -8px 24px rgb(33 23 20 / .08);
+  background: var(--blanco); box-shadow: var(--sombra-flota);
 }
 .confirmar button { justify-content: center; }
 
 /* ---------- Pedido enviado: el numero que se dice en caja ---------- */
-.listo { padding-top: 2rem; text-align: center; }
-.ticket { border-radius: 24px; overflow: hidden; box-shadow: var(--sombra); border: 1px solid var(--linea); }
-.ticket .cinta { height: 14px; }
-.ticket-cuerpo { padding: 1.75rem 1.25rem 1.5rem; }
-.ticket-cuerpo > p:first-child { color: var(--gris); font-weight: 600; }
+.listo { padding-top: 1.5rem; text-align: center; }
+.ticket { border-radius: 28px; overflow: hidden; background: var(--blanco); box-shadow: var(--sombra); }
+/* El ticket entra una sola vez, y el numero llega un poquito despues: es el momento del pedido. */
+.listo:not([hidden]) .ticket { animation: entrar 500ms var(--salida); }
+.listo:not([hidden]) .numero { animation: entrar 500ms var(--salida) 120ms backwards; }
+@keyframes entrar { from { opacity: 0; transform: translateY(16px) scale(.96); } }
+.ticket-cabeza { background: var(--rojo); color: var(--blanco); padding: 1.5rem 1.25rem 1.25rem; }
+.ticket-cabeza p:first-child { font-family: var(--letra-titulos); font-weight: 600; font-size: 1.05rem; }
 .numero {
-  font-size: 5.5rem; font-weight: 900; letter-spacing: -.04em; line-height: 1;
-  color: var(--tomate); margin: .35rem 0 1rem; font-variant-numeric: tabular-nums;
+  font-family: var(--letra-titulos); font-size: 6rem; font-weight: 800; letter-spacing: -.03em; line-height: 1;
+  margin-top: .35rem; font-variant-numeric: tabular-nums;
 }
-#instrucciones { font-size: 1.0625rem; max-width: 26ch; margin: 0 auto; }
+.ticket-cuerpo { padding: 1.5rem 1.25rem; }
+#instrucciones { font-size: 1.0625rem; max-width: 28ch; margin: 0 auto; }
 .alias {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
   margin-top: 1.25rem; padding: .85rem 1rem; text-align: left;
-  background: var(--fondo-suave); border-radius: 14px;
+  background: var(--mostaza-claro); border-radius: 16px;
 }
 .alias span { display: block; font-size: .85rem; color: var(--gris); }
-.alias strong { word-break: break-all; }
+.alias strong { word-break: break-all; font-family: var(--letra-titulos); }
 
 /* Datos del cliente en el link "para llevar". 16px para que el celular no haga zoom. */
-.campo { display: grid; gap: .3rem; font-weight: 800; margin-top: .4rem; }
-.campo small { color: var(--gris); font-weight: 400; font-size: .85rem; }
+.campo { display: grid; gap: .3rem; font-family: var(--letra-titulos); font-weight: 600; margin-top: .4rem; }
+.campo small { color: var(--gris); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-weight: 400; font-size: .85rem; }
 .campo input, .campo select {
-  font: inherit; font-size: 16px; font-weight: 400; min-height: 48px; padding: .65rem .9rem;
+  font: inherit; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; font-weight: 400;
+  min-height: 52px; padding: .65rem .9rem;
   border: 2px solid var(--linea); border-radius: 14px; color: var(--tinta); background: var(--blanco); width: 100%;
 }
-.campo input:focus { border-color: var(--tomate); outline: none; }
-.zonas { margin-top: .4rem; padding: .75rem 1rem; border-radius: 14px; background: var(--tomate-claro); font-weight: 700; }
-#estado-ubicacion { margin-top: .4rem; }
+.campo input:focus { border-color: var(--rojo); outline: none; }
+.campo input::placeholder { color: #8A817B; }
+.zonas { margin-top: .4rem; padding: .85rem 1rem; border-radius: 16px; background: var(--mostaza-claro); font-weight: 600; }
 .pago:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
 /* Estado del pedido en el ticket: se actualiza solo. */
 .estado-pedido {
-  margin-top: 1.25rem; padding: .9rem 1rem; border-radius: 14px;
-  background: var(--fondo-suave); font-weight: 800; font-size: 1.1rem;
+  transition: background-color 300ms ease, color 300ms ease;
+  margin-top: 1.25rem; padding: 1rem; border-radius: 16px;
+  background: var(--fondo); font-family: var(--letra-titulos); font-weight: 700; font-size: 1.1rem;
 }
-.estado-pedido[data-estado="listo"] { background: #DCFAE6; color: var(--ok); font-size: 1.35rem; }
-#whatsapp-local { margin-top: 1rem; width: 100%; }
+.estado-pedido[data-estado="listo"] { background: var(--ok-claro); color: var(--ok); font-size: 1.4rem; }
+#whatsapp-local { margin-top: 1rem; width: 100%; min-height: 52px; }
 #otro-pedido { margin-top: 1rem; }
 
 /* ======================================================================
    PANTALLAS MAS GRANDES (tablet o compu)
    ====================================================================== */
 @media (min-width: 700px) {
-  /* Todo alineado con el menu, centrado en 64rem. */
-  .encabezado, .categorias { padding-inline: max(1.25rem, calc((100% - 64rem) / 2 + 1.25rem)); }
-  /* El carrusel queda dentro de la misma columna que el menu. */
-  .destacados { max-width: 64rem; margin: 0 auto; }
-  .hoja { width: min(34rem, 94vw); margin: auto; border-radius: 24px; max-height: 88vh; }
+  .encabezado { padding-inline: max(1.25rem, calc((100% - 72rem) / 2 + 1.25rem)); }
+  .bloque-destacados { max-width: 72rem; margin: 0 auto; }
+  .productos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  /* En pantallas grandes la hoja es un dialogo centrado: aparece creciendo un poco, sin deslizarse. */
+  .hoja {
+    width: min(36rem, 94vw); margin: auto; border-radius: 28px; max-height: 88vh;
+    transform: scale(.96); opacity: 0;
+    transition: transform 200ms var(--salida), opacity 200ms ease, overlay 200ms allow-discrete, display 200ms allow-discrete;
+  }
+  .hoja[open] { opacity: 1; transition-duration: 300ms; transition-timing-function: var(--salida); }
+  @starting-style { .hoja[open] { transform: scale(.96); opacity: 0; } }
 }
+/* En la compu, como en un kiosco: las categorias en una columna a la izquierda y el menu a la derecha. */
 @media (min-width: 1000px) {
-  /* En la compu las categorias van de a dos columnas. */
-  #secciones { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3rem; align-items: start; }
+  .kiosco {
+    display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 2rem;
+    max-width: 72rem; margin: 0 auto; padding: 0 1.25rem;
+  }
+  .categorias {
+    top: 1rem; align-self: start; flex-direction: column; overflow: visible;
+    padding: 1.5rem 0 0; background: none; box-shadow: none;
+  }
+  .categorias button { justify-content: flex-start; width: 100%; min-height: 56px; font-size: 1rem; }
+  .categorias img, .categorias .inicial { width: 44px; height: 44px; }
+  .menu { padding-inline: 0; }
+  .productos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Sin animaciones si el celular lo pide. */
 @media (prefers-reduced-motion: reduce) {
-  .hoja[open], .barra { animation: none; }
-  button { transition: none; }
+  .barra, .contador.salto { animation: none; }
+  .hoja, .hoja[open] { transform: none; }
+  @starting-style { .hoja[open] { transform: none; opacity: 0; } }
+  .hoja[open] { transition-property: opacity, overlay, display; }
+  .listo:not([hidden]) .ticket, .listo:not([hidden]) .numero { animation: aparecer-suave 300ms ease; }
+  button, .opcion, .pago, .producto, .destacado, .producto .foto img, .destacado img { transition-property: background-color, border-color, box-shadow; }
+  button:active, .producto:active, .destacado:active, .opcion:active, .pago:active { transform: none; }
 }
+@keyframes aparecer-suave { from { opacity: 0; } }

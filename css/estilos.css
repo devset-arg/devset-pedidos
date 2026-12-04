@@ -1,18 +1,37 @@
-/* Estilos de las 4 paginas. Pensado primero para celular: las reglas de pantallas
+/* Estilos de las pantallas del local: caja, cocina, stock, menu, ventas y QR.
+   (La pagina del cliente, pedir.html, usa pedir.css.)
+   Mismo estilo de comida rapida que el cliente: rojo para lo que se toca, mostaza para "Por cobrar",
+   numeros grandes para leer de reojo. Pensado primero para celular: las reglas de pantallas
    grandes estan al final, dentro de @media (min-width: ...). */
+
+/* Letra de titulos, numeros y botones (carpeta fonts/, no se baja de internet). */
+@font-face {
+  font-family: "Rubik";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("../fonts/rubik-latin.woff2") format("woff2");
+}
 
 /* Colores en un solo lugar: para otro local se cambian estas lineas. */
 :root {
-  --oscuro: #1F2328;
-  --gris: #5B6270;
-  --acento: #FFC400;
-  --fondo: #F4F5F7;
+  --oscuro: #1C1512;      /* texto y barra de arriba */
+  --gris: #5D6068;        /* textos secundarios */
+  --rojo: #D7261E;        /* boton principal (con texto blanco) y "En cocina" */
+  --rojo-oscuro: #A8160F;
+  --mostaza: #FFB020;     /* "Por cobrar" y pagina actual (siempre con texto oscuro) */
+  --mostaza-claro: #FFF1D2;
+  --fondo: #F2F3F5;
   --borde: #E2E4E8;
   --blanco: #FFFFFF;
   --error: #B42318;
-  --ok: #067647;
-  --radio: 12px;
-  --sombra: 0 1px 2px rgb(31 35 40 / .06), 0 2px 8px rgb(31 35 40 / .06);
+  --error-claro: #FEF3F2;
+  --ok: #12723A;
+  --ok-claro: #DDF5E4;
+  --radio: 16px;
+  --letra-titulos: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --sombra: 0 1px 2px rgb(28 21 18 / .06), 0 4px 12px rgb(28 21 18 / .06);
+  --salida: cubic-bezier(.23, 1, .32, 1); /* sale rapido y frena suave */
 }
 
 * { box-sizing: border-box; }
@@ -26,246 +45,174 @@ body {
   line-height: 1.45;
   color: var(--oscuro);
   background: var(--fondo);
+  caret-color: var(--rojo);
 }
+::selection { background: var(--mostaza); color: var(--oscuro); }
+h1, h2, h3, h4 { font-family: var(--letra-titulos); }
 h1, h2, h3, h4, p { margin: 0; }
 ul { list-style: none; padding: 0; margin: 0; }
 img { display: block; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--oscuro); outline-offset: 2px; }
 
 /* ---------- Botones ---------- */
 button, .boton {
-  font: inherit; font-weight: 600; color: var(--oscuro);
-  min-height: 44px; padding: .6rem 1rem; border-radius: 10px; cursor: pointer;
-  border: 1px solid var(--borde); background: var(--blanco);
+  font: inherit; font-family: var(--letra-titulos); font-weight: 600; color: var(--oscuro);
+  min-height: 44px; padding: .6rem 1rem; border-radius: 12px; cursor: pointer;
+  border: 2px solid var(--borde); background: var(--blanco);
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   text-decoration: none; -webkit-tap-highlight-color: transparent;
+  transition: transform 160ms var(--salida), background-color 150ms ease, border-color 150ms ease;
 }
 button:active { transform: scale(.98); }
 button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
-.principal { background: var(--acento); border-color: var(--acento); }
+.principal { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); font-weight: 700; }
+.principal:active { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); }
 .oscuro { background: var(--oscuro); border-color: var(--oscuro); color: var(--blanco); }
 .texto { border: none; background: none; padding-inline: .25rem; }
 .peligro { color: var(--error); }
-:focus-visible { outline: 3px solid var(--oscuro); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .principal:hover { background: var(--rojo-oscuro); border-color: var(--rojo-oscuro); }
+  .peligro:hover { background: var(--error-claro); border-color: #FDA29B; }
+}
 
-/* Selector de cantidad: [-] 2 [+] */
-.stepper { display: inline-flex; align-items: center; gap: .25rem; }
-.stepper button { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.25rem; line-height: 1; }
-.stepper output { min-width: 2ch; text-align: center; font-weight: 700; }
-
-/* ---------- Encabezado ---------- */
+/* ---------- Barra de arriba ---------- */
 .encabezado {
   position: sticky; top: 0; z-index: 10;
   background: var(--oscuro); color: var(--blanco);
   padding: .75rem 1rem; padding-top: max(.75rem, env(safe-area-inset-top));
 }
-.encabezado h1 { font-size: 1.15rem; }
-.encabezado p { color: #C9CDD4; font-size: .85rem; }
+.encabezado h1 { font-size: 1.3rem; font-weight: 800; }
+.encabezado p { color: #D9D2CC; font-size: .85rem; }
 
 .aviso {
-  margin: 1rem; padding: .75rem 1rem; border-radius: 10px;
-  background: #FFF6D6; border: 1px solid #F5D76E;
+  margin: 1rem; padding: .75rem 1rem; border-radius: 12px;
+  background: var(--mostaza-claro); border: 2px solid #F5D08A;
 }
-.aviso.error { background: #FEF3F2; border-color: #FDA29B; color: var(--error); }
+.aviso.error { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 
-/* ======================================================================
-   PAGINA DEL CLIENTE (pedir.html)
-   ====================================================================== */
+.vacio { color: var(--gris); text-align: center; padding: 2rem 0; }
+.nota { color: var(--gris); font-size: .9rem; margin-top: .75rem; }
+.tarjeta { background: var(--blanco); border-radius: var(--radio); padding: 1.25rem; box-shadow: var(--sombra); }
 
-/* Categorias: fila que se desliza con el dedo, pegada abajo del encabezado. */
-.categorias {
-  position: sticky; top: var(--alto-encabezado, 60px); z-index: 9;
-  display: flex; gap: .5rem; overflow-x: auto; scrollbar-width: none;
-  padding: .6rem 1rem; background: var(--blanco); border-bottom: 1px solid var(--borde);
-}
-.categorias::-webkit-scrollbar { display: none; }
-.categorias button {
-  flex: none; min-height: 36px; padding: .35rem .9rem; border-radius: 999px;
-  font-weight: 500; font-size: .9rem; background: var(--fondo); border-color: transparent;
-}
-.categorias button[aria-current="true"] { background: var(--oscuro); color: var(--blanco); }
-
-.menu { padding: .5rem 1rem 7rem; max-width: 64rem; margin: 0 auto; }
-.categoria { scroll-margin-top: 120px; padding-top: 1rem; }
-.categoria h2 { font-size: 1.1rem; margin-bottom: .6rem; }
-.productos { display: grid; gap: .6rem; }
-
-/* Tarjeta de producto: toda la tarjeta es un boton grande, facil de tocar. */
-.producto {
-  width: 100%; min-height: 96px; padding: .85rem; text-align: left; font-weight: 400;
-  display: flex; align-items: stretch; justify-content: flex-start; gap: .85rem;
-  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio);
-  box-shadow: var(--sombra);
-}
-.producto .info { flex: 1; display: flex; flex-direction: column; gap: .2rem; min-width: 0; }
-.producto .nombre { font-weight: 650; }
-.producto .descripcion {
-  color: var(--gris); font-size: .875rem;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.producto .precio { margin-top: auto; font-weight: 700; }
-.producto img { width: 88px; height: 88px; object-fit: cover; border-radius: 10px; flex: none; }
-.producto .mas {
-  align-self: flex-end; flex: none; width: 36px; height: 36px; border-radius: 50%;
-  background: var(--acento); display: grid; place-items: center; font-size: 1.3rem; font-weight: 700;
-}
-
-/* Barra de abajo con el carrito. Respeta la "barra" del iPhone (safe-area). */
-.barra {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-  padding: .75rem 1rem; padding-bottom: max(.75rem, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, var(--fondo) 35%);
-}
-.barra button {
-  width: 100%; max-width: 40rem; margin: 0 auto; display: flex; justify-content: space-between;
-  min-height: 54px; font-size: 1.05rem; box-shadow: 0 4px 14px rgb(31 35 40 / .2);
-}
-.barra .contador { background: var(--oscuro); color: var(--blanco); border-radius: 999px; padding: .1rem .55rem; font-size: .85rem; }
-
-/* ---------- Hoja de opciones del producto (sube desde abajo en el celular) ---------- */
-.hoja {
-  padding: 0; border: none; width: 100%; max-width: 100%; max-height: 92dvh;
-  margin: auto 0 0; border-radius: 18px 18px 0 0; background: var(--blanco); color: var(--oscuro);
-}
-.hoja[open] { display: flex; flex-direction: column; animation: subir .2s ease-out; }
-.hoja::backdrop { background: rgb(31 35 40 / .55); }
-@keyframes subir { from { transform: translateY(30px); opacity: .6; } }
-@media (prefers-reduced-motion: reduce) { .hoja[open] { animation: none; } }
-
-.hoja-cabecera { display: flex; gap: .75rem; align-items: flex-start; padding: 1rem 1rem .75rem; border-bottom: 1px solid var(--borde); }
-.hoja-cabecera div { flex: 1; }
-.hoja-cabecera h2 { font-size: 1.2rem; }
-.hoja-cabecera p { color: var(--gris); font-size: .9rem; }
-.cerrar { width: 40px; min-height: 40px; padding: 0; border-radius: 50%; font-size: 1.4rem; line-height: 1; background: var(--fondo); border: none; flex: none; }
-
-.hoja-cuerpo { overflow-y: auto; padding: .25rem 1rem 1rem; overscroll-behavior: contain; flex: 1; }
-.hoja-pie {
-  display: flex; gap: .75rem; align-items: center;
-  padding: .75rem 1rem; padding-bottom: max(.75rem, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--borde); background: var(--blanco);
-}
-.hoja-pie .agregar { flex: 1; min-height: 52px; }
-
-.bloque { border-top: 6px solid var(--fondo); margin: 0 -1rem; padding: .5rem 1rem; }
-.bloque:first-child { border-top: none; }
-.bloque > h3 { font-size: 1rem; padding: .5rem 0 0; }
-.grupo { padding: .5rem 0; margin: 0; border: none; min-width: 0; }
-.grupo-titulo { width: 100%; padding: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .25rem; }
-.grupo-titulo h4 { font-size: .95rem; }
-.etiqueta { font-size: .75rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; background: var(--fondo); color: var(--gris); white-space: nowrap; }
-.etiqueta.obligatorio { background: var(--oscuro); color: var(--blanco); }
-.etiqueta.completo { background: #DCFAE6; color: var(--ok); }
-
-/* Cada opcion es una fila alta, facil de tocar con el pulgar. */
+/* Fila con casilla: stock y editor de menu. */
 .opcion {
   display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .25rem 0;
   border-bottom: 1px solid var(--borde); cursor: pointer;
 }
 .opcion:last-child { border-bottom: none; }
-.opcion input { width: 22px; height: 22px; margin: 0; accent-color: var(--oscuro); flex: none; }
+.opcion input { width: 22px; height: 22px; margin: 0; accent-color: var(--rojo); flex: none; }
 .opcion .texto-opcion { flex: 1; }
 .opcion .extra { color: var(--gris); font-size: .9rem; }
-.relleno { cursor: default; }
-
-.interruptor {
-  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .75rem; margin: .75rem 0 .25rem; background: var(--fondo); border-radius: 10px; cursor: pointer;
-}
-.interruptor small { display: block; color: var(--gris); }
-.interruptor input { width: 22px; height: 22px; accent-color: var(--oscuro); flex: none; }
-
-/* ---------- Carrito y pantalla final ---------- */
-.pantalla { padding: 1rem 1rem 8rem; max-width: 40rem; margin: 0 auto; }
-.volver { margin: 0 0 .5rem -.25rem; }
-.pantalla > h2 { font-size: 1.3rem; margin-bottom: .75rem; }
-.tarjeta { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra); }
-.lineas li { display: grid; grid-template-columns: 1fr auto; gap: .2rem .75rem; padding: .85rem 0; border-bottom: 1px solid var(--borde); }
-.lineas li:first-child { padding-top: 0; }
-.lineas li:last-child { border-bottom: none; padding-bottom: 0; }
-.lineas .nombre { font-weight: 650; }
-.lineas .detalle { color: var(--gris); font-size: .875rem; }
-.lineas .subtotal { font-weight: 700; text-align: right; }
-.lineas .stepper { grid-column: 2; grid-row: 2 / span 2; align-self: end; }
-.fila-total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 700; padding-top: .85rem; margin-top: .85rem; border-top: 2px solid var(--oscuro); }
-
-.pagos { border: none; padding: 0; margin: 1.25rem 0 0; display: grid; gap: .6rem; }
-.pagos legend { font-weight: 700; margin-bottom: .6rem; font-size: 1.05rem; padding: 0; }
-.pago { display: flex; gap: .75rem; align-items: center; padding: .9rem 1rem; background: var(--blanco); border: 2px solid var(--borde); border-radius: var(--radio); cursor: pointer; }
-.pago:has(input:checked) { border-color: var(--oscuro); }
-.pago input { width: 22px; height: 22px; accent-color: var(--oscuro); margin: 0; flex: none; }
-.pago small { display: block; color: var(--gris); }
-
-.alias { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .6rem; padding: .75rem 1rem; background: #FFF6D6; border-radius: 10px; }
-.alias span { display: block; font-size: .85rem; color: var(--gris); }
-.alias strong { word-break: break-all; }
-.nota { color: var(--gris); font-size: .9rem; margin-top: .75rem; }
-
-.confirmar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: .75rem 1rem; padding-bottom: max(.75rem, env(safe-area-inset-bottom)); background: var(--blanco); border-top: 1px solid var(--borde); }
-.confirmar button { width: 100%; max-width: 40rem; margin: 0 auto; display: flex; min-height: 54px; font-size: 1.05rem; }
-
-.listo { text-align: center; padding: 2rem 1.25rem; }
-.listo .numero { font-size: 4rem; font-weight: 800; line-height: 1.1; margin: .25rem 0 .5rem; }
-.listo p { margin-top: .5rem; }
-.listo .alias { text-align: left; margin-top: 1rem; }
 
 /* ======================================================================
-   CAJA, VENTAS Y QR (personal del local)
+   NAVEGACION Y LOGIN (todas las pantallas del local)
    ====================================================================== */
 .panel .encabezado { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
 .panel .encabezado h1 { margin-right: auto; }
-.navegacion { display: flex; gap: .25rem; order: 3; width: 100%; overflow-x: auto; }
-.navegacion a { color: #C9CDD4; text-decoration: none; padding: .45rem .8rem; border-radius: 8px; font-weight: 600; font-size: .95rem; white-space: nowrap; }
-.navegacion a[aria-current="page"] { background: rgb(255 255 255 / .14); color: var(--blanco); }
-.estado-conexion { font-size: .85rem; color: var(--acento); }
-.panel .encabezado .texto { color: var(--blanco); min-height: 36px; }
-.panel main { padding: 1rem; max-width: 80rem; margin: 0 auto; }
-
-.login { max-width: 24rem; margin: 2rem auto; display: grid; gap: .9rem; }
-.login h2 { font-size: 1.2rem; }
-.login label { display: grid; gap: .3rem; font-weight: 600; }
-input[type=email], input[type=password], input[type=date] {
-  font: inherit; font-size: 16px; padding: .6rem .8rem; border: 1px solid var(--borde); border-radius: 10px;
-  background: var(--blanco); color: var(--oscuro); min-height: 44px;
+.navegacion { display: flex; gap: .35rem; order: 3; width: 100%; overflow-x: auto; scrollbar-width: none; }
+.navegacion::-webkit-scrollbar { display: none; }
+.navegacion a {
+  color: #E8E2DC; text-decoration: none; padding: .5rem .9rem; border-radius: 999px;
+  font-family: var(--letra-titulos); font-weight: 600; font-size: .95rem; white-space: nowrap;
 }
+.navegacion a { transition: background-color 150ms ease; }
+@media (hover: hover) and (pointer: fine) { .navegacion a:not([aria-current]):hover { background: rgb(255 255 255 / .1); } }
+.navegacion a[aria-current="page"] { background: var(--mostaza); color: var(--oscuro); }
+/* "En vivo": punto verde; sin tiempo real, el texto lo dice. */
+.estado-conexion { font-size: .85rem; font-weight: 600; color: #F3D9A0; display: inline-flex; align-items: center; gap: .4rem; }
+.estado-conexion:not(:empty)::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mostaza); }
+.panel .encabezado .texto { color: var(--blanco); min-height: 36px; }
+.panel main { padding: 1rem; max-width: 84rem; margin: 0 auto; }
 
-/* Tablero: en el celular se ve una columna por vez (pestanas); en pantallas grandes, las 3. */
+.login { max-width: 24rem; margin: 2.5rem auto; display: grid; gap: 1rem; }
+.login h2 { font-size: 1.4rem; font-weight: 800; }
+.login label { display: grid; gap: .3rem; font-weight: 600; }
+.login .principal { min-height: 52px; font-size: 1.05rem; }
+input[type=email], input[type=password], input[type=date] {
+  font: inherit; font-size: 16px; padding: .6rem .8rem; border: 2px solid var(--borde); border-radius: 12px;
+  background: var(--blanco); color: var(--oscuro); min-height: 48px;
+}
+input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { border-color: var(--rojo); outline: none; }
+
+/* ======================================================================
+   CAJA: tablero de pedidos
+   En el celular se ve una columna por vez (pestanas); en pantallas grandes, las 3 juntas.
+   ====================================================================== */
 .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-bottom: 1rem; }
-.pestanas button { min-height: 44px; font-size: .9rem; padding: .4rem; }
+.pestanas button { min-height: 48px; font-size: .9rem; padding: .4rem; }
 .pestanas button[aria-selected="true"] { background: var(--oscuro); color: var(--blanco); border-color: var(--oscuro); }
 .columna { display: none; }
 .columna.activa { display: block; }
 .columna > h2 { display: none; }
-.vacio { color: var(--gris); text-align: center; padding: 2rem 0; }
 
-.pedido { background: var(--blanco); border: 1px solid var(--borde); border-left: 5px solid var(--acento); border-radius: var(--radio); padding: .9rem; margin-bottom: .75rem; box-shadow: var(--sombra); }
-.pedido-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-.pedido h3 { font-size: 1.4rem; }
-.pedido .mesa { font-weight: 600; }
-.pedido .meta { color: var(--gris); font-size: .875rem; }
-.pedido ul { margin: .6rem 0; display: grid; gap: .35rem; }
-.pedido li { padding-left: .75rem; border-left: 2px solid var(--borde); }
+/* El color de cada columna: mostaza Por cobrar, rojo En cocina, verde Listos.
+   El nombre de la columna siempre esta escrito: el color no es la unica senal. */
+.columna[data-estado="nuevo"] { --color-estado: var(--mostaza); --texto-estado: var(--oscuro); }
+.columna[data-estado="pagado"] { --color-estado: var(--rojo); --texto-estado: var(--blanco); }
+.columna[data-estado="listo"] { --color-estado: var(--ok); --texto-estado: var(--blanco); }
+
+/* Tarjeta de pedido: el numero es lo mas grande. */
+.pedido {
+  background: var(--blanco); border-radius: var(--radio); padding: 1rem; margin-bottom: .75rem;
+  box-shadow: var(--sombra); display: grid; gap: .6rem;
+}
+.pedido-cabecera { display: flex; justify-content: space-between; align-items: baseline; gap: .75rem; }
+.pedido h2, .pedido h3 {
+  font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
+}
+.pedido .mesa { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.05rem; text-align: right; }
+.pedido .meta { color: var(--gris); font-size: .9rem; }
+.pedido .meta strong { color: var(--oscuro); font-family: var(--letra-titulos); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.pedido ul { display: grid; gap: .5rem; padding: .75rem 0; border-block: 1px solid var(--borde); }
+/* Cada item: la cantidad en un cuadradito y al lado el nombre con sus opciones. */
+.pedido li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .6rem; align-items: start; }
+.pedido .cant {
+  min-width: 2rem; height: 2rem; padding: 0 .35rem; border-radius: 8px; display: grid; place-items: center;
+  background: var(--fondo); font-family: var(--letra-titulos); font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.pedido li strong { font-family: var(--letra-titulos); font-weight: 600; line-height: 2rem; }
 .pedido li .detalle { display: block; color: var(--gris); font-size: .875rem; }
 .pedido .acciones { display: flex; gap: .5rem; }
-.pedido .acciones .principal { flex: 1; }
-.columna[data-estado="pagado"] .pedido { border-left-color: var(--oscuro); }
-.columna[data-estado="listo"] .pedido { border-left-color: var(--ok); }
+/* Pedido que acaba de entrar: aparece y queda con un borde mostaza unos segundos, para que se vea de reojo. */
+.pedido.recien { animation: llega 400ms var(--salida), marca 6s ease-out; }
+@keyframes llega { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes marca { 0%, 60% { box-shadow: 0 0 0 3px var(--mostaza), var(--sombra); } }
+.pedido .acciones button { min-height: 52px; }
+.pedido .acciones .principal { flex: 1; font-size: 1.05rem; }
+.pedido .cliente { font-size: .95rem; }
+.pedido .cliente a { color: var(--oscuro); font-weight: 600; text-underline-offset: 3px; }
+.pedido .cliente .detalle { display: block; color: var(--gris); font-size: .875rem; }
 
-/* Ventas */
+/* ======================================================================
+   COCINA: letra grande para leer de lejos, un pedido al lado del otro
+   ====================================================================== */
+.cocina .pedido { font-size: 1.15rem; }
+.cocina .pedido h2 { font-size: 2.5rem; }
+.cocina .pedido .mesa { font-size: 1.3rem; }
+.cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; background: var(--mostaza); }
+.cocina .pedido li strong { line-height: 2.4rem; }
+.cocina .pedido > button { width: 100%; min-height: 60px; font-size: 1.2rem; }
+.pedidos-cocina { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); align-items: start; }
+
+/* ======================================================================
+   VENTAS
+   ====================================================================== */
 .filtro { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
 .filtro label { display: grid; gap: .3rem; font-weight: 600; }
-.resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; margin-bottom: 1.25rem; }
-.dato { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: .85rem; }
+.resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
+.dato { background: var(--blanco); border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra); }
 .dato span { display: block; color: var(--gris); font-size: .85rem; }
-.dato strong { font-size: 1.3rem; }
-.dato.destacado { grid-column: 1 / -1; background: var(--oscuro); color: var(--blanco); border-color: var(--oscuro); }
-.dato.destacado span { color: #C9CDD4; }
-.dato.destacado strong { font-size: 2rem; }
+.dato strong { font-family: var(--letra-titulos); font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.dato.destacado { grid-column: 1 / -1; background: var(--rojo); color: var(--blanco); }
+.dato.destacado span { color: #FFE1DD; }
+.dato.destacado strong { font-size: 2.2rem; }
 
-.tabla { width: 100%; border-collapse: collapse; background: var(--blanco); border-radius: var(--radio); overflow: hidden; }
-.tabla th, .tabla td { padding: .65rem .75rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
-.tabla th { background: var(--fondo); font-size: .85rem; color: var(--gris); }
-.tabla .num { text-align: right; white-space: nowrap; }
+.tabla { width: 100%; border-collapse: collapse; background: var(--blanco); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
+.tabla th, .tabla td { padding: .7rem .8rem; text-align: left; vertical-align: top; border-bottom: 1px solid var(--borde); }
+.tabla th { background: var(--fondo); font-family: var(--letra-titulos); font-weight: 600; font-size: .85rem; color: var(--gris); }
+.tabla .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tabla .detalle { display: block; color: var(--gris); font-size: .875rem; }
-.titulo-seccion { font-size: 1.1rem; margin-bottom: .75rem; }
+.titulo-seccion { font-size: 1.2rem; font-weight: 800; margin-bottom: .75rem; }
 .tabla .anulado { color: var(--gris); }
 .tabla .anulado .num { text-decoration: line-through; }
 /* En el celular cada fila de la tabla se ve como una tarjeta. */
@@ -278,54 +225,32 @@ input[type=email], input[type=password], input[type=date] {
   .tabla .num { text-align: left; }
 }
 
-/* QR */
+/* ======================================================================
+   QR DE MESAS
+   ====================================================================== */
 .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .tarjetas-qr { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.tarjeta-qr { background: var(--blanco); border: 2px solid var(--oscuro); border-radius: 14px; padding: 1.25rem; text-align: center; break-inside: avoid; }
-.tarjeta-qr h2 { font-size: 1.5rem; }
+.tarjeta-qr { background: var(--blanco); border: 3px solid var(--rojo); border-radius: 20px; padding: 1.25rem; text-align: center; break-inside: avoid; }
+.tarjeta-qr h2 { font-size: 1.6rem; font-weight: 800; }
 .tarjeta-qr img { margin: .75rem auto; width: 220px; height: 220px; }
-.tarjeta-qr .grande { font-weight: 700; font-size: 1.1rem; }
+.tarjeta-qr .grande { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.15rem; }
 .tarjeta-qr .chico { color: var(--gris); font-size: .9rem; }
 .tarjeta-qr .link { font-size: .7rem; color: var(--gris); word-break: break-all; margin-top: .5rem; }
 
 /* ======================================================================
-   PANTALLAS MAS GRANDES
+   STOCK: por categoria, una tarjeta por producto con sus opciones como fichas
    ====================================================================== */
-@media (min-width: 600px) {
-  .productos { grid-template-columns: repeat(2, 1fr); }
-  .hoja { width: min(34rem, 94vw); margin: auto; border-radius: 18px; max-height: 88vh; }
-  .resumen { grid-template-columns: repeat(4, 1fr); }
-  .dato.destacado { grid-column: span 2; }
-}
-@media (min-width: 900px) {
-  .productos { grid-template-columns: repeat(3, 1fr); }
-  .navegacion { order: 0; width: auto; }
-  .pestanas { display: none; }
-  .tablero { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: start; }
-  .columna { display: block; }
-  .columna > h2 { display: block; font-size: 1.05rem; padding-bottom: .4rem; margin-bottom: .75rem; border-bottom: 3px solid var(--acento); }
-}
-
-@media print {
-  .encabezado, .aviso, .botones, .filtro, .link { display: none !important; }
-  body, .panel main { background: #fff; padding: 0; }
-  .tabla { font-size: 11px; }
-}
-
-/* Stock (stock.html): una fila por producto con su casilla de "Sin stock". */
-.stock { max-width: 40rem; margin-top: .75rem; background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 1rem; }
+.stock { max-width: 40rem; margin-top: .75rem; background: var(--blanco); border-radius: var(--radio); padding: 0 1rem; box-shadow: var(--sombra); }
 .stock li:last-child .opcion { border-bottom: none; }
 .stock small { display: block; color: var(--gris); font-size: .85rem; }
 .stock .opcion:has(input:checked) .texto-opcion { color: var(--error); font-weight: 600; }
-
-/* Stock (stock.html): por categoria, una tarjeta por producto con sus opciones como fichas. */
-.stock-resumen { margin-top: .75rem; padding: .9rem 1rem; border-radius: var(--radio); background: #FEF3F2; border: 1px solid #FDA29B; }
-.stock-resumen h2 { font-size: 1rem; color: var(--error); margin-bottom: .35rem; }
+.stock-resumen { margin-top: .75rem; padding: .9rem 1rem; border-radius: var(--radio); background: var(--error-claro); border: 2px solid #FDA29B; }
+.stock-resumen h2 { font-size: 1.05rem; font-weight: 700; color: var(--error); margin-bottom: .35rem; }
 .stock-resumen li { padding: .15rem 0; }
-.stock-categoria h2 { font-size: 1.15rem; margin: 1.5rem 0 .6rem; }
+.stock-categoria h2 { font-size: 1.25rem; font-weight: 800; margin: 1.5rem 0 .6rem; }
 .stock-lista { display: grid; gap: .75rem; }
-.stock-producto { background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--radio); padding: 0 1rem .5rem; }
-.stock-todo .texto-opcion { font-weight: 700; font-size: 1.05rem; }
+.stock-producto { background: var(--blanco); border-radius: var(--radio); padding: 0 1rem .5rem; box-shadow: var(--sombra); }
+.stock-todo .texto-opcion { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.1rem; }
 .stock-todo:has(input:checked) .texto-opcion, .stock-todo:has(input:checked) .extra { color: var(--error); }
 .stock-producto:has(.stock-todo input:checked) .stock-grupo { opacity: .45; }
 .stock-grupo { padding: .6rem 0; border-top: 1px solid var(--borde); }
@@ -333,27 +258,18 @@ input[type=email], input[type=password], input[type=date] {
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .chip {
   display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .85rem;
-  border: 1px solid var(--borde); border-radius: 999px; cursor: pointer; background: var(--blanco);
+  border: 2px solid var(--borde); border-radius: 999px; cursor: pointer; background: var(--blanco);
 }
 .chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--error); }
-.chip:has(input:checked) { background: #FEF3F2; border-color: #FDA29B; color: var(--error); font-weight: 600; }
+.chip:has(input:checked) { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 .chip:has(input:checked) span::after { content: " · sin stock"; font-weight: 400; }
-@media (min-width: 900px) { .stock-lista { grid-template-columns: 1fr 1fr; align-items: start; } }
 
-/* Cocina (cocina.html): letra grande para leer de lejos, un pedido al lado del otro. */
-.cocina .pedido { border-left-color: var(--oscuro); font-size: 1.15rem; }
-.cocina .pedido h2 { font-size: 1.8rem; }
-.cocina .pedido .mesa { font-size: 1.3rem; }
-.cocina .pedido button { width: 100%; min-height: 56px; font-size: 1.15rem; }
-.pedidos-cocina { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); align-items: start; }
-.pedido .cliente { margin-top: .4rem; }
-.pedido .cliente a { color: var(--oscuro); font-weight: 600; }
-.pedido .cliente .detalle { display: block; color: var(--gris); font-size: .875rem; }
-
-/* Menu (menu.html): lista de productos y formulario para editarlos. */
+/* ======================================================================
+   MENU: lista de productos y formulario para editarlos
+   ====================================================================== */
 .editor-menu { max-width: 40rem; }
 .fila-producto {
-  width: 100%; justify-content: space-between; text-align: left; font-weight: 400;
+  width: 100%; justify-content: space-between; text-align: left; font-family: inherit; font-weight: 400;
   border: none; border-bottom: 1px solid var(--borde); border-radius: 0; padding: .6rem 0;
 }
 .stock li:last-child .fila-producto { border-bottom: none; }
@@ -363,9 +279,43 @@ input[type=email], input[type=password], input[type=date] {
 .formulario label.opcion { display: flex; }
 .formulario small { font-weight: 400; color: var(--gris); }
 .formulario input:not([type=checkbox]), .formulario textarea {
-  font: inherit; font-size: 16px; padding: .6rem .8rem; border: 1px solid var(--borde); border-radius: 10px;
-  background: var(--blanco); color: var(--oscuro); min-height: 44px; width: 100%;
+  font: inherit; font-size: 16px; padding: .6rem .8rem; border: 2px solid var(--borde); border-radius: 12px;
+  background: var(--blanco); color: var(--oscuro); min-height: 48px; width: 100%;
 }
-.formulario summary { font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.formulario input:not([type=checkbox]):focus, .formulario textarea:focus { border-color: var(--rojo); outline: none; }
+.formulario summary { font-family: var(--letra-titulos); font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .formulario details label { margin-top: .75rem; }
 .formulario .botones { margin: 0; }
+
+/* ======================================================================
+   PANTALLAS MAS GRANDES
+   ====================================================================== */
+@media (min-width: 600px) {
+  .resumen { grid-template-columns: repeat(4, 1fr); }
+  .dato.destacado { grid-column: span 2; }
+}
+@media (min-width: 900px) {
+  .navegacion { order: 0; width: auto; }
+  .pestanas { display: none; }
+  .tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+  .columna { display: block; }
+  /* Cabecera de color de cada columna, con la cantidad de pedidos. */
+  .columna > h2 {
+    display: block; font-size: 1.15rem; font-weight: 800; padding: .7rem 1rem; margin-bottom: .75rem;
+    border-radius: var(--radio); background: var(--color-estado); color: var(--texto-estado);
+  }
+  .stock-lista { grid-template-columns: 1fr 1fr; align-items: start; }
+}
+
+@media print {
+  .encabezado, .aviso, .botones, .filtro, .link { display: none !important; }
+  body, .panel main { background: #fff; padding: 0; }
+  .tabla { font-size: 11px; box-shadow: none; }
+  .tarjeta-qr { border-color: #000; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button { transition-property: background-color, border-color; }
+  button:active { transform: none; }
+  .pedido.recien { animation: marca 6s ease-out; }
+}

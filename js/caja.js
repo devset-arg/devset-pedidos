@@ -11,6 +11,7 @@ let vistos = null; // numeros de la carga anterior; null = todavia no cargo nunc
 let canal = null;
 let intervalo = null;
 let columnaActiva = 'nuevo'; // la que se ve en el celular
+let recien = new Set(); // numeros que entraron en la ultima carga
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -29,6 +30,8 @@ async function cargar() {
     return;
   }
   avisar('');
+  // Los que acaban de entrar se marcan unos segundos para verlos de reojo.
+  recien = new Set([...pedidosNuevos(vistos, data), ...pedidosNuevos(vistos, data, 'pagado')]);
   if (pedidosNuevos(vistos, data).length) {
     sonar();
     columnaActiva = 'nuevo'; // en el celular, salta a "Por cobrar" cuando entra uno
@@ -60,23 +63,31 @@ function dibujar(pedidos) {
 }
 
 function tarjeta(p) {
-  return el('article', { className: 'pedido' },
+  return el('article', { className: recien.has(p.numero) ? 'pedido recien' : 'pedido' },
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
       el('span', { className: 'mesa' }, dondeVa(p))),
     el('p', { className: 'meta' },
-      `${pesos.format(p.total)}${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
+      el('strong', {}, pesos.format(p.total)),
+      `${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
       + ` · ${p.metodo_pago}${alCadete(p) ? ' (lo cobra el cadete)' : ''} · hace ${minutosDesde(p.creado)} min`),
     p.cliente ? datosCliente(p) : '',
-    el('ul', {}, ...p.items.map((i) => el('li', {},
-      el('strong', {}, `${i.cantidad} x ${i.nombre}`),
-      detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''))),
+    el('ul', {}, ...p.items.map(item)),
     el('div', { className: 'acciones' }, ...ACCIONES[p.estado].map((a) =>
       el('button', {
         className: a.estado === 'cancelado' ? 'peligro' : 'principal',
         onclick: () => cambiarEstado(p.numero, a.estado),
       }, a.texto))),
   );
+}
+
+// Un item del pedido: la cantidad en un cuadradito y al lado el nombre con sus opciones.
+function item(i) {
+  return el('li', {},
+    el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
+    el('div', {},
+      el('strong', {}, i.nombre),
+      detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''));
 }
 
 // Envio en efectivo: no pasa por "Por cobrar", el cadete cobra al entregar.
