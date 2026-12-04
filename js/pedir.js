@@ -63,7 +63,7 @@ function guardar() {
 // ======================= MENU =======================
 function precioDesde(p) {
   if (!p.presentaciones.length) return pesos.format(p.precio);
-  return 'Desde ' + pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
+  return pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
 }
 
 // La foto del producto. Sin foto, el dibujo de su categoria: la tarjeta se ve completa igual.
