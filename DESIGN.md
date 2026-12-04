@@ -282,6 +282,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
 - **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
 - **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px verde lleno con globito ("Avisar que está listo"); ya mandado, pasa a blanco con texto verde "Avisado por WhatsApp · reenviar".
+- **Dónde se abre WhatsApp (caja, solo compu):** fila arriba del tablero con un control de dos segmentos sobre gris ("App de WhatsApp" / "WhatsApp Web"); el elegido en blanco con texto verde y sombra, y al lado una ayuda gris.
 
 ## Do's and Don'ts
 
