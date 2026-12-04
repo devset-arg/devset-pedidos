@@ -127,6 +127,7 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 - En `menu.html`, cada producto tiene la casilla **Listo para entregar**. La carta ya la trae marcada en postres y bebidas.
 - Un pedido de solo esas cosas va **arriba** en "Por cobrar", con un borde verde y "Entrega rápida". Al tocar **Cobrado** pasa directo a **Listos** (no pasa por cocina).
 - Si un pedido mezcla cosas (una promo y una chocotorta), la tarjeta dice en verde "Cuando pague, los mozos llevan ya: 1 Chocotorta". Al cobrarlo, la comida va a cocina y la chocotorta aparece **aparte en Listos** con el botón **Ya lo llevaron**. La cocina ve la chocotorta apagada con "Lo llevan los mozos".
+- **Solo en las mesas.** En retiro y envío no hay mozos: la bebida o el postre sale junto con la comida (la cocina lo ve apagado con "Lo pone la caja al entregar") y nunca dice "ya está pago". Un pedido por link que es solo bebida o postre igual salta la cocina: al cobrarlo va directo a Listos.
 - Funciona también con pedidos hechos antes: la caja mira qué productos son hoy "Listo para entregar".
 - Envío en efectivo de solo cosas ya hechas: entra directo a Listos.
 

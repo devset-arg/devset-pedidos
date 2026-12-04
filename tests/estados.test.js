@@ -124,13 +124,19 @@ test('los rapidos van arriba de su columna; despues, por numero', () => {
 });
 
 test('en un pedido con comida, marca lo que llevan los mozos apenas se paga', () => {
-  assert.deepEqual(paraLosMozos({ items: [lomo, postre] }), [postre]);
-  assert.deepEqual(paraLosMozos({ items: [lomo] }), []);
-  assert.deepEqual(paraLosMozos({ items: [postre] }), []); // rapido: todo va ya
+  assert.deepEqual(paraLosMozos({ entrega: 'mesa', items: [lomo, postre] }), [postre]);
+  assert.deepEqual(paraLosMozos({ entrega: 'mesa', items: [lomo] }), []);
+  assert.deepEqual(paraLosMozos({ entrega: 'mesa', items: [postre] }), []); // rapido: todo va ya
+});
+
+test('retiro y envio no tienen mozos: la bebida sale con la comida', () => {
+  assert.deepEqual(paraLosMozos({ entrega: 'retiro', items: [lomo, postre] }), []);
+  assert.deepEqual(paraLosMozos({ entrega: 'envio', items: [lomo, postre] }), []);
+  assert.deepEqual(mozosPendientes({ entrega: 'envio', estado: 'pagado', items: [lomo, postre] }), []);
 });
 
 test('cobrado con comida: lo de los mozos queda aparte hasta que lo llevan', () => {
-  const p = { estado: 'pagado', items: [lomo, postre] };
+  const p = { entrega: 'mesa', estado: 'pagado', items: [lomo, postre] };
   assert.deepEqual(mozosPendientes(p), [postre]);
   assert.deepEqual(mozosPendientes({ ...p, mozos_entregado: true }), []);
   assert.deepEqual(mozosPendientes({ ...p, estado: 'nuevo' }), []); // primero se cobra
