@@ -383,7 +383,7 @@ function actualizarEntrega() {
   $('datos-envio').hidden = !esEnvio();
   $('zonas').hidden = !esEnvio() || !$('zonas').textContent;
   $('direccion').required = esEnvio();
-  if (paraLlevar) $('texto-efectivo').textContent = esEnvio() ? 'Le pagás al cadete cuando te llega' : 'Pagás en la caja al retirar';
+  if (paraLlevar) $('texto-efectivo').textContent = esEnvio() ? 'Le pagás al cadete cuando lo recibis!' : 'Pagás en la caja al retirar';
   $('nota-pago').hidden = esEnvio() && metodoPago() === 'efectivo'; // ese va directo a cocina
   $('linea-envio').hidden = !esEnvio() || !costoEnvio;
   $('linea-envio').textContent = `Incluye envío: ${pesos.format(costoEnvio)}`;
@@ -470,8 +470,8 @@ function instrucciones(transferencia, monto) {
       ? `Transferí ${monto} y mostrá el comprobante en caja diciendo tu número.`
       : `Acercate a la caja, decí tu número y pagá ${monto}.`;
   }
-  if (!transferencia && esEnvio()) return `Ya lo estamos preparando. Le pagás ${monto} en efectivo al cadete cuando te llega.`;
-  if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número. Lo preparamos cuando pagás.`;
+  if (!transferencia && esEnvio()) return `Ya lo estamos preparando. Le pagás ${monto} en efectivo al cadete cuando lo recibas!`;
+  if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número.`;
   return whatsappLocal
     ? `Transferí ${monto} y mandá el comprobante por WhatsApp. Lo preparamos cuando se confirma el pago.`
     : `Transferí ${monto}. Te escribimos por WhatsApp para confirmar el pago y empezamos a prepararlo.`;
@@ -563,7 +563,7 @@ async function seguirEstado(numero, alCadete) {
       $('otro-pedido').hidden = false;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
       const wa = paraLlevar && estado !== 'entregado'
-        ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido N° ${numero}`) : '';
+        ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido cancelado N° ${numero}`) : '';
       if (wa) {
         $('whatsapp-local').href = wa;
         $('whatsapp-local').textContent = 'Escribinos por WhatsApp';
