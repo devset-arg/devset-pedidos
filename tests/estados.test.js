@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
-  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos } from '../js/estados.js';
+  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes, completarSinCocina } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -126,4 +126,19 @@ test('en un pedido con comida, marca lo que llevan los mozos apenas se paga', ()
   assert.deepEqual(paraLosMozos({ items: [lomo, postre] }), [postre]);
   assert.deepEqual(paraLosMozos({ items: [lomo] }), []);
   assert.deepEqual(paraLosMozos({ items: [postre] }), []); // rapido: todo va ya
+});
+
+test('cobrado con comida: lo de los mozos queda aparte hasta que lo llevan', () => {
+  const p = { estado: 'pagado', items: [lomo, postre] };
+  assert.deepEqual(mozosPendientes(p), [postre]);
+  assert.deepEqual(mozosPendientes({ ...p, mozos_entregado: true }), []);
+  assert.deepEqual(mozosPendientes({ ...p, estado: 'nuevo' }), []); // primero se cobra
+  assert.deepEqual(mozosPendientes({ estado: 'pagado', items: [lomo] }), []);
+});
+
+test('pedidos sin la marca sin_cocina se completan con los productos listos para entregar', () => {
+  const [p] = completarSinCocina([{ items: [{ producto_id: 1 }, { producto_id: 2 }] }], new Set([2]));
+  assert.deepEqual(p.items.map((i) => i.sin_cocina), [false, true]);
+  const [sinId] = completarSinCocina([{ items: [{ nombre: 'Lomo' }] }], new Set([undefined]));
+  assert.equal(sinId.items[0].sin_cocina, false); // sin numero de producto no se adivina
 });

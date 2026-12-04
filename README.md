@@ -112,18 +112,22 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 **Cargar todo (una vez, en Supabase > SQL Editor, en este orden):**
 1. **`db/cambios/10-entrega-rapida.sql`**: agrega "Listo para entregar" a los productos (lo que llevan los mozos). Si ya habías corrido una versión anterior de este archivo, corrélo de nuevo: vuelve a **un pedido abierto por mesa**.
 2. **`db/catalogo-las-talitas.sql`**: carga la carta (56 productos), saca del menú los productos de demo (no los borra) y elige los recomendados. Si se corre dos veces, avisa y no carga nada.
-3. Opcional: **`db/pruebas.sql`** tiene que terminar en `TODAS LAS PRUEBAS OK` (no deja nada guardado).
+3. **`db/cambios/11-mozos-y-opciones.sql`**: separa lo que llevan los mozos (columna nueva en pedidos) y carga en la carta los ingredientes para sacar, el sabor de la gaseosa de las promos y una foto para cada producto. Se puede correr de nuevo.
+4. Opcional: **`db/pruebas.sql`** tiene que terminar en `TODAS LAS PRUEBAS OK` (no deja nada guardado).
 
 **A revisar con el local:**
 - Empanadas: la carta dice "consultar variedades". Quedaron Carne, Pollo, Jamón y queso y Humita: cambiarlos en `menu.html` > Empanadas al horno > Rellenos.
 - Bebidas: la carta no las tiene. Quedaron la gaseosa y el agua de demo, con precios de demo.
 - Los agregados de los sándwiches (cebolla caramelizada, salteña, ají, cebolla en vinagre) se cargaron sin cargo.
-- Fotos: solo hamburguesa clásica, lomo, papas clásicas, pizza común, empanadas, gaseosa y agua tienen foto de demo. El resto muestra el dibujo de su categoría hasta que el local suba la suya (`menu.html` > Foto).
+- Fotos: todos los productos tienen una foto **de muestra** (Unsplash y Wikimedia Commons, con sus autores en `img/demo/creditos.html`). Hay que cambiarlas por fotos del local (`menu.html` > Foto). Si un producto nuevo no tiene foto, se ve el dibujo de su categoría.
+- Sabores de la gaseosa de las promos: Coca-Cola, Coca-Cola Zero, Sprite y Fanta. Confirmar con el local y cambiarlos en `menu.html` > Sabores.
+- Ingredientes que se pueden sacar: los que dice la carta en cada hamburguesa y promo. Se agregan o quitan en `menu.html` > Ingredientes que se pueden sacar.
 
 **Entrega rápida: lo que llevan los mozos (postres, bebidas, lo que ya está hecho):**
 - En `menu.html`, cada producto tiene la casilla **Listo para entregar**. La carta ya la trae marcada en postres y bebidas.
 - Un pedido de solo esas cosas va **arriba** en "Por cobrar", con un borde verde y "Entrega rápida". Al tocar **Cobrado** pasa directo a **Listos** (no pasa por cocina).
-- Si un pedido mezcla cosas (un lomo y una gaseosa), la tarjeta dice en verde "Cuando pague, los mozos llevan ya: 2 Gaseosa 500 ml". Al cobrarlo va a cocina, y la cocina ve la gaseosa apagada con "Lo entrega la caja".
+- Si un pedido mezcla cosas (una promo y una chocotorta), la tarjeta dice en verde "Cuando pague, los mozos llevan ya: 1 Chocotorta". Al cobrarlo, la comida va a cocina y la chocotorta aparece **aparte en Listos** con el botón **Ya lo llevaron**. La cocina ve la chocotorta apagada con "Lo llevan los mozos".
+- Funciona también con pedidos hechos antes: la caja mira qué productos son hoy "Listo para entregar".
 - Envío en efectivo de solo cosas ya hechas: entra directo a Listos.
 
 **Colores de la caja y la cocina según de dónde viene el pedido:**
@@ -134,3 +138,8 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 
 - La página del cliente sigue el estilo de los kioscos de comida rápida: categorías en una columna a la izquierda, productos en mosaicos con foto y precio en negrita, el producto a pantalla completa en el celular, el **total a pagar** en una caja mostaza y el **monto** resaltado en el número de pedido.
 - Se comparó con el diseño anterior en una prueba A/B de diseño (misma carta, mismo recorrido, celular y compu). Ganó el nuevo en 15 de 19 mediciones: resultados en **`docs/prueba-ab.md`**.
+
+## Stock general y número de pedido
+
+- **Stock > En todos los productos:** lo que se repite en varios productos (Doble, Cheddar, Coca-Cola, Panceta…) se toca una vez y queda sin stock en todos. Por ejemplo, si no hay para hacer dobles, se toca "Doble" y ninguna hamburguesa se puede pedir doble.
+- **El número de pedido del cliente:** cuando la caja lo cobra, desaparecen las instrucciones de pago (salvo el envío en efectivo, que se le paga al cadete). Cuando se marca **Entregado**, a los 5 segundos el celular vuelve solo al menú, listo para otro pedido.

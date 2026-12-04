@@ -182,6 +182,10 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 }
 .marca-rapido { background: var(--ok-claro); color: var(--ok); }
 .pedido.rapido { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
+/* Aviso apagado: lo de los mozos ya esta separado o ya lo llevaron. */
+.marca-hecha { font-family: var(--letra-titulos); font-weight: 600; font-size: .9rem; color: var(--gris); }
+/* Tarjeta aparte en "Listos" con lo que llevan los mozos de un pedido que sigue en cocina. */
+.pedido.mozos { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
 .pedido .meta { color: var(--gris); font-size: .9rem; }
 .pedido .meta strong { color: var(--oscuro); font-family: var(--letra-titulos); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .pedido ul { display: grid; gap: .5rem; padding: .75rem 0; border-block: 1px solid var(--borde); }
@@ -300,6 +304,11 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--error); }
 .chip:has(input:checked) { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 .chip:has(input:checked) span::after { content: " · sin stock"; font-weight: 400; }
+.chip small { color: var(--gris); font-size: .8rem; }
+/* Opciones repetidas en varios productos: se marcan de una vez (stock.html). */
+.stock-generales { margin-top: 1rem; padding: 1rem; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); }
+.stock-generales h2 { font-size: 1.2rem; font-weight: 800; }
+.stock-generales .nota { margin: .25rem 0 .75rem; }
 
 /* ======================================================================
    MENU: lista de productos y formulario para editarlos

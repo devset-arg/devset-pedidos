@@ -337,7 +337,9 @@ function bloque(producto, op, titulo, i) {
   }
 
   if (producto.sabores.length) {
-    grupos.push(grupo('Sabor', true, producto.sabores.map((s) =>
+    // En las promos con gaseosa se aclara de que es el sabor.
+    const titulo = producto.categoria !== 'Bebidas' && /gaseosa/i.test(producto.nombre) ? 'Sabor de la gaseosa' : 'Sabor';
+    grupos.push(grupo(titulo, true, producto.sabores.map((s) =>
       opcion('radio', 'sabor-' + i, s, '', op.sabor === s, () => { op.sabor = s; actualizarPie(); }, agotada(producto, s)))));
   }
 
@@ -513,6 +515,7 @@ $('confirmar').onclick = async () => {
 let numeroSeguido = null; // el pedido cuyo estado se consulta (el ultimo)
 function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('numero').textContent = numero;
+  $('instrucciones').hidden = false; // se vuelve a ocultar cuando el pedido ya esta pagado
   // El monto a pagar va en negrita: es lo que el cliente tiene que tener a mano.
   const [antes, monto, despues] = texto.split(/(\$\s?\d[\d.]*\d)/); // "$ 14.500", sin el punto final
   $('instrucciones').replaceChildren(antes, monto ? el('strong', {}, monto) : '', despues ?? '');
@@ -541,6 +544,21 @@ async function seguirEstado(numero, alCadete) {
     $('estado-pedido').hidden = false;
     $('estado-pedido').dataset.estado = estado; // para el color
     $('estado-pedido').textContent = textoEstado(estado, paraLlevar, alCadete);
+    // Ya pago (o ya no se puede pagar): las instrucciones de pago, el alias y el comprobante no van mas.
+    // Envio en efectivo: se dejan, porque todavia le tiene que pagar al cadete.
+    if (estado !== 'nuevo' && !alCadete) {
+      $('instrucciones').hidden = true;
+      $('alias-listo').hidden = true;
+      $('whatsapp-local').hidden = true;
+    }
+    // Entregado: unos segundos con el "que lo disfrutes" y vuelve solo al menu, listo para otro pedido.
+    if (estado === 'entregado') {
+      setTimeout(() => {
+        localStorage.removeItem(CLAVE_TICKET);
+        location.reload();
+      }, 5000);
+      return;
+    }
     if (FINALES.includes(estado)) {
       $('otro-pedido').hidden = false;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
