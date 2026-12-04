@@ -1,6 +1,6 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
-import { COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, otrosDeLaMesa } from './estados.js';
+import { COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, paraLosMozos } from './estados.js';
 import { linkWhatsApp } from './mesas.js';
 import { detalles } from './describir.js';
 import { el, pesos, sonar } from './dom.js';
@@ -46,27 +46,31 @@ async function cargar() {
 function dibujar(pedidos) {
   const de = (estado) => pedidos.filter((p) => p.estado === estado);
 
-  $('pestanas').replaceChildren(...COLUMNAS.map((col) => el('button', {
-    role: 'tab',
-    ariaSelected: String(col.estado === columnaActiva),
-    onclick: () => { columnaActiva = col.estado; dibujar(pedidos); },
-  }, `${col.titulo} (${de(col.estado).length})`)));
+  $('pestanas').replaceChildren(...COLUMNAS.map((col) => {
+    const pestana = el('button', {
+      role: 'tab',
+      ariaSelected: String(col.estado === columnaActiva),
+      onclick: () => { columnaActiva = col.estado; dibujar(pedidos); },
+    }, `${col.titulo} (${de(col.estado).length})`);
+    pestana.dataset.estado = col.estado; // para el color de la pestana elegida
+    return pestana;
+  }));
 
   $('tablero').replaceChildren(...COLUMNAS.map((col) => {
     const lista = ordenar(de(col.estado)); // los de entrega rapida, arriba
     const seccion = el('section', { className: 'columna' + (col.estado === columnaActiva ? ' activa' : '') },
       el('h2', {}, `${col.titulo} (${lista.length})`),
-      ...(lista.length ? lista.map((p) => tarjeta(p, pedidos)) : [el('p', { className: 'vacio' }, 'No hay pedidos')]));
+      ...(lista.length ? lista.map(tarjeta) : [el('p', { className: 'vacio' }, 'No hay pedidos')]));
     seccion.dataset.estado = col.estado; // para el color del borde de cada columna
     return seccion;
   }));
 }
 
 // Cada pedido: de que color es depende de donde viene (en el local o de afuera).
-// todos: los pedidos abiertos, para avisar si la misma mesa tiene otro.
-function tarjeta(p, todos) {
+// Lo que llevan los mozos (bebidas, postres) se marca para entregarlo apenas se paga.
+function tarjeta(p) {
   const rapido = esRapido(p);
-  const otros = otrosDeLaMesa(p, todos);
+  const mozos = paraLosMozos(p);
   const clases = ['pedido', p.entrega === 'mesa' ? 'local' : 'afuera'];
   if (rapido) clases.push('rapido');
   if (recien.has(p.numero)) clases.push('recien');
@@ -74,8 +78,11 @@ function tarjeta(p, todos) {
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
       el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)} · de afuera`)),
-    rapido ? el('p', { className: 'marca-rapido' }, 'Entrega rápida: ya está hecho, no pasa por cocina') : '',
-    otros.length ? el('p', { className: 'marca-mesa' }, `Misma mesa que N° ${otros.join(', N° ')}: entregalos juntos`) : '',
+    rapido ? el('p', { className: 'marca-rapido' },
+      p.estado === 'nuevo' ? 'Entrega rápida: cuando pague, lo llevan los mozos' : 'Entrega rápida: lo llevan los mozos') : '',
+    mozos.length ? el('p', { className: 'marca-rapido' },
+      `${p.estado === 'nuevo' ? 'Cuando pague, los mozos llevan ya' : 'Los mozos llevan ya'}: `
+      + mozos.map((i) => `${i.cantidad} ${i.nombre}${i.sabor ? ` (${i.sabor})` : ''}`).join(', ')) : '',
     el('p', { className: 'meta' },
       el('strong', {}, pesos.format(p.total)),
       `${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`

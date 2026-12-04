@@ -180,6 +180,7 @@ function abrirHoja(producto, linea = null) {
   }
   $('hoja-nombre').textContent = producto.nombre;
   $('hoja-descripcion').textContent = producto.descripcion;
+  $('hoja-precio').textContent = precioDesde(producto);
   // Foto grande arriba de la hoja, si el producto tiene.
   $('hoja-foto').hidden = !producto.foto_url;
   $('hoja-foto').replaceChildren(producto.foto_url ? el('img', { src: producto.foto_url, alt: '' }) : '');
@@ -385,7 +386,8 @@ function actualizarEntrega() {
   $('linea-envio').hidden = !esEnvio() || !costoEnvio;
   $('linea-envio').textContent = `Incluye envío: ${pesos.format(costoEnvio)}`;
   $('total').textContent = pesos.format(totalFinal());
-  $('confirmar').textContent = `Confirmar pedido · ${pesos.format(totalFinal())}`;
+  // El boton lleva el total en negrita, a la derecha (como "Ver pedido").
+  $('confirmar').replaceChildren(el('span', {}, 'Confirmar pedido'), el('strong', { id: 'total-confirmar' }, pesos.format(totalFinal())));
 }
 for (const r of document.querySelectorAll('input[name=entrega], input[name=pago]')) r.onchange = actualizarEntrega;
 
@@ -492,11 +494,8 @@ $('confirmar').onclick = async () => {
     }
     const numero = await api('/rpc/crear_pedido', { method: 'POST', body: JSON.stringify(pedido) });
     const transferencia = metodoPago() === 'transferencia';
-    // Si en esta mesa ya habia pedido (pidio un postre despues), se le recuerdan sus otros numeros.
-    const anterior = JSON.parse(localStorage.getItem(CLAVE_TICKET) ?? 'null');
-    const otros = anterior && !paraLlevar ? [...(anterior.otros ?? []), anterior.numero].slice(-2) : [];
     const ticket = { numero, transferencia, texto: instrucciones(transferencia, pesos.format(totalFinal())),
-      alCadete: esEnvio() && !transferencia, otros };
+      alCadete: esEnvio() && !transferencia };
     localStorage.setItem(CLAVE_TICKET, JSON.stringify(ticket));
     carrito = [];
     guardar();
@@ -512,15 +511,11 @@ $('confirmar').onclick = async () => {
 
 // ======================= PEDIDO ENVIADO Y SU ESTADO =======================
 let numeroSeguido = null; // el pedido cuyo estado se consulta (el ultimo)
-function mostrarTicket({ numero, transferencia, texto, alCadete, otros = [] }) {
+function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('numero').textContent = numero;
-  $('ver-ticket').hidden = true;
-  $('otros-pedidos').hidden = !otros.length;
-  $('otros-pedidos').textContent = `También pediste el N° ${otros.join(' y el N° ')}.`;
-  // En la mesa se puede sumar algo (un postre, una gaseosa) sin esperar el primer pedido.
-  $('pedir-mas').hidden = paraLlevar;
-  $('ver-ticket').textContent = `Ver mi pedido N° ${numero}`;
-  $('instrucciones').textContent = texto;
+  // El monto a pagar va en negrita: es lo que el cliente tiene que tener a mano.
+  const [antes, monto, despues] = texto.split(/(\$\s?\d[\d.]*\d)/); // "$ 14.500", sin el punto final
+  $('instrucciones').replaceChildren(antes, monto ? el('strong', {}, monto) : '', despues ?? '');
   $('alias-listo').hidden = !transferencia;
   if (transferencia) cajaAlias($('alias-listo'));
   const wa = paraLlevar && transferencia ? linkWhatsApp(whatsappLocal, `Hola, mando el comprobante del pedido N° ${numero}`) : '';
@@ -531,15 +526,6 @@ function mostrarTicket({ numero, transferencia, texto, alCadete, otros = [] }) {
   numeroSeguido = numero;
   seguirEstado(numero, alCadete);
 }
-
-$('pedir-mas').onclick = () => {
-  mostrar('vista-menu');
-  $('ver-ticket').hidden = false; // para volver al numero sin perderlo
-};
-$('ver-ticket').onclick = () => {
-  $('ver-ticket').hidden = true;
-  mostrar('vista-listo');
-};
 
 // Pregunta a la base cada 15 s como va el pedido, hasta que termina (entregado, cancelado o vencido).
 // shortcut: consulta repetida en vez de tiempo real (el visitante no puede leer pedidos); alcanza para un local chico.
@@ -557,7 +543,6 @@ async function seguirEstado(numero, alCadete) {
     $('estado-pedido').textContent = textoEstado(estado, paraLlevar, alCadete);
     if (FINALES.includes(estado)) {
       $('otro-pedido').hidden = false;
-      $('pedir-mas').hidden = true;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
       const wa = paraLlevar && estado !== 'entregado'
         ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido N° ${numero}`) : '';

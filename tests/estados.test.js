@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
-  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, otrosDeLaMesa } from '../js/estados.js';
+  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -99,7 +99,7 @@ test('pedido por link cancelado o vencido: se pide escribir por WhatsApp, no ir 
   assert.equal(textoEstado('pagado', true), ESTADO_CLIENTE.pagado);
 });
 
-// ---------- Entrega rapida (bebidas, postres) y varios pedidos por mesa ----------
+// ---------- Entrega rapida: lo que llevan los mozos (bebidas, postres) ----------
 const postre = { nombre: 'Chocotorta', sin_cocina: true };
 const lomo = { nombre: 'Sándwich de lomo', sin_cocina: false };
 
@@ -122,15 +122,8 @@ test('los rapidos van arriba de su columna; despues, por numero', () => {
   assert.deepEqual(ordenar(pedidos).map((p) => p.numero), [12, 13, 10, 11]);
 });
 
-test('avisa los otros pedidos de la misma mesa, no los de otras mesas ni los de afuera', () => {
-  const pedidos = [
-    { numero: 1, entrega: 'mesa', mesas: { nombre: 'Mesa 4' } },
-    { numero: 2, entrega: 'mesa', mesas: { nombre: 'Mesa 4' } },
-    { numero: 3, entrega: 'mesa', mesas: { nombre: 'Mesa 5' } },
-    { numero: 4, entrega: 'retiro', mesas: { nombre: 'Para llevar' } },
-    { numero: 5, entrega: 'retiro', mesas: { nombre: 'Para llevar' } },
-  ];
-  assert.deepEqual(otrosDeLaMesa(pedidos[1], pedidos), [1]);
-  assert.deepEqual(otrosDeLaMesa(pedidos[2], pedidos), []);
-  assert.deepEqual(otrosDeLaMesa(pedidos[3], pedidos), []);
+test('en un pedido con comida, marca lo que llevan los mozos apenas se paga', () => {
+  assert.deepEqual(paraLosMozos({ items: [lomo, postre] }), [postre]);
+  assert.deepEqual(paraLosMozos({ items: [lomo] }), []);
+  assert.deepEqual(paraLosMozos({ items: [postre] }), []); // rapido: todo va ya
 });

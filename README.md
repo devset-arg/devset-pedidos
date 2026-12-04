@@ -110,7 +110,7 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 ## Carta de Las Talitas, entrega rápida y colores de la caja
 
 **Cargar todo (una vez, en Supabase > SQL Editor, en este orden):**
-1. **`db/cambios/10-entrega-rapida.sql`**: agrega "Listo para entregar" a los productos y deja que una mesa tenga hasta 3 pedidos abiertos.
+1. **`db/cambios/10-entrega-rapida.sql`**: agrega "Listo para entregar" a los productos (lo que llevan los mozos). Si ya habías corrido una versión anterior de este archivo, corrélo de nuevo: vuelve a **un pedido abierto por mesa**.
 2. **`db/catalogo-las-talitas.sql`**: carga la carta (56 productos), saca del menú los productos de demo (no los borra) y elige los recomendados. Si se corre dos veces, avisa y no carga nada.
 3. Opcional: **`db/pruebas.sql`** tiene que terminar en `TODAS LAS PRUEBAS OK` (no deja nada guardado).
 
@@ -120,17 +120,17 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 - Los agregados de los sándwiches (cebolla caramelizada, salteña, ají, cebolla en vinagre) se cargaron sin cargo.
 - Fotos: solo hamburguesa clásica, lomo, papas clásicas, pizza común, empanadas, gaseosa y agua tienen foto de demo. El resto muestra el dibujo de su categoría hasta que el local suba la suya (`menu.html` > Foto).
 
-**Entrega rápida (postres, bebidas, lo que ya está hecho):**
+**Entrega rápida: lo que llevan los mozos (postres, bebidas, lo que ya está hecho):**
 - En `menu.html`, cada producto tiene la casilla **Listo para entregar**. La carta ya la trae marcada en postres y bebidas.
 - Un pedido de solo esas cosas va **arriba** en "Por cobrar", con un borde verde y "Entrega rápida". Al tocar **Cobrado** pasa directo a **Listos** (no pasa por cocina).
-- Si un pedido mezcla cosas (un lomo y una gaseosa), va a cocina y la cocina ve la gaseosa apagada con "Lo entrega la caja".
+- Si un pedido mezcla cosas (un lomo y una gaseosa), la tarjeta dice en verde "Cuando pague, los mozos llevan ya: 2 Gaseosa 500 ml". Al cobrarlo va a cocina, y la cocina ve la gaseosa apagada con "Lo entrega la caja".
 - Envío en efectivo de solo cosas ya hechas: entra directo a Listos.
-
-**El cliente que pide algo después (un postre en la mesa):**
-- En el ticket aparece **Pedir algo más**. Vuelve al menú y arriba queda "Ver mi pedido N° …" para volver a su número.
-- Cada mesa puede tener hasta 3 pedidos abiertos. Al confirmar, el ticket le recuerda sus otros números.
-- En la caja, los pedidos de la misma mesa dicen "Misma mesa que N° …: entregalos juntos".
 
 **Colores de la caja y la cocina según de dónde viene el pedido:**
 - **En el local** (mesa): tarjeta blanca con la mesa en negro.
 - **De afuera** (retira o envío): tarjeta celeste con "Retira · de afuera" o "Envío · de afuera" en azul.
+
+## Diseño de la página del cliente y prueba A/B
+
+- La página del cliente sigue el estilo de los kioscos de comida rápida: categorías en una columna a la izquierda, productos en mosaicos con foto y precio en negrita, el producto a pantalla completa en el celular, el **total a pagar** en una caja mostaza y el **monto** resaltado en el número de pedido.
+- Se comparó con el diseño anterior en una prueba A/B de diseño (misma carta, mismo recorrido, celular y compu). Ganó el nuevo en 15 de 19 mediciones: resultados en **`docs/prueba-ab.md`**.

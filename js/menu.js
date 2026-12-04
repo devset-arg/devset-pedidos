@@ -3,6 +3,7 @@
 // Para sacar un producto no se borra: se destilda "Se muestra en el menu" (los pedidos viejos lo nombran).
 import { sb, haySesion } from './supabase.js';
 import { el, pesos } from './dom.js';
+import { dibujo } from './dibujos.js';
 import { renglones, extrasDeTexto, extrasATexto, presentacionesDeTexto, presentacionesATexto } from './menu-texto.js';
 
 const $ = (id) => document.getElementById(id);
@@ -22,6 +23,7 @@ async function dibujar() {
   $('categorias').replaceChildren(...[...new Set(data.map((p) => p.categoria))].map((c) => el('option', { value: c })));
   $('productos').replaceChildren(...data.map((p) => el('li', {},
     el('button', { className: 'fila-producto', onclick: () => abrir(p) },
+      el('span', { className: 'miniatura' }, p.foto_url ? el('img', { src: p.foto_url, alt: '', loading: 'lazy' }) : dibujo(p.categoria)),
       el('span', { className: 'texto-opcion' }, p.nombre,
         el('small', {}, p.categoria + (p.activo ? '' : ' · No se muestra') + (p.listo_para_entregar ? ' · Listo para entregar' : ''))),
       el('span', { className: 'extra' }, pesos.format(p.precio))))));

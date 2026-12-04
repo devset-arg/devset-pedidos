@@ -98,22 +98,17 @@ begin
   raise notice 'OK: docenas, rellenos, sabores y aderezos = 38100';
 end $$;
 
--- 3. Hasta 3 pedidos abiertos por mesa: la mesa A ya tiene uno, pide un postre y una
---    hamburguesa mas; el cuarto se rechaza. Lo ya hecho queda marcado "sin_cocina".
+-- 3. Un pedido abierto por mesa: la mesa A ya tiene uno. Lo ya hecho queda marcado "sin_cocina".
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-a', '[{"producto_id":9005,"cantidad":1}]', 'efectivo') $$, 'ya tiene un pedido');
 do $$
-declare v_postre int; v_pedido pedidos;
+declare v_numero int; v_pedido pedidos;
 begin
-  v_postre := crear_pedido('prueba-a', '[{"producto_id":9005,"cantidad":1}]', 'efectivo');
-  select * into v_pedido from pedidos where numero = v_postre;
-  assert v_pedido.estado = 'nuevo', 'FALLO: el postre en la mesa tiene que esperar el cobro';
-  assert (v_pedido.items->0->>'sin_cocina')::boolean, 'FALLO: el postre no quedo marcado sin_cocina';
-  assert crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') is not null,
-    'FALLO: no dejo un tercer pedido en la mesa';
-  assert not (select (items->0->>'sin_cocina')::boolean from pedidos where numero = (select min(numero) from pedidos
-              where mesa_id = (select id from mesas where codigo = 'prueba-a'))), 'FALLO: la hamburguesa quedo sin_cocina';
-  raise notice 'OK: una mesa puede pedir un postre despues de su pedido';
+  v_numero := crear_pedido('prueba-b', '[{"producto_id":9001,"cantidad":1},{"producto_id":9005,"cantidad":1}]', 'efectivo');
+  select * into v_pedido from pedidos where numero = v_numero;
+  assert not (v_pedido.items->0->>'sin_cocina')::boolean, 'FALLO: la hamburguesa quedo sin_cocina';
+  assert (v_pedido.items->1->>'sin_cocina')::boolean, 'FALLO: el postre no quedo marcado sin_cocina';
+  raise notice 'OK: el postre queda marcado para que lo lleven los mozos';
 end $$;
-select pg_temp.debe_fallar($$ select crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') $$, '3 pedidos en curso');
 
 -- 4. Un pedido sin pagar de hace 31 minutos vence y no bloquea la mesa.
 do $$

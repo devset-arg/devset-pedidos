@@ -10,8 +10,8 @@ colors:
   mostaza-claro: "#FFF1D2"
   tinta: "#1C1512"
   gris: "#5D6068"
-  linea: "#E2E4E8"
-  fondo: "#F2F3F5"
+  linea: "#E2E4E8" # local; el cliente usa #E8E8EA
+  fondo: "#F2F3F5" # local; el cliente usa #F5F5F6 en la columna de categorias
   blanco: "#FFFFFF"
   ok: "#12723A"
   ok-claro: "#DDF5E4"
@@ -175,7 +175,7 @@ Color comprometido en el cliente (banda roja, botones rojos, etiquetas mostaza) 
 - **Tinta** (`tinta`): texto principal, ficha de categoría actual, etiqueta "obligatorio", barra de arriba del local.
 - **Gris** (`gris`): descripciones, ayudas y metadatos (5.6:1 sobre el fondo).
 - **Línea** (`linea`): bordes de botones, opciones y campos; divisores.
-- **Fondo** (`fondo`): fondo de todas las páginas, bandas de 8px entre bloques de la hoja.
+- **Fondo** (`fondo`): columna de categorías del cliente y fondo de las pantallas del local; bandas de 8px entre bloques del producto. El cliente tiene fondo blanco, como el kiosco.
 - **Blanco** (`blanco`): tarjetas, hoja, barras fijas, campos.
 
 ### Estados
@@ -215,10 +215,10 @@ Color comprometido en el cliente (banda roja, botones rojos, etiquetas mostaza) 
 
 ## Layout
 
-### Cliente (pedir.html)
-- **Celular:** banda roja con el nombre; "Recomendados" en tarjetas de min(280px, 78vw) que se deslizan; fichas de categoría con foto redonda, pegadas arriba al bajar y marcando la categoría que se ve; grilla de 2 tarjetas por fila; una tarjeta sola en su fila ocupa todo el ancho con la foto a la izquierda; barra fija abajo con "Ver pedido".
-- **Desde 700px:** 3 tarjetas por fila; la hoja se centra como diálogo de min(36rem, 94vw).
-- **Desde 1000px (kiosco):** las categorías pasan a una columna de 15rem a la izquierda, pegada arriba, y el menú a la derecha; todo en 72rem centrado.
+### Cliente (pedir.html): el kiosco
+- **Siempre, como en las pantallas de las sucursales:** columna de categorías a la izquierda (100px en el celular, 200px desde 700px, 240px desde 1100px), pegada arriba y con su propio scroll, sobre fondo gris; la categoría que se ve queda blanca, con texto rojo y sombra. A la derecha, "Recomendados" y los productos.
+- **Celular:** banda roja con el nombre; mosaicos de a 2; el producto se abre a pantalla completa (foto de 38dvh); barra fija abajo con "Ver pedido", contador mostaza y total en negrita.
+- **Desde 700px:** mosaicos de a 3 (de a 4 desde 1100px) con la descripción en dos líneas; el producto se abre como diálogo centrado de min(38rem, 94vw).
 - **Carrito y ticket:** columna de 40rem. Cada línea del carrito: foto de 64px, nombre y detalle, precio arriba a la derecha y la cantidad abajo a la derecha junto a "Editar".
 - Margen lateral constante de 1.25rem; separación entre tarjetas de 0.75rem (1rem desde 700px).
 
@@ -257,21 +257,27 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 ## Components
 
 ### Cliente
-- **Tarjeta de producto:** toda la tarjeta es un botón. Foto 4:3 arriba (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre en 700, descripción en dos líneas, y abajo la etiqueta de precio mostaza y el "+" rojo. Sin stock: foto en gris, pastilla tinta "Sin stock", precio en gris y sin "+".
+- **Mosaico de producto:** todo el mosaico es un botón con borde fino: foto cuadrada (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre centrado en 700 y precio en 800 tinta debajo. Sin stock: fondo gris, foto en gris y pastilla tinta "Sin stock".
+- **Producto abierto:** nombre en 1.75rem 800 centrado, descripción y el precio en 1.5rem 800; presentación y sabor en fichas de a dos con el precio en negrita; pie con la cantidad y "Agregar · $total" de 60px.
+- **Total a pagar:** caja mostaza claro con borde mostaza de 2px, "Total a pagar" a la izquierda y el monto en 2rem 800. El botón "Confirmar pedido" lleva el total en negrita a la derecha.
+- **Monto en el ticket:** el monto a pagar va en negrita sobre mostaza dentro de las instrucciones.
 - **Ficha de categoría:** pastilla blanca de 48px con la foto del primer producto de la categoría; la actual en tinta con texto blanco.
 - **Hoja de opciones:** sube desde abajo; foto de 220px, nombre en 800, bloques separados por 8px de fondo, opciones como fichas de 56px con borde de 2px (la elegida en rojo con fondo rojo claro), pie pegado abajo con la cantidad y "Agregar · $total". Si falta elegir algo, el botón dice qué falta en rojo oscuro sobre fondo gris.
 - **Forma de pago:** tarjeta blanca con radio; la elegida con borde rojo y fondo rojo claro.
 - **Ticket:** tarjeta con cabecera roja ("Tu número de pedido es" y el número en 6rem blanco) y cuerpo blanco con las instrucciones, el alias y el estado del pedido.
 - **Créditos de fotos:** una línea chica al final del menú mientras se usen las fotos de demo (la del lomito es CC BY 3.0 y pide nombrar al autor). Se borra cuando el local sube sus fotos.
 - **Dibujos de categoría** (`js/dibujos.js`): hamburguesa, sándwich, papas, plato, pizza, empanada, postre, bebida y promo, en trazo de 2.5 sobre 48×48, en rojo. Se eligen por una palabra del nombre de la categoría; lo que no coincide usa el plato. También van en las fichas de categoría sin foto.
-- **Pedir algo más:** botón blanco con borde rojo en el ticket de la mesa; arriba del menú queda la barra tinta "Ver mi pedido N° …".
 - **Iconos:** trazos SVG propios (`icono()` en js/dom.js), sin librerías.
 
 ### Local
 - **Barra de arriba:** tinta; "Caja" en 800; "En vivo" con un punto mostaza; navegación en pastillas, la actual en mostaza.
 - **Cabecera de columna:** banda llena de 16px de esquina con el nombre y la cantidad: mostaza Por cobrar, rojo En cocina, verde Listos.
-- **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marcas "Entrega rápida" (verde) y "Misma mesa que N° …" (mostaza claro) si corresponden, total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
-- **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error.
+- **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
+- **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error. En la cocina, "Listo" es verde.
+- **Pestañas de la caja (celular):** la elegida toma el color de su columna (mostaza, rojo o verde).
+- **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.
+- **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
+- **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
 
 ## Do's and Don'ts
 
