@@ -7,22 +7,20 @@ related_targets: []
 
 # pedir.html (página del cliente)
 
-Modo: Operate. El cliente arma su pedido desde la mesa con el celular, a una mano y muchas veces con poca señal, y lo paga en caja con su número.
+Modo: Operate. El cliente arma su pedido desde la mesa o por link, con el celular a una mano y a veces con poca señal, y lo paga en caja con su número.
 
-Alcance: solo pedir.html. Caja, ventas y QR siguen con css/estilos.css. Se pidió: más vistoso, con fotos, "premium, como de marca grande", que no parezca app de delivery, botones obvios, carga liviana, CSS legible para estudiantes de primer año.
-
-Contenido: menú de Supabase. Fotos de demo de Unsplash en img/demo/ (para reemplazar por fotos del local); productos sin foto tienen que verse completos igual.
+Alcance: pedir.html (css/pedir.css, y el armado del menú en js/pedir.js). La caja tiene su propio brief. Pedido del usuario: "que se vea muy bien y que sea fácil de usar, que no tenga esa cosa de Tucumán, sino más bien al estilo McDonald's o algo así lindo, que se vea apetecible". Sin cuadrillé ni bodegón. Sin marca ajena: nada de arcos, nombres ni el rojo y amarillo exactos de McDonald's.
 
 ## Direction contract
 
-THESIS: Un bodegón de barrio hecho con oficio de marca grande: la comida en foto manda, el rojo tomate marca lo que se toca y el cuadrillé del mantel aparece solo como cinta fina. Rechaza la carta de delivery (buscador, tarjetas grises iguales, rojo chillón por todos lados).
+THESIS: Un kiosco de autoservicio de comida rápida en el celular: la comida en fotos grandes sobre tarjetas blancas, precios que se ven primero y botones gruesos que se tocan sin pensar. Rechaza la carta en lista de texto y el bodegón.
 
-OWN-WORLD: Blanco puro, tinta marrón casi negra, rojo tomate (#C8231B) para acciones y rojo oscuro para precios destacados; cinta de cuadrillé tomate de 10px; fotos con esquinas de 18–22px; títulos en 900 con interletra apretada, todo en la fuente del sistema.
+OWN-WORLD: Rojo ketchup #D7261E para la banda de arriba y todo lo que se toca; mostaza #FFB020 con tinta para precios en etiqueta y contadores; tinta #1C1512; fondo gris cálido #F3EFEA con tarjetas blancas de 20px; títulos, precios y botones en Rubik 700/800, texto en la fuente del sistema.
 
-STORY: El cliente ve el nombre del local, recorre los destacados con foto, toca un producto, elige opciones en la hoja que sube, ve su pedido, elige cómo paga y recibe un número grande para decir en caja.
+STORY: El cliente ve el nombre del local en la banda roja, "Recomendados" con fotos grandes, elige categoría en la fila de fichas con foto, toca una tarjeta, elige opciones en fichas grandes, ve su pedido y recibe su número en una tarjeta roja enorme.
 
-FIRST VIEWPORT: Cinta de cuadrillé arriba; nombre del local en 28px/900 a la izquierda (sin pastilla "Mesa N": el cliente anónimo no puede leer el nombre de la mesa por las reglas RLS de la base); carrusel horizontal de los destacados que elige el local (config > destacados) en tarjetas con foto de 300×190 y etiqueta blanca con nombre y precio; pestañas de categoría subrayadas en tomate, pegadas arriba al bajar; lista con nombre, descripción, precio y foto de 104px a la derecha con un "+" tomate encima; barra fija abajo con botón tomate de 60px "Ver pedido · N · $total".
+FIRST VIEWPORT: Banda roja con el nombre en 28px/800 blanco; debajo "Recomendados" en tarjetas de 280×200; fichas de categoría con foto redonda, pegadas arriba al bajar; grilla de 2 tarjetas por fila con foto cuadrada, nombre, precio en mostaza y "+" rojo; barra roja fija abajo "Ver pedido" con contador mostaza.
 
-FORM: El mantel de bodegón, versión premium con fotos (B. Bodegón tomate), elegido por el usuario en la ronda segura; lista propia, posición 2 de 3. seed:4358379ea93aba73
+FORM: Kiosco de autoservicio de comida rápida, pedido por el usuario. seed: none (pinned) "al estilo mcdonalds o algo así lindo, que se vea apetecible y bien"
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance

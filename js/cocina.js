@@ -33,8 +33,10 @@ function tarjeta(p) {
       el('span', { className: 'mesa' }, dondeVa(p))),
     el('p', { className: 'meta' }, `Pedido hace ${minutosDesde(p.creado)} min`),
     el('ul', {}, ...p.items.map((i) => el('li', {},
-      el('strong', {}, `${i.cantidad} x ${i.nombre}`),
-      detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''))),
+      el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
+      el('div', {},
+        el('strong', {}, i.nombre),
+        detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : '')))),
     el('button', { className: 'principal', onclick: () => listo(p.numero) }, 'Listo'));
 }
 
