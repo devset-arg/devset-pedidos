@@ -143,9 +143,10 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
   font-size: .95rem; font-weight: 600;
 }
 .categorias button:active { transform: scale(.97); }
-.categorias img, .categorias .inicial {
-  width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none; font-size: 1rem;
+.categorias img, .categorias .dibujo {
+  width: 36px; height: 36px; border-radius: 50%; object-fit: cover; flex: none;
 }
+.categorias .dibujo { padding: 6px; }
 .categorias button[aria-current="true"] { background: var(--tinta); border-color: var(--tinta); color: var(--blanco); }
 
 /* ---------- Menu: grilla de tarjetas ---------- */
@@ -199,12 +200,13 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
   .productos > .producto:last-child:nth-child(odd) .foto { grid-row: 1 / span 2; aspect-ratio: auto; min-height: 136px; }
 }
 
-/* Sin foto: un cuadro mostaza con la inicial, asi la tarjeta se ve completa. */
-.inicial {
+/* Sin foto: el dibujo de su categoria en rojo sobre mostaza claro (js/dibujos.js), asi la tarjeta se ve completa. */
+.dibujo {
   display: grid; place-items: center; width: 100%; height: 100%;
   background: var(--mostaza-claro); color: var(--rojo);
-  font-family: var(--letra-titulos); font-weight: 800; font-size: 3.5rem; line-height: 1;
 }
+.dibujo svg { width: 46%; height: auto; max-height: 72%; }
+.categorias .dibujo svg, .lineas .dibujo svg { width: 100%; max-height: none; }
 
 /* El "+" rojo de cada tarjeta. */
 .mas {
@@ -333,7 +335,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 .lineas li:last-child { border-bottom: none; }
 .lineas .miniatura { grid-column: 1; grid-row: 1 / span 3; width: 64px; height: 64px; border-radius: 14px; overflow: hidden; background: var(--linea); }
 .lineas .miniatura img { width: 100%; height: 100%; object-fit: cover; }
-.lineas .miniatura .inicial { font-size: 1.75rem; }
+.lineas .miniatura .dibujo { padding: 12px; }
 .lineas .nombre { grid-column: 2; grid-row: 1; }
 .lineas .detalle { grid-column: 2 / -1; grid-row: 2; }
 .lineas .problema { grid-column: 2 / -1; grid-row: 3; }
@@ -422,6 +424,15 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 }
 .estado-pedido[data-estado="listo"] { background: var(--ok-claro); color: var(--ok); font-size: 1.4rem; }
 #whatsapp-local { margin-top: 1rem; width: 100%; min-height: 52px; }
+/* En la mesa: sumar un postre o una gaseosa sin esperar el primer pedido. */
+.pedir-mas { margin-top: 1.25rem; width: 100%; min-height: 56px; font-size: 1.05rem; border-color: var(--rojo); color: var(--rojo); }
+.otros-pedidos { margin-top: .75rem; font-family: var(--letra-titulos); font-weight: 600; }
+/* Arriba del menu, despues de pedir: vuelve al numero de pedido. */
+.ver-ticket {
+  display: flex; margin: .75rem 1.25rem 0; width: calc(100% - 2.5rem); min-height: 52px;
+  background: var(--tinta); border-color: var(--tinta); color: var(--blanco); font-weight: 700;
+}
+@media (min-width: 700px) { .ver-ticket { max-width: 72rem; margin-inline: auto; width: calc(100% - 2.5rem); } }
 #otro-pedido { margin-top: 1rem; }
 
 /* ======================================================================
@@ -451,7 +462,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
     padding: 1.5rem 0 0; background: none; box-shadow: none;
   }
   .categorias button { justify-content: flex-start; width: 100%; min-height: 56px; font-size: 1rem; }
-  .categorias img, .categorias .inicial { width: 44px; height: 44px; }
+  .categorias img, .categorias .dibujo { width: 44px; height: 44px; }
   .menu { padding-inline: 0; }
   .productos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

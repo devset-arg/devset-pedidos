@@ -13,6 +13,33 @@ export const ACCIONES = {
   listo: [{ texto: 'Entregado', estado: 'entregado' }],
 };
 
+// Entrega rapida: todo lo pedido ya esta hecho (bebidas, postres; productos "listo para entregar").
+// No pasa por cocina: al cobrarlo va directo a "Listos".
+export function esRapido(p) {
+  return p.items.length > 0 && p.items.every((i) => i.sin_cocina);
+}
+
+// Los botones de cada pedido. Uno rapido sin cobrar salta la cocina.
+export function accionesDe(p) {
+  if (p.estado === 'nuevo' && esRapido(p)) {
+    return [{ texto: 'Cobrado', estado: 'listo' }, { texto: 'Cancelar', estado: 'cancelado' }];
+  }
+  return ACCIONES[p.estado];
+}
+
+// Orden dentro de cada columna: primero los rapidos (se entregan en un momento), despues por numero.
+export function ordenar(pedidos) {
+  return [...pedidos].sort((a, b) => Number(esRapido(b)) - Number(esRapido(a)) || a.numero - b.numero);
+}
+
+// Otros pedidos abiertos de la misma mesa (ej. pidio un postre despues): para entregarlos juntos.
+export function otrosDeLaMesa(p, pedidos) {
+  if (p.entrega !== 'mesa') return [];
+  return pedidos
+    .filter((o) => o.numero !== p.numero && o.entrega === 'mesa' && o.mesas?.nombre === p.mesas?.nombre)
+    .map((o) => o.numero);
+}
+
 // Un pedido cuenta como venta recien cuando se cobro.
 export const COBRADOS = ['pagado', 'listo', 'entregado'];
 

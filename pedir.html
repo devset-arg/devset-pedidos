@@ -16,6 +16,8 @@
   </header>
 
   <p id="aviso" class="aviso" role="alert" hidden></p>
+  <!-- En la mesa, despues de pedir: vuelve al numero de pedido -->
+  <button id="ver-ticket" class="ver-ticket" hidden></button>
 
   <!-- MENU -->
   <div id="vista-menu">
@@ -100,9 +102,11 @@
       </div>
       <div class="ticket-cuerpo">
         <p id="instrucciones"></p>
+        <p id="otros-pedidos" class="otros-pedidos" hidden></p>
         <div class="alias" id="alias-listo" hidden></div>
         <a id="whatsapp-local" class="boton principal" target="_blank" rel="noopener" hidden>Mandar el comprobante por WhatsApp</a>
         <p id="estado-pedido" class="estado-pedido" role="status" hidden></p>
+        <button id="pedir-mas" class="pedir-mas" hidden>Pedir algo más</button>
         <button id="otro-pedido" class="texto" hidden>Hacer otro pedido</button>
       </div>
     </div>

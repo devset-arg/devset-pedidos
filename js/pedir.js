@@ -7,6 +7,7 @@ import { detalles } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
 import { textoEstado, FINALES } from './estados.js';
 import { linkWhatsApp } from './mesas.js';
+import { dibujo } from './dibujos.js';
 
 const API = SUPABASE_URL + '/rest/v1';
 const $ = (id) => document.getElementById(id);
@@ -65,10 +66,10 @@ function precioDesde(p) {
   return 'Desde ' + pesos.format(Math.min(...p.presentaciones.map((x) => Number(x.precio))));
 }
 
-// La foto del producto. Sin foto, un cuadro de color con la inicial: la tarjeta se ve completa igual.
+// La foto del producto. Sin foto, el dibujo de su categoria: la tarjeta se ve completa igual.
 function foto(p, tamano) {
   if (p.foto_url) return el('img', { src: p.foto_url, alt: '', loading: 'lazy', width: tamano, height: tamano });
-  return el('span', { className: 'inicial', ariaHidden: 'true' }, p.nombre.charAt(0));
+  return dibujo(p.categoria ?? '');
 }
 
 // La categoria que se ve en pantalla queda marcada en la fila de categorias.
@@ -122,7 +123,7 @@ function dibujarMenu() {
     const conFoto = productos.find((p) => p.categoria === cat && p.foto_url);
     const ficha = el('button', {
       onclick: () => { marcarCategoria(i); $('cat-' + i).scrollIntoView({ behavior: 'smooth' }); },
-    }, foto(conFoto ?? { nombre: cat }, 40), el('span', {}, cat));
+    }, foto(conFoto ?? { categoria: cat }, 40), el('span', {}, cat));
     ficha.dataset.i = i;
     return ficha;
   }));
@@ -417,7 +418,7 @@ function dibujarCarrito() {
         dibujarCarrito();
       } }, 'Quitar');
     return el('li', {},
-      el('span', { className: 'miniatura' }, foto(producto ?? { nombre: l.nombre }, 64)),
+      el('span', { className: 'miniatura' }, foto(producto ?? { categoria: '' }, 64)),
       el('span', { className: 'nombre' }, l.nombre),
       subtotal,
       el('span', { className: 'detalle' }, detalles(l).join(' · ') || pesos.format(l.unitario) + ' c/u'),
@@ -491,8 +492,11 @@ $('confirmar').onclick = async () => {
     }
     const numero = await api('/rpc/crear_pedido', { method: 'POST', body: JSON.stringify(pedido) });
     const transferencia = metodoPago() === 'transferencia';
+    // Si en esta mesa ya habia pedido (pidio un postre despues), se le recuerdan sus otros numeros.
+    const anterior = JSON.parse(localStorage.getItem(CLAVE_TICKET) ?? 'null');
+    const otros = anterior && !paraLlevar ? [...(anterior.otros ?? []), anterior.numero].slice(-2) : [];
     const ticket = { numero, transferencia, texto: instrucciones(transferencia, pesos.format(totalFinal())),
-      alCadete: esEnvio() && !transferencia };
+      alCadete: esEnvio() && !transferencia, otros };
     localStorage.setItem(CLAVE_TICKET, JSON.stringify(ticket));
     carrito = [];
     guardar();
@@ -507,8 +511,15 @@ $('confirmar').onclick = async () => {
 };
 
 // ======================= PEDIDO ENVIADO Y SU ESTADO =======================
-function mostrarTicket({ numero, transferencia, texto, alCadete }) {
+let numeroSeguido = null; // el pedido cuyo estado se consulta (el ultimo)
+function mostrarTicket({ numero, transferencia, texto, alCadete, otros = [] }) {
   $('numero').textContent = numero;
+  $('ver-ticket').hidden = true;
+  $('otros-pedidos').hidden = !otros.length;
+  $('otros-pedidos').textContent = `También pediste el N° ${otros.join(' y el N° ')}.`;
+  // En la mesa se puede sumar algo (un postre, una gaseosa) sin esperar el primer pedido.
+  $('pedir-mas').hidden = paraLlevar;
+  $('ver-ticket').textContent = `Ver mi pedido N° ${numero}`;
   $('instrucciones').textContent = texto;
   $('alias-listo').hidden = !transferencia;
   if (transferencia) cajaAlias($('alias-listo'));
@@ -517,16 +528,28 @@ function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('whatsapp-local').href = wa;
   $('whatsapp-local').textContent = 'Mandar el comprobante por WhatsApp';
   mostrar('vista-listo');
+  numeroSeguido = numero;
   seguirEstado(numero, alCadete);
 }
+
+$('pedir-mas').onclick = () => {
+  mostrar('vista-menu');
+  $('ver-ticket').hidden = false; // para volver al numero sin perderlo
+};
+$('ver-ticket').onclick = () => {
+  $('ver-ticket').hidden = true;
+  mostrar('vista-listo');
+};
 
 // Pregunta a la base cada 15 s como va el pedido, hasta que termina (entregado, cancelado o vencido).
 // shortcut: consulta repetida en vez de tiempo real (el visitante no puede leer pedidos); alcanza para un local chico.
 async function seguirEstado(numero, alCadete) {
+  if (numero !== numeroSeguido) return; // ya hizo otro pedido: se sigue ese
   try {
     const estado = await api('/rpc/estado_pedido', {
       method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa, p_numero: numero }),
     });
+    if (numero !== numeroSeguido) return; // mientras esperaba, hizo otro pedido
     if (!estado) return localStorage.removeItem(CLAVE_TICKET); // ya no existe: no hay nada que seguir
     if (estado === 'listo' && $('estado-pedido').dataset.estado !== 'listo') navigator.vibrate?.(400);
     $('estado-pedido').hidden = false;
@@ -534,6 +557,7 @@ async function seguirEstado(numero, alCadete) {
     $('estado-pedido').textContent = textoEstado(estado, paraLlevar, alCadete);
     if (FINALES.includes(estado)) {
       $('otro-pedido').hidden = false;
+      $('pedir-mas').hidden = true;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
       const wa = paraLlevar && estado !== 'entregado'
         ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido N° ${numero}`) : '';

@@ -17,6 +17,8 @@ colors:
   ok-claro: "#DDF5E4"
   error: "#B42318"
   error-claro: "#FEF3F2"
+  azul: "#1D5FC4"
+  azul-claro: "#EAF2FD"
 typography:
   numero-ticket:
     fontFamily: "Rubik, system-ui, sans-serif"
@@ -73,10 +75,6 @@ typography:
     fontFamily: "Rubik, system-ui, sans-serif"
     fontSize: "0.75rem"
     fontWeight: 700
-  inicial:
-    fontFamily: "Rubik, system-ui, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 800
 rounded:
   control: "12px"
   boton: "14px"
@@ -171,7 +169,7 @@ Color comprometido en el cliente (banda roja, botones rojos, etiquetas mostaza) 
 
 ### Secondary
 - **Mostaza** (`mostaza`): etiqueta de precio, contador de la barra, selección de texto, columna "Por cobrar", página actual en la navegación del local y el cuadradito de cantidad en la cocina. Siempre con texto tinta, nunca blanco.
-- **Mostaza claro** (`mostaza-claro`): productos sin foto (cuadro con la inicial), caja del alias, aviso de zonas de envío e interruptor "Elegir distinto para cada una".
+- **Mostaza claro** (`mostaza-claro`): fondo del dibujo de los productos sin foto, caja del alias, aviso de zonas de envío e interruptor "Elegir distinto para cada una".
 
 ### Neutral
 - **Tinta** (`tinta`): texto principal, ficha de categoría actual, etiqueta "obligatorio", barra de arriba del local.
@@ -181,7 +179,8 @@ Color comprometido en el cliente (banda roja, botones rojos, etiquetas mostaza) 
 - **Blanco** (`blanco`): tarjetas, hoja, barras fijas, campos.
 
 ### Estados
-- **Verde** (`ok`, fondo `ok-claro`): columna "Listos", etiqueta "completo" y "¡Tu pedido está listo!".
+- **Verde** (`ok`, fondo `ok-claro`): columna "Listos", etiqueta "completo", "¡Tu pedido está listo!" y la marca "Entrega rápida" (con un aro verde de 2px en la tarjeta).
+- **Azul** (`azul`, fondo `azul-claro`): solo en caja y cocina, para los pedidos **de afuera** (retira o envío): tarjeta celeste y pastilla azul "Retira · de afuera". Los del local van en blanco con la mesa en tinta.
 - **Error** (`error`, fondo `error-claro`): avisos de error, "Cancelar" y lo marcado sin stock en Stock.
 
 ### Named Rules
@@ -258,18 +257,20 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 ## Components
 
 ### Cliente
-- **Tarjeta de producto:** toda la tarjeta es un botón. Foto 4:3 arriba (sin foto: cuadro mostaza claro con la inicial en rojo), nombre en 700, descripción en dos líneas, y abajo la etiqueta de precio mostaza y el "+" rojo. Sin stock: foto en gris, pastilla tinta "Sin stock", precio en gris y sin "+".
+- **Tarjeta de producto:** toda la tarjeta es un botón. Foto 4:3 arriba (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre en 700, descripción en dos líneas, y abajo la etiqueta de precio mostaza y el "+" rojo. Sin stock: foto en gris, pastilla tinta "Sin stock", precio en gris y sin "+".
 - **Ficha de categoría:** pastilla blanca de 48px con la foto del primer producto de la categoría; la actual en tinta con texto blanco.
 - **Hoja de opciones:** sube desde abajo; foto de 220px, nombre en 800, bloques separados por 8px de fondo, opciones como fichas de 56px con borde de 2px (la elegida en rojo con fondo rojo claro), pie pegado abajo con la cantidad y "Agregar · $total". Si falta elegir algo, el botón dice qué falta en rojo oscuro sobre fondo gris.
 - **Forma de pago:** tarjeta blanca con radio; la elegida con borde rojo y fondo rojo claro.
 - **Ticket:** tarjeta con cabecera roja ("Tu número de pedido es" y el número en 6rem blanco) y cuerpo blanco con las instrucciones, el alias y el estado del pedido.
 - **Créditos de fotos:** una línea chica al final del menú mientras se usen las fotos de demo (la del lomito es CC BY 3.0 y pide nombrar al autor). Se borra cuando el local sube sus fotos.
+- **Dibujos de categoría** (`js/dibujos.js`): hamburguesa, sándwich, papas, plato, pizza, empanada, postre, bebida y promo, en trazo de 2.5 sobre 48×48, en rojo. Se eligen por una palabra del nombre de la categoría; lo que no coincide usa el plato. También van en las fichas de categoría sin foto.
+- **Pedir algo más:** botón blanco con borde rojo en el ticket de la mesa; arriba del menú queda la barra tinta "Ver mi pedido N° …".
 - **Iconos:** trazos SVG propios (`icono()` en js/dom.js), sin librerías.
 
 ### Local
 - **Barra de arriba:** tinta; "Caja" en 800; "En vivo" con un punto mostaza; navegación en pastillas, la actual en mostaza.
 - **Cabecera de columna:** banda llena de 16px de esquina con el nombre y la cantidad: mostaza Por cobrar, rojo En cocina, verde Listos.
-- **Tarjeta de pedido:** N° en 2rem a la izquierda, mesa o forma de entrega a la derecha, total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
+- **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marcas "Entrega rápida" (verde) y "Misma mesa que N° …" (mostaza claro) si corresponden, total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
 - **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error.
 
 ## Do's and Don'ts
@@ -278,7 +279,8 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Do** usar solo los colores de `:root` de cada hoja (`--rojo`, `--mostaza`, `--tinta`, …).
 - **Do** dejar el rojo para lo que se toca y lo elegido, siempre con texto blanco.
 - **Do** poner la mostaza con texto tinta, en precios, contadores y "Por cobrar".
-- **Do** mostrar cada producto con foto; sin foto, el cuadro con la inicial.
+- **Do** mostrar cada producto con foto; sin foto, el dibujo de su categoría.
+- **Do** poner arriba de su columna los pedidos de entrega rápida.
 - **Do** escribir títulos, precios, números y botones en Rubik; el texto corrido en la fuente del sistema.
 - **Do** mantener todo lo tocable en 44px o más.
 - **Do** respetar `env(safe-area-inset-*)` y apagar animaciones con `prefers-reduced-motion`.

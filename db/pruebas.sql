@@ -32,6 +32,8 @@ insert into productos (id, nombre, precio, ingredientes, extras, aderezos, sabor
      '[{"nombre":"Unidad","unidades":1,"precio":1200},{"nombre":"Docena","unidades":12,"precio":12000}]',
      '{"Carne","Pollo"}', true),
   (9004, 'Gaseosa prueba', 2000, '{}', '[]', '{}', '{"Coca-Cola","Sprite"}', '[]', '{}', true);
+-- Ya hecho (postre): no pasa por cocina.
+insert into productos (id, nombre, precio, listo_para_entregar) values (9005, 'Postre prueba', 4000, true);
 
 -- 1. El total lo calcula la base, aunque el navegador mande precios falsos.
 do $$
@@ -96,8 +98,22 @@ begin
   raise notice 'OK: docenas, rellenos, sabores y aderezos = 38100';
 end $$;
 
--- 3. Un pedido abierto por mesa: la mesa A ya tiene uno.
-select pg_temp.debe_fallar($$ select crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') $$, 'ya tiene un pedido');
+-- 3. Hasta 3 pedidos abiertos por mesa: la mesa A ya tiene uno, pide un postre y una
+--    hamburguesa mas; el cuarto se rechaza. Lo ya hecho queda marcado "sin_cocina".
+do $$
+declare v_postre int; v_pedido pedidos;
+begin
+  v_postre := crear_pedido('prueba-a', '[{"producto_id":9005,"cantidad":1}]', 'efectivo');
+  select * into v_pedido from pedidos where numero = v_postre;
+  assert v_pedido.estado = 'nuevo', 'FALLO: el postre en la mesa tiene que esperar el cobro';
+  assert (v_pedido.items->0->>'sin_cocina')::boolean, 'FALLO: el postre no quedo marcado sin_cocina';
+  assert crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') is not null,
+    'FALLO: no dejo un tercer pedido en la mesa';
+  assert not (select (items->0->>'sin_cocina')::boolean from pedidos where numero = (select min(numero) from pedidos
+              where mesa_id = (select id from mesas where codigo = 'prueba-a'))), 'FALLO: la hamburguesa quedo sin_cocina';
+  raise notice 'OK: una mesa puede pedir un postre despues de su pedido';
+end $$;
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-a', '[{"producto_id":9001,"cantidad":1}]', 'efectivo') $$, '3 pedidos en curso');
 
 -- 4. Un pedido sin pagar de hace 31 minutos vence y no bloquea la mesa.
 do $$
@@ -235,6 +251,15 @@ begin
   assert (select estado from pedidos where numero = v_envio) = 'pagado', 'FALLO: envio en efectivo no fue a cocina';
   assert (select estado from pedidos where numero = v_retiro) = 'nuevo', 'FALLO: retiro en efectivo no espera el pago';
   raise notice 'OK: envio en efectivo va directo a cocina';
+end $$;
+
+-- 9c. Envio en efectivo de algo ya hecho (un postre): no pasa por cocina, va directo a Listos.
+do $$
+declare v_envio int;
+begin
+  v_envio := crear_pedido('prueba-llevar', '[{"producto_id":9005,"cantidad":2}]', 'efectivo', 'envio', 'Ana', '3815550000', 'San Martin 123');
+  assert (select estado from pedidos where numero = v_envio) = 'listo', 'FALLO: el postre por envio fue a cocina';
+  raise notice 'OK: lo ya hecho por envio va directo a Listos';
 end $$;
 
 -- 10. El cliente ve el estado de su pedido (solo con el codigo de su mesa).

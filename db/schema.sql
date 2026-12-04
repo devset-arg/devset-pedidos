@@ -51,6 +51,9 @@ create table productos (
   rellenos text[] not null default '{}',
   activo boolean not null default true,  -- false: no aparece en el menu (ya no se vende)
   sin_stock boolean not null default false, -- true: aparece como "Sin stock" y no se puede pedir
+  -- true: ya esta hecho (bebida, postre): no pasa por cocina. Un pedido de solo estas cosas
+  -- va arriba en la caja y al cobrarlo pasa directo a "Listos".
+  listo_para_entregar boolean not null default false,
   -- Opciones que se terminaron (ingredientes, extras, salsas, sabores, presentaciones, rellenos),
   -- con el mismo nombre que en sus listas. Las marca la caja en stock.html.
   opciones_sin_stock text[] not null default '{}'
@@ -130,6 +133,8 @@ declare
   v_rellenos jsonb;
   v_paso int;
   v_agotadas text;
+  v_abiertos int;
+  v_todo_listo boolean := true; -- todo lo pedido esta hecho (bebidas, postres)
   v_base numeric(10,2);
   v_unitario numeric(10,2);
   v_items_final jsonb := '[]';
@@ -184,10 +189,12 @@ begin
     p_cliente := null;
     p_telefono := null;
     p_direccion := null;
-    -- Un pedido abierto por mesa (en la de "para llevar" hay muchos a la vez).
-    if exists (select 1 from pedidos
-               where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo')) then
-      raise exception 'Esta mesa ya tiene un pedido en curso. Consulta en caja.';
+    -- Hasta 3 pedidos abiertos por mesa: asi puede pedir un postre o una gaseosa despues,
+    -- pero nadie llena la caja de pedidos desde una mesa (en "para llevar" no hay limite).
+    select count(*) into v_abiertos from pedidos
+    where mesa_id = v_mesa_id and estado in ('nuevo', 'pagado', 'listo');
+    if v_abiertos >= 3 then
+      raise exception 'Esta mesa ya tiene 3 pedidos en curso. Consulta en caja.';
     end if;
   end if;
 
@@ -290,6 +297,7 @@ begin
     from jsonb_array_elements(v_extras) e;
 
     v_total := v_total + v_unitario * v_cantidad;
+    v_todo_listo := v_todo_listo and v_producto.listo_para_entregar;
     v_items_final := v_items_final || jsonb_build_object(
       'producto_id', v_producto.id,
       'nombre', v_producto.nombre,
@@ -301,9 +309,15 @@ begin
       'extras', v_extras,
       'aderezos', to_jsonb(v_aderezos),
       'precio_unitario', v_unitario,
-      'subtotal', v_unitario * v_cantidad
+      'subtotal', v_unitario * v_cantidad,
+      'sin_cocina', v_producto.listo_para_entregar -- la cocina no lo prepara: lo entrega la caja
     );
   end loop;
+
+  -- Envio en efectivo de cosas ya hechas (una gaseosa, un postre): no pasa por cocina.
+  if v_estado = 'pagado' and v_todo_listo then
+    v_estado := 'listo';
+  end if;
 
   insert into pedidos (mesa_id, items, total, metodo_pago, estado, entrega, cliente, telefono, direccion, costo_envio)
   values (v_mesa_id, v_items_final, v_total + v_envio, p_metodo_pago, v_estado,
@@ -410,9 +424,9 @@ grant update (estado) on pedidos to authenticated;
 grant update (sin_stock, opciones_sin_stock) on productos to authenticated;
 -- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
 grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo, sin_stock),
+              sabores, presentaciones, rellenos, activo, sin_stock, listo_para_entregar),
       update (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo)
+              sabores, presentaciones, rellenos, activo, listo_para_entregar)
   on productos to authenticated;
 grant usage on sequence productos_id_seq to authenticated;
 
