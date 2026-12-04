@@ -86,7 +86,7 @@ function tarjetaMozos(p) {
   return el('article', { className: 'pedido mozos ' + (p.entrega === 'mesa' ? 'local' : 'afuera') },
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
-      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)} · de afuera`)),
+      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)}`)),
     el('p', { className: 'marca-rapido' }, 'Para los mozos: ya está pago, la comida sigue en cocina'),
     el('ul', {}, ...mozosPendientes(p).map(item)),
     el('div', { className: 'acciones' },
