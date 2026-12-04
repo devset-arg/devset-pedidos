@@ -136,8 +136,7 @@ function tarjeta(p) {
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
       el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)}`)),
-    rapido ? el('p', { className: 'marca-rapido' },
-      p.estado === 'nuevo' ? 'Entrega rápida: cuando pague, lo llevan los mozos' : 'Entrega rápida: lo llevan los mozos') : '',
+    rapido ? el('p', { className: 'marca-rapido' }, textoRapido(p)) : '',
     marcaMozos(p, mozos),
     el('p', { className: 'meta' },
       el('strong', {}, pesos.format(p.total)),
@@ -152,6 +151,12 @@ function tarjeta(p) {
         onclick: () => cambiarEstado(p.numero, a.estado),
       }, a.texto))),
   );
+}
+
+// Pedido sin nada de cocina. En la mesa lo llevan los mozos; en retiro y envio sale de la caja.
+function textoRapido(p) {
+  if (p.entrega === 'mesa') return p.estado === 'nuevo' ? 'Entrega rápida: cuando pague, lo llevan los mozos' : 'Entrega rápida: lo llevan los mozos';
+  return p.estado === 'nuevo' ? 'Entrega rápida: no pasa por cocina' : 'Entrega rápida: sale de la caja, no pasa por cocina';
 }
 
 // Aviso de lo que llevan los mozos en un pedido con comida, segun como va.

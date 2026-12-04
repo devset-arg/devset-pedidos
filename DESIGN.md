@@ -275,7 +275,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Cabecera de columna:** banda llena de 16px de esquina con el nombre y la cantidad: mostaza Por cobrar, rojo En cocina, verde Listos.
 - **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
 - **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error. En la cocina, "Listo" es verde.
-- **Para los mozos (caja):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con aro verde, "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
+- **Para los mozos (caja, solo pedidos de mesa):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con aro verde, "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
 - **Stock > En todos los productos:** tarjeta blanca con las opciones repetidas como fichas ("Doble en 9"), que marcan sin stock en todos los productos a la vez.
 - **Pestañas de la caja (celular):** la elegida toma el color de su columna (mostaza, rojo o verde).
 - **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.

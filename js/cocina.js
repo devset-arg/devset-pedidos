@@ -40,7 +40,7 @@ function tarjeta(p) {
       el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
       el('div', {},
         el('strong', {}, i.nombre),
-        el('span', { className: 'detalle' }, i.sin_cocina ? 'Lo llevan los mozos' : detalles(i).join(' · ')))))),
+        el('span', { className: 'detalle' }, i.sin_cocina ? (p.entrega === 'mesa' ? 'Lo llevan los mozos' : 'Lo pone la caja al entregar') : detalles(i).join(' · ')))))),
     el('button', { className: 'principal', onclick: () => listo(p.numero) }, 'Listo'));
 }
 
