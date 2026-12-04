@@ -16,9 +16,21 @@ let intervalo = null;
 let columnaActiva = 'nuevo'; // la que se ve en el celular
 let recien = new Set(); // numeros que entraron en la ultima carga
 
-// En la compu de la caja WhatsApp se abre en WhatsApp Web, siempre en la misma pestaña.
-// En un celular o tablet, en la app de WhatsApp.
+// Donde se abre WhatsApp para avisarle al cliente. En un celular o tablet, en su app ('wa').
+// En la compu se elige arriba del tablero y queda guardado:
+// 'app' (de entrada): la app de WhatsApp de la compu. Abre el chat al instante, siempre en la misma ventana.
+// 'web': WhatsApp Web. WhatsApp no deja que otra pagina reuse su pestaña (cabecera Cross-Origin-Opener-Policy),
+//        asi que cada aviso abre una pestaña nueva y la anterior pide "Usar aqui". Queda como respaldo.
 const enCompu = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const CLAVE_MODO = 'caja:whatsapp';
+let modoWhatsApp = enCompu ? (localStorage.getItem(CLAVE_MODO) || 'app') : 'wa';
+
+// Atributos del link a WhatsApp: la app se abre sola (sin pestaña); lo demas, en la pestaña "whatsapp".
+function aWhatsApp(telefono, texto) {
+  const href = linkWhatsApp(telefono, texto, modoWhatsApp);
+  if (!href) return null;
+  return modoWhatsApp === 'app' ? { href } : { href, target: 'whatsapp' };
+}
 // Avisos de WhatsApp ya mandados: "numero:estado". Se guardan en esta compu.
 const CLAVE_AVISADOS = 'caja:avisados';
 let avisados = new Set(JSON.parse(localStorage.getItem(CLAVE_AVISADOS) || '[]'));
@@ -166,22 +178,22 @@ const alCadete = (p) => p.entrega === 'envio' && p.metodo_pago === 'efectivo';
 
 // Pedidos por link: a quien se le entrega. El telefono abre WhatsApp para avisarle o pedirle el comprobante.
 function datosCliente(p) {
-  const wa = linkWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`, enCompu);
+  const wa = aWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`);
   return el('p', { className: 'cliente' },
     el('strong', {}, p.cliente), ' · ',
-    el('a', wa ? { href: wa, target: 'whatsapp', rel: 'noopener' } : { href: 'tel:' + p.telefono }, p.telefono),
+    el('a', wa ?? { href: 'tel:' + p.telefono }, p.telefono),
     p.direccion ? el('span', { className: 'detalle' }, p.direccion) : '');
 }
 
 // Pedido por link cobrado o listo: abre WhatsApp con el mensaje ya escrito; la cajera solo aprieta Enviar.
 // Hasta que lo toca va verde y lleno, para que no se le pase; despues queda "Avisado" (se puede reenviar).
 function botonAvisar(p) {
-  const wa = linkWhatsApp(p.telefono, mensajeCliente(p, pesos.format(p.total)), enCompu);
+  const wa = aWhatsApp(p.telefono, mensajeCliente(p, pesos.format(p.total)));
   if (!mensajeCliente(p, '') || !wa) return '';
   const clave = `${p.numero}:${p.estado}`;
   const hecho = avisados.has(clave);
   const boton = el('a', {
-    className: 'boton avisar' + (hecho ? ' hecho' : ''), href: wa, target: 'whatsapp', rel: 'noopener',
+    className: 'boton avisar' + (hecho ? ' hecho' : ''), ...wa,
     onclick: () => {
       avisados.add(clave);
       localStorage.setItem(CLAVE_AVISADOS, JSON.stringify([...avisados]));
@@ -228,12 +240,23 @@ function desconectar() {
   vistos = null;
 }
 
+// ---------- WhatsApp Web o la app ----------
+for (const opcion of document.querySelectorAll('input[name="whatsapp-modo"]')) {
+  opcion.checked = opcion.value === modoWhatsApp;
+  opcion.onchange = () => {
+    modoWhatsApp = opcion.value;
+    localStorage.setItem(CLAVE_MODO, modoWhatsApp);
+    cargar(); // vuelve a armar los links
+  };
+}
+
 // ---------- Login ----------
 function mostrarPanel(logueado) {
   $('login').hidden = logueado;
   $('tablero').hidden = !logueado;
   $('pestanas').hidden = !logueado;
   $('salir').hidden = !logueado;
+  $('whatsapp-modo').hidden = !logueado || !enCompu;
   if (!logueado) $('conexion').textContent = '';
 }
 

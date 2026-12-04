@@ -146,7 +146,8 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 
 ## Avisarle al cliente cuando cambia su pedido
 
-- **WhatsApp desde la caja:** en los pedidos por link (retiro o envío) cobrados o listos aparece el botón verde **Avisar que lo preparamos** o **Avisar que está listo**. Abre WhatsApp Web (en la compu) o la app de WhatsApp (en el celular) con el chat del cliente y el mensaje ya escrito; la cajera solo aprieta **Enviar**. Después queda "Avisado por WhatsApp · reenviar" (se guarda en esa compu).
+- **WhatsApp desde la caja:** en los pedidos por link (retiro o envío) cobrados o listos aparece el botón verde **Avisar que lo preparamos** o **Avisar que está listo**. Abre el chat del cliente con el mensaje ya escrito; la cajera aprieta **Enter**. Después queda "Avisado por WhatsApp · reenviar" (se guarda en esa compu).
+  - **Arriba del tablero (solo en la compu) se elige dónde se abre:** **App de WhatsApp** (de entrada) o **WhatsApp Web**. La app (gratis en Microsoft Store, se vincula con el QR igual que WhatsApp Web) abre cada chat al instante en la misma ventana. WhatsApp Web no deja que otra página reuse su pestaña, así que cada aviso abre una pestaña nueva: queda solo de respaldo.
   - No se manda solo a propósito: un programa que apriete "Enviar" en WhatsApp Web va contra las reglas de WhatsApp y le pueden bloquear el número al local. Para mensajes 100 % automáticos hay que usar la API oficial de WhatsApp Business (Meta), que es paga y necesita verificar el negocio.
 - **Notificaciones en el celular del cliente:** en el ticket aparece **Avisarme cuando esté listo**. Si acepta, el celular le avisa cuando se confirma el pago, cuando está listo o si se cancela, aunque esté usando otra app (`js/avisos.js` y `sw.js`).
   - Funciona mientras la página siga abierta en el navegador; con el navegador cerrado no llega (para eso haría falta un servidor con Web Push).
