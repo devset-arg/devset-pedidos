@@ -1,6 +1,9 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
-import { COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes, completarSinCocina } from './estados.js';
+import {
+  COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes,
+  completarSinCocina, mensajeCliente,
+} from './estados.js';
 import { linkWhatsApp } from './mesas.js';
 import { detalles } from './describir.js';
 import { el, pesos, sonar } from './dom.js';
@@ -12,6 +15,13 @@ let canal = null;
 let intervalo = null;
 let columnaActiva = 'nuevo'; // la que se ve en el celular
 let recien = new Set(); // numeros que entraron en la ultima carga
+
+// En la compu de la caja WhatsApp se abre en WhatsApp Web, siempre en la misma pestaña.
+// En un celular o tablet, en la app de WhatsApp.
+const enCompu = matchMedia('(hover: hover) and (pointer: fine)').matches;
+// Avisos de WhatsApp ya mandados: "numero:estado". Se guardan en esta compu.
+const CLAVE_AVISADOS = 'caja:avisados';
+let avisados = new Set(JSON.parse(localStorage.getItem(CLAVE_AVISADOS) || '[]'));
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -49,6 +59,9 @@ async function cargar() {
     columnaActiva = 'pagado';
   }
   vistos = new Set(data.map((p) => p.numero));
+  // Los avisos de pedidos que ya no estan en pantalla no hacen falta mas.
+  avisados = new Set([...avisados].filter((a) => vistos.has(Number(a.split(':')[0]))));
+  localStorage.setItem(CLAVE_AVISADOS, JSON.stringify([...avisados]));
   dibujar(data);
 }
 
@@ -119,6 +132,7 @@ function tarjeta(p) {
       `${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
       + ` · ${p.metodo_pago}${alCadete(p) ? ' (lo cobra el cadete)' : ''} · hace ${minutosDesde(p.creado)} min`),
     p.cliente ? datosCliente(p) : '',
+    botonAvisar(p),
     el('ul', {}, ...p.items.map(item)),
     el('div', { className: 'acciones' }, ...accionesDe(p).map((a) =>
       el('button', {
@@ -152,11 +166,40 @@ const alCadete = (p) => p.entrega === 'envio' && p.metodo_pago === 'efectivo';
 
 // Pedidos por link: a quien se le entrega. El telefono abre WhatsApp para avisarle o pedirle el comprobante.
 function datosCliente(p) {
-  const wa = linkWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`);
+  const wa = linkWhatsApp(p.telefono, `Hola ${p.cliente}, te escribimos por tu pedido N° ${p.numero}.`, enCompu);
   return el('p', { className: 'cliente' },
     el('strong', {}, p.cliente), ' · ',
-    el('a', wa ? { href: wa, target: '_blank', rel: 'noopener' } : { href: 'tel:' + p.telefono }, p.telefono),
+    el('a', wa ? { href: wa, target: 'whatsapp', rel: 'noopener' } : { href: 'tel:' + p.telefono }, p.telefono),
     p.direccion ? el('span', { className: 'detalle' }, p.direccion) : '');
+}
+
+// Pedido por link cobrado o listo: abre WhatsApp con el mensaje ya escrito; la cajera solo aprieta Enviar.
+// Hasta que lo toca va verde y lleno, para que no se le pase; despues queda "Avisado" (se puede reenviar).
+function botonAvisar(p) {
+  const wa = linkWhatsApp(p.telefono, mensajeCliente(p, pesos.format(p.total)), enCompu);
+  if (!mensajeCliente(p, '') || !wa) return '';
+  const clave = `${p.numero}:${p.estado}`;
+  const hecho = avisados.has(clave);
+  const boton = el('a', {
+    className: 'boton avisar' + (hecho ? ' hecho' : ''), href: wa, target: 'whatsapp', rel: 'noopener',
+    onclick: () => {
+      avisados.add(clave);
+      localStorage.setItem(CLAVE_AVISADOS, JSON.stringify([...avisados]));
+      boton.classList.add('hecho');
+      boton.lastChild.textContent = 'Avisado por WhatsApp · reenviar';
+    },
+  }, iconoWhatsApp(), el('span', {}, hecho ? 'Avisado por WhatsApp · reenviar'
+    : p.estado === 'listo' ? 'Avisar que está listo' : 'Avisar que lo preparamos'));
+  return boton;
+}
+
+// Globito de chat, dibujado con trazo como el resto de los iconos.
+function iconoWhatsApp() {
+  const span = el('span', { className: 'icono-caja' });
+  span.innerHTML = '<svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"'
+    + ' stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7z"/>'
+    + '<path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2z"/></svg>';
+  return span.firstChild;
 }
 
 async function cambiarEstado(numero, estado) {

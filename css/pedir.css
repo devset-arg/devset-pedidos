@@ -430,6 +430,14 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 .estado-pedido[data-estado="listo"] { background: var(--ok-claro); color: var(--ok); font-size: 1.4rem; }
 #whatsapp-local { margin-top: 1rem; width: 100%; min-height: 52px; }
 #otro-pedido { margin-top: 1rem; }
+/* Avisos en el celular: boton con campana; una vez activos, solo una linea que lo confirma. */
+.avisos { margin-top: 1rem; }
+#activar-avisos { width: 100%; min-height: 52px; border-color: var(--tinta); }
+#activar-avisos .icono { width: 1.3em; height: 1.3em; }
+.avisos .nota { margin-top: 0; display: flex; gap: .5rem; align-items: flex-start; }
+@media (hover: hover) and (pointer: fine) {
+  #activar-avisos:hover { background: var(--fondo); }
+}
 
 /* ======================================================================
    PANTALLAS MAS GRANDES (tablet o compu)

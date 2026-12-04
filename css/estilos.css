@@ -209,6 +209,15 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .pedido .cliente { font-size: .95rem; }
 .pedido .cliente a { color: var(--oscuro); font-weight: 600; text-underline-offset: 3px; }
 .pedido .cliente .detalle { display: block; color: var(--gris); font-size: .875rem; }
+/* Avisar al cliente por WhatsApp: verde lleno hasta que se manda, despues queda en contorno. */
+.pedido .avisar { width: 100%; min-height: 48px; background: var(--ok); border-color: var(--ok); color: var(--blanco); }
+.pedido .avisar .icono { width: 1.25em; height: 1.25em; flex: none; }
+.pedido .avisar.hecho { background: var(--blanco); border-color: var(--borde); color: var(--ok); font-weight: 600; }
+.pedido .avisar:active { transform: scale(.98); }
+@media (hover: hover) and (pointer: fine) {
+  .pedido .avisar:not(.hecho):hover { background: #0E5C2E; border-color: #0E5C2E; }
+  .pedido .avisar.hecho:hover { border-color: var(--ok); }
+}
 
 /* ======================================================================
    COCINA: letra grande para leer de lejos, un pedido al lado del otro

@@ -29,3 +29,8 @@ test('linkWhatsApp devuelve vacio si el numero no sirve', () => {
   assert.equal(linkWhatsApp('12345'), '');
   assert.equal(linkWhatsApp(null), '');
 });
+
+test('linkWhatsApp con web abre directo WhatsApp Web', () => {
+  assert.equal(linkWhatsApp('381 555-1234', 'Hola', true), 'https://web.whatsapp.com/send?phone=5493815551234&text=Hola');
+  assert.equal(linkWhatsApp('381 555-1234', '', true), 'https://web.whatsapp.com/send?phone=5493815551234');
+});
