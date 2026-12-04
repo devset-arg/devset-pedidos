@@ -110,7 +110,7 @@ function tarjeta(p) {
   return el('article', { className: clases.join(' ') },
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
-      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)} · de afuera`)),
+      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)}`)),
     rapido ? el('p', { className: 'marca-rapido' },
       p.estado === 'nuevo' ? 'Entrega rápida: cuando pague, lo llevan los mozos' : 'Entrega rápida: lo llevan los mozos') : '',
     marcaMozos(p, mozos),
