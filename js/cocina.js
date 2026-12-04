@@ -27,16 +27,17 @@ async function cargar() {
 }
 
 function tarjeta(p) {
-  return el('article', { className: 'pedido' },
+  return el('article', { className: 'pedido ' + (p.entrega === 'mesa' ? 'local' : 'afuera') },
     el('div', { className: 'pedido-cabecera' },
       el('h2', {}, `N° ${p.numero}`),
-      el('span', { className: 'mesa' }, dondeVa(p))),
+      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)} · de afuera`)),
     el('p', { className: 'meta' }, `Pedido hace ${minutosDesde(p.creado)} min`),
-    el('ul', {}, ...p.items.map((i) => el('li', {},
+    // Lo ya hecho (bebidas, postres) no lo prepara la cocina: se ve apagado.
+    el('ul', {}, ...p.items.map((i) => el('li', { className: i.sin_cocina ? 'sin-cocina' : '' },
       el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
       el('div', {},
         el('strong', {}, i.nombre),
-        detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : '')))),
+        el('span', { className: 'detalle' }, i.sin_cocina ? 'Lo entrega la caja' : detalles(i).join(' · ')))))),
     el('button', { className: 'principal', onclick: () => listo(p.numero) }, 'Listo'));
 }
 

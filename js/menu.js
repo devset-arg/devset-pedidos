@@ -23,7 +23,7 @@ async function dibujar() {
   $('productos').replaceChildren(...data.map((p) => el('li', {},
     el('button', { className: 'fila-producto', onclick: () => abrir(p) },
       el('span', { className: 'texto-opcion' }, p.nombre,
-        el('small', {}, p.categoria + (p.activo ? '' : ' · No se muestra'))),
+        el('small', {}, p.categoria + (p.activo ? '' : ' · No se muestra') + (p.listo_para_entregar ? ' · Listo para entregar' : ''))),
       el('span', { className: 'extra' }, pesos.format(p.precio))))));
 }
 
@@ -37,6 +37,7 @@ function abrir(p) {
   f.descripcion.value = p?.descripcion ?? '';
   f.foto_url.value = p?.foto_url ?? '';
   f.activo.checked = p?.activo ?? true;
+  f.listo_para_entregar.checked = p?.listo_para_entregar ?? false;
   for (const c of LISTAS) f[c].value = (p?.[c] ?? []).join('\n');
   f.extras.value = extrasATexto(p?.extras ?? []);
   f.presentaciones.value = presentacionesATexto(p?.presentaciones ?? []);
@@ -57,6 +58,7 @@ form.addEventListener('submit', async (e) => {
       descripcion: f.descripcion.value.trim(),
       foto_url: f.foto_url.value.trim(),
       activo: f.activo.checked,
+      listo_para_entregar: f.listo_para_entregar.checked,
       extras: extrasDeTexto(f.extras.value),
       presentaciones: presentacionesDeTexto(f.presentaciones.value),
     };

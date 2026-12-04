@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
-  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado } from '../js/estados.js';
+  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, otrosDeLaMesa } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -97,4 +97,40 @@ test('pedido por link cancelado o vencido: se pide escribir por WhatsApp, no ir 
   assert.equal(textoEstado('listo', true), ESTADO_CLIENTE.listo);
   assert.match(textoEstado('pagado', true, true), /cadete/); // envio en efectivo: no dice "pago confirmado"
   assert.equal(textoEstado('pagado', true), ESTADO_CLIENTE.pagado);
+});
+
+// ---------- Entrega rapida (bebidas, postres) y varios pedidos por mesa ----------
+const postre = { nombre: 'Chocotorta', sin_cocina: true };
+const lomo = { nombre: 'Sándwich de lomo', sin_cocina: false };
+
+test('un pedido es rapido solo si todo lo pedido ya esta hecho', () => {
+  assert.equal(esRapido({ items: [postre, { nombre: 'Gaseosa', sin_cocina: true }] }), true);
+  assert.equal(esRapido({ items: [postre, lomo] }), false);
+  assert.equal(esRapido({ items: [{ nombre: 'Pedido viejo sin la marca' }] }), false);
+});
+
+test('un rapido cobrado salta la cocina y va a Listos; el resto sigue igual', () => {
+  assert.deepEqual(accionesDe({ estado: 'nuevo', items: [postre] }).map((a) => a.estado), ['listo', 'cancelado']);
+  assert.deepEqual(accionesDe({ estado: 'nuevo', items: [lomo] }), ACCIONES.nuevo);
+  assert.deepEqual(accionesDe({ estado: 'listo', items: [postre] }), ACCIONES.listo);
+});
+
+test('los rapidos van arriba de su columna; despues, por numero', () => {
+  const pedidos = [
+    { numero: 10, items: [lomo] }, { numero: 12, items: [postre] }, { numero: 11, items: [lomo] }, { numero: 13, items: [postre] },
+  ];
+  assert.deepEqual(ordenar(pedidos).map((p) => p.numero), [12, 13, 10, 11]);
+});
+
+test('avisa los otros pedidos de la misma mesa, no los de otras mesas ni los de afuera', () => {
+  const pedidos = [
+    { numero: 1, entrega: 'mesa', mesas: { nombre: 'Mesa 4' } },
+    { numero: 2, entrega: 'mesa', mesas: { nombre: 'Mesa 4' } },
+    { numero: 3, entrega: 'mesa', mesas: { nombre: 'Mesa 5' } },
+    { numero: 4, entrega: 'retiro', mesas: { nombre: 'Para llevar' } },
+    { numero: 5, entrega: 'retiro', mesas: { nombre: 'Para llevar' } },
+  ];
+  assert.deepEqual(otrosDeLaMesa(pedidos[1], pedidos), [1]);
+  assert.deepEqual(otrosDeLaMesa(pedidos[2], pedidos), []);
+  assert.deepEqual(otrosDeLaMesa(pedidos[3], pedidos), []);
 });

@@ -28,6 +28,8 @@
   --error-claro: #FEF3F2;
   --ok: #12723A;
   --ok-claro: #DDF5E4;
+  --azul: #1D5FC4;        /* pedidos de afuera (retiro y envio) */
+  --azul-claro: #EAF2FD;
   --radio: 16px;
   --letra-titulos: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sombra: 0 1px 2px rgb(28 21 18 / .06), 0 4px 12px rgb(28 21 18 / .06);
@@ -160,7 +162,23 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .pedido h2, .pedido h3 {
   font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
 }
-.pedido .mesa { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.05rem; text-align: right; }
+/* De donde viene: en el local (Mesa 4) en tinta; de afuera (Retira, Envio) en azul, con la tarjeta celeste.
+   El texto siempre lo dice: el color ayuda a verlo de reojo. */
+.pedido .origen {
+  font-family: var(--letra-titulos); font-weight: 700; font-size: 1rem; white-space: nowrap;
+  padding: .3rem .75rem; border-radius: 999px; background: var(--oscuro); color: var(--blanco);
+}
+.pedido.afuera { background: var(--azul-claro); }
+.pedido.afuera .origen { background: var(--azul); }
+.pedido.afuera ul { border-color: #CFDDF3; }
+/* Entrega rapida (todo ya hecho) y otros pedidos de la misma mesa. */
+.marca-rapido, .marca-mesa {
+  font-family: var(--letra-titulos); font-weight: 700; font-size: .95rem;
+  padding: .5rem .75rem; border-radius: 10px;
+}
+.marca-rapido { background: var(--ok-claro); color: var(--ok); }
+.marca-mesa { background: var(--mostaza-claro); color: var(--oscuro); }
+.pedido.rapido { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
 .pedido .meta { color: var(--gris); font-size: .9rem; }
 .pedido .meta strong { color: var(--oscuro); font-family: var(--letra-titulos); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .pedido ul { display: grid; gap: .5rem; padding: .75rem 0; border-block: 1px solid var(--borde); }
@@ -172,6 +190,8 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 }
 .pedido li strong { font-family: var(--letra-titulos); font-weight: 600; line-height: 2rem; }
 .pedido li .detalle { display: block; color: var(--gris); font-size: .875rem; }
+/* En cocina: lo que entrega la caja (bebidas, postres) se ve apagado. */
+.pedido li.sin-cocina { opacity: .55; }
 .pedido .acciones { display: flex; gap: .5rem; }
 /* Pedido que acaba de entrar: aparece y queda con un borde mostaza unos segundos, para que se vea de reojo. */
 .pedido.recien { animation: llega 400ms var(--salida), marca 6s ease-out; }
@@ -188,7 +208,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
    ====================================================================== */
 .cocina .pedido { font-size: 1.15rem; }
 .cocina .pedido h2 { font-size: 2.5rem; }
-.cocina .pedido .mesa { font-size: 1.3rem; }
+.cocina .pedido .origen { font-size: 1.2rem; }
 .cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; background: var(--mostaza); }
 .cocina .pedido li strong { line-height: 2.4rem; }
 .cocina .pedido > button { width: 100%; min-height: 60px; font-size: 1.2rem; }

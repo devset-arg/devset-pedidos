@@ -1,6 +1,6 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
-import { COLUMNAS, ACCIONES, pedidosNuevos, minutosDesde, dondeVa } from './estados.js';
+import { COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, otrosDeLaMesa } from './estados.js';
 import { linkWhatsApp } from './mesas.js';
 import { detalles } from './describir.js';
 import { el, pesos, sonar } from './dom.js';
@@ -53,27 +53,36 @@ function dibujar(pedidos) {
   }, `${col.titulo} (${de(col.estado).length})`)));
 
   $('tablero').replaceChildren(...COLUMNAS.map((col) => {
-    const lista = de(col.estado);
+    const lista = ordenar(de(col.estado)); // los de entrega rapida, arriba
     const seccion = el('section', { className: 'columna' + (col.estado === columnaActiva ? ' activa' : '') },
       el('h2', {}, `${col.titulo} (${lista.length})`),
-      ...(lista.length ? lista.map(tarjeta) : [el('p', { className: 'vacio' }, 'No hay pedidos')]));
+      ...(lista.length ? lista.map((p) => tarjeta(p, pedidos)) : [el('p', { className: 'vacio' }, 'No hay pedidos')]));
     seccion.dataset.estado = col.estado; // para el color del borde de cada columna
     return seccion;
   }));
 }
 
-function tarjeta(p) {
-  return el('article', { className: recien.has(p.numero) ? 'pedido recien' : 'pedido' },
+// Cada pedido: de que color es depende de donde viene (en el local o de afuera).
+// todos: los pedidos abiertos, para avisar si la misma mesa tiene otro.
+function tarjeta(p, todos) {
+  const rapido = esRapido(p);
+  const otros = otrosDeLaMesa(p, todos);
+  const clases = ['pedido', p.entrega === 'mesa' ? 'local' : 'afuera'];
+  if (rapido) clases.push('rapido');
+  if (recien.has(p.numero)) clases.push('recien');
+  return el('article', { className: clases.join(' ') },
     el('div', { className: 'pedido-cabecera' },
       el('h3', {}, `N° ${p.numero}`),
-      el('span', { className: 'mesa' }, dondeVa(p))),
+      el('span', { className: 'origen' }, p.entrega === 'mesa' ? dondeVa(p) : `${dondeVa(p)} · de afuera`)),
+    rapido ? el('p', { className: 'marca-rapido' }, 'Entrega rápida: ya está hecho, no pasa por cocina') : '',
+    otros.length ? el('p', { className: 'marca-mesa' }, `Misma mesa que N° ${otros.join(', N° ')}: entregalos juntos`) : '',
     el('p', { className: 'meta' },
       el('strong', {}, pesos.format(p.total)),
       `${Number(p.costo_envio) ? ` (con envío ${pesos.format(p.costo_envio)})` : ''}`
       + ` · ${p.metodo_pago}${alCadete(p) ? ' (lo cobra el cadete)' : ''} · hace ${minutosDesde(p.creado)} min`),
     p.cliente ? datosCliente(p) : '',
     el('ul', {}, ...p.items.map(item)),
-    el('div', { className: 'acciones' }, ...ACCIONES[p.estado].map((a) =>
+    el('div', { className: 'acciones' }, ...accionesDe(p).map((a) =>
       el('button', {
         className: a.estado === 'cancelado' ? 'peligro' : 'principal',
         onclick: () => cambiarEstado(p.numero, a.estado),
