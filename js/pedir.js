@@ -5,7 +5,8 @@ import {
 } from './carrito.js';
 import { detalles } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
-import { textoEstado, FINALES } from './estados.js';
+import { textoEstado, avisoCliente, FINALES } from './estados.js';
+import { estadoAvisos, prepararAvisos, pedirPermiso, notificar } from './avisos.js';
 import { linkWhatsApp } from './mesas.js';
 import { dibujo } from './dibujos.js';
 
@@ -383,7 +384,7 @@ function actualizarEntrega() {
   $('datos-envio').hidden = !esEnvio();
   $('zonas').hidden = !esEnvio() || !$('zonas').textContent;
   $('direccion').required = esEnvio();
-  if (paraLlevar) $('texto-efectivo').textContent = esEnvio() ? 'Le pagás al cadete cuando te llega' : 'Pagás en la caja al retirar';
+  if (paraLlevar) $('texto-efectivo').textContent = esEnvio() ? 'Le pagás al cadete cuando lo recibis!' : 'Pagás en la caja al retirar';
   $('nota-pago').hidden = esEnvio() && metodoPago() === 'efectivo'; // ese va directo a cocina
   $('linea-envio').hidden = !esEnvio() || !costoEnvio;
   $('linea-envio').textContent = `Incluye envío: ${pesos.format(costoEnvio)}`;
@@ -470,8 +471,8 @@ function instrucciones(transferencia, monto) {
       ? `Transferí ${monto} y mostrá el comprobante en caja diciendo tu número.`
       : `Acercate a la caja, decí tu número y pagá ${monto}.`;
   }
-  if (!transferencia && esEnvio()) return `Ya lo estamos preparando. Le pagás ${monto} en efectivo al cadete cuando te llega.`;
-  if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número. Lo preparamos cuando pagás.`;
+  if (!transferencia && esEnvio()) return `Ya lo estamos preparando. Le pagás ${monto} en efectivo al cadete cuando lo recibas!`;
+  if (!transferencia) return `Pagá ${monto} en la caja al retirar, diciendo tu número.`;
   return whatsappLocal
     ? `Transferí ${monto} y mandá el comprobante por WhatsApp. Lo preparamos cuando se confirma el pago.`
     : `Transferí ${monto}. Te escribimos por WhatsApp para confirmar el pago y empezamos a prepararlo.`;
@@ -526,9 +527,26 @@ function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('whatsapp-local').href = wa;
   $('whatsapp-local').textContent = 'Mandar el comprobante por WhatsApp';
   mostrar('vista-listo');
+  prepararAvisos();
+  mostrarAvisos();
   numeroSeguido = numero;
   seguirEstado(numero, alCadete);
 }
+
+// Debajo del estado: el boton para que el celular avise cuando cambia el pedido.
+// Si este navegador no tiene avisos o el cliente los bloqueo, no se muestra nada.
+function mostrarAvisos() {
+  const estado = estadoAvisos();
+  $('avisos').hidden = !['se-puede', 'activos'].includes(estado);
+  $('activar-avisos').hidden = estado !== 'se-puede';
+  $('texto-avisos').hidden = estado !== 'activos';
+  $('texto-avisos').textContent = 'Te avisamos en este celular cuando cambie tu pedido. Dejá esta página abierta: podés usar otras apps.';
+}
+$('activar-avisos').prepend(icono('campana'));
+$('activar-avisos').onclick = async () => {
+  await pedirPermiso();
+  mostrarAvisos();
+};
 
 // Pregunta a la base cada 15 s como va el pedido, hasta que termina (entregado, cancelado o vencido).
 // shortcut: consulta repetida en vez de tiempo real (el visitante no puede leer pedidos); alcanza para un local chico.
@@ -541,6 +559,12 @@ async function seguirEstado(numero, alCadete) {
     if (numero !== numeroSeguido) return; // mientras esperaba, hizo otro pedido
     if (!estado) return localStorage.removeItem(CLAVE_TICKET); // ya no existe: no hay nada que seguir
     if (estado === 'listo' && $('estado-pedido').dataset.estado !== 'listo') navigator.vibrate?.(400);
+    // Cambio desde lo ultimo que vio: si esta en otra app o con la pantalla apagada, le llega el aviso.
+    const ticket = JSON.parse(localStorage.getItem(CLAVE_TICKET) ?? 'null');
+    const aviso = avisoCliente(ticket?.visto, estado, numero, paraLlevar, alCadete);
+    if (aviso && document.hidden) notificar(aviso, numero).catch(() => {});
+    if (ticket && ticket.visto !== estado) localStorage.setItem(CLAVE_TICKET, JSON.stringify({ ...ticket, visto: estado }));
+    if (FINALES.includes(estado)) $('avisos').hidden = true;
     $('estado-pedido').hidden = false;
     $('estado-pedido').dataset.estado = estado; // para el color
     $('estado-pedido').textContent = textoEstado(estado, paraLlevar, alCadete);
@@ -563,7 +587,7 @@ async function seguirEstado(numero, alCadete) {
       $('otro-pedido').hidden = false;
       // Cancelado o vencido en un pedido por link: boton para escribirle al local.
       const wa = paraLlevar && estado !== 'entregado'
-        ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido N° ${numero}`) : '';
+        ? linkWhatsApp(whatsappLocal, `Hola, consulto por mi pedido cancelado N° ${numero}`) : '';
       if (wa) {
         $('whatsapp-local').href = wa;
         $('whatsapp-local').textContent = 'Escribinos por WhatsApp';

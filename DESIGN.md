@@ -268,6 +268,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Créditos de fotos:** una línea chica al final del menú mientras se usen las fotos de demo (la del lomito es CC BY 3.0 y pide nombrar al autor). Se borra cuando el local sube sus fotos.
 - **Dibujos de categoría** (`js/dibujos.js`): hamburguesa, sándwich, papas, plato, pizza, empanada, postre, bebida y promo, en trazo de 2.5 sobre 48×48, en rojo. Se eligen por una palabra del nombre de la categoría; lo que no coincide usa el plato. También van en las fichas de categoría sin foto.
 - **Iconos:** trazos SVG propios (`icono()` en js/dom.js), sin librerías.
+- **Avisos en el ticket:** botón blanco de 52px con borde tinta y campana, "Avisarme cuando esté listo"; una vez aceptado queda una línea gris que lo confirma. Si el navegador no tiene avisos o los bloqueó, no se muestra nada.
 
 ### Local
 - **Barra de arriba:** tinta; "Caja" en 800; "En vivo" con un punto mostaza; navegación en pastillas, la actual en mostaza.
@@ -280,6 +281,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
 - **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
+- **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px verde lleno con globito ("Avisar que está listo"); ya mandado, pasa a blanco con texto verde "Avisado por WhatsApp · reenviar".
 
 ## Do's and Don'ts
 

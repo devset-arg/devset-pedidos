@@ -88,6 +88,30 @@ export function textoEstado(estado, paraLlevar, alCadete = false) {
   return ESTADO_CLIENTE[estado];
 }
 
+// Mensaje de WhatsApp que la caja le manda al cliente de un pedido por link, segun como va.
+// total: el monto ya escrito ("$ 14.500"). Sin telefono, o en un estado sin novedad, devuelve ''.
+export function mensajeCliente(p, total) {
+  if (!p.telefono || !['pagado', 'listo'].includes(p.estado)) return '';
+  const hola = `Hola ${p.cliente}`;
+  const cadete = p.entrega === 'envio' && p.metodo_pago === 'efectivo' ? ` Tené ${total} en efectivo para pagarle al cadete.` : '';
+  if (p.estado === 'pagado') {
+    return cadete
+      ? `${hola}, recibimos tu pedido N° ${p.numero} y ya lo estamos preparando.${cadete}`
+      : `${hola}, confirmamos el pago de tu pedido N° ${p.numero}. Ya lo estamos preparando.`;
+  }
+  return p.entrega === 'envio'
+    ? `${hola}, tu pedido N° ${p.numero} ya está listo y sale con el cadete.${cadete}`
+    : `${hola}, tu pedido N° ${p.numero} ya está listo. Podés pasar a retirarlo.`;
+}
+
+// Notificacion para el celular del cliente cuando su pedido cambia de estado.
+// anterior: el ultimo estado que ya vio (undefined = recien empieza a seguirlo: no avisa).
+// Entregado no avisa: ya lo tiene en la mano.
+export function avisoCliente(anterior, estado, numero, paraLlevar, alCadete = false) {
+  if (!anterior || anterior === estado || ['nuevo', 'entregado'].includes(estado)) return null;
+  return { titulo: `Pedido N° ${numero}`, texto: textoEstado(estado, paraLlevar, alCadete) };
+}
+
 // Estados que ya no cambian: el celular deja de consultar.
 export const FINALES = ['entregado', 'cancelado', 'vencido'];
 

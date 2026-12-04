@@ -143,3 +143,12 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 
 - **Stock > En todos los productos:** lo que se repite en varios productos (Doble, Cheddar, Coca-Cola, Panceta…) se toca una vez y queda sin stock en todos. Por ejemplo, si no hay para hacer dobles, se toca "Doble" y ninguna hamburguesa se puede pedir doble.
 - **El número de pedido del cliente:** cuando la caja lo cobra, desaparecen las instrucciones de pago (salvo el envío en efectivo, que se le paga al cadete). Cuando se marca **Entregado**, a los 5 segundos el celular vuelve solo al menú, listo para otro pedido.
+
+## Avisarle al cliente cuando cambia su pedido
+
+- **WhatsApp desde la caja:** en los pedidos por link (retiro o envío) cobrados o listos aparece el botón verde **Avisar que lo preparamos** o **Avisar que está listo**. Abre WhatsApp Web (en la compu) o la app de WhatsApp (en el celular) con el chat del cliente y el mensaje ya escrito; la cajera solo aprieta **Enviar**. Después queda "Avisado por WhatsApp · reenviar" (se guarda en esa compu).
+  - No se manda solo a propósito: un programa que apriete "Enviar" en WhatsApp Web va contra las reglas de WhatsApp y le pueden bloquear el número al local. Para mensajes 100 % automáticos hay que usar la API oficial de WhatsApp Business (Meta), que es paga y necesita verificar el negocio.
+- **Notificaciones en el celular del cliente:** en el ticket aparece **Avisarme cuando esté listo**. Si acepta, el celular le avisa cuando se confirma el pago, cuando está listo o si se cancela, aunque esté usando otra app (`js/avisos.js` y `sw.js`).
+  - Funciona mientras la página siga abierta en el navegador; con el navegador cerrado no llega (para eso haría falta un servidor con Web Push).
+  - En iPhone solo funciona si la página está agregada a la pantalla de inicio; en Safari común el botón no aparece.
+  - Necesita https (GitHub Pages lo tiene). No hay que correr nada en Supabase.

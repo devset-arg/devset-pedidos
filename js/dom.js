@@ -30,6 +30,7 @@ const TRAZOS = {
   menos: '<path d="M5 12h14"/>',
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
   volver: '<path d="M15 5l-7 7 7 7"/>',
+  campana: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
 };
 export function icono(nombre) {
   const span = el('span', { className: 'icono-caja' });

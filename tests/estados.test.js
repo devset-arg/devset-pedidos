@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
-  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes, completarSinCocina } from '../js/estados.js';
+  ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes, completarSinCocina,
+  mensajeCliente, avisoCliente } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -141,4 +142,36 @@ test('pedidos sin la marca sin_cocina se completan con los productos listos para
   assert.deepEqual(p.items.map((i) => i.sin_cocina), [false, true]);
   const [sinId] = completarSinCocina([{ items: [{ nombre: 'Lomo' }] }], new Set([undefined]));
   assert.equal(sinId.items[0].sin_cocina, false); // sin numero de producto no se adivina
+});
+
+// ---------- Avisos al cliente ----------
+
+const link = (cambios) => ({ numero: 45, cliente: 'Juan', telefono: '3815551234', entrega: 'retiro', metodo_pago: 'transferencia', estado: 'listo', ...cambios });
+
+test('mensajeCliente: listo para retirar', () => {
+  assert.equal(mensajeCliente(link({}), '$ 10.000'), 'Hola Juan, tu pedido N° 45 ya está listo. Podés pasar a retirarlo.');
+});
+
+test('mensajeCliente: envio en efectivo recuerda la plata para el cadete', () => {
+  const p = link({ entrega: 'envio', metodo_pago: 'efectivo' });
+  assert.match(mensajeCliente(p, '$ 10.000'), /sale con el cadete\. Tené \$ 10\.000 en efectivo/);
+  assert.match(mensajeCliente({ ...p, estado: 'pagado' }, '$ 10.000'), /recibimos tu pedido N° 45 y ya lo estamos preparando/);
+});
+
+test('mensajeCliente: pago confirmado', () => {
+  assert.equal(mensajeCliente(link({ estado: 'pagado' }), '$ 1'), 'Hola Juan, confirmamos el pago de tu pedido N° 45. Ya lo estamos preparando.');
+});
+
+test('mensajeCliente: sin telefono o sin novedad no hay mensaje', () => {
+  assert.equal(mensajeCliente(link({ telefono: null }), '$ 1'), '');
+  assert.equal(mensajeCliente(link({ estado: 'nuevo' }), '$ 1'), '');
+  assert.equal(mensajeCliente(link({ estado: 'entregado' }), '$ 1'), '');
+});
+
+test('avisoCliente: avisa solo cuando cambia despues de empezar a seguirlo', () => {
+  assert.equal(avisoCliente(undefined, 'pagado', 7, false), null); // recien empieza
+  assert.equal(avisoCliente('pagado', 'pagado', 7, false), null); // sin cambio
+  assert.equal(avisoCliente('listo', 'entregado', 7, false), null); // ya lo tiene
+  assert.deepEqual(avisoCliente('pagado', 'listo', 7, false), { titulo: 'Pedido N° 7', texto: '¡Tu pedido está listo!' });
+  assert.equal(avisoCliente('nuevo', 'cancelado', 7, true).texto, 'Pedido cancelado. Escribinos por WhatsApp y lo resolvemos.');
 });
