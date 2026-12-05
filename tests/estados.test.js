@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLUMNAS, ACCIONES, NOMBRE_ESTADO, pedidosNuevos, minutosDesde, resumenVentas, rangoDelDia, hoy,
   ESTADO_CLIENTE, FINALES, dondeVa, textoEstado, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes, completarSinCocina,
-  mensajeCliente, avisoCliente } from '../js/estados.js';
+  mensajeCliente, avisoCliente, casillerosDelMes, otroMes, ventasPorDia } from '../js/estados.js';
 
 const VALIDOS = ['nuevo', 'pagado', 'listo', 'entregado', 'cancelado', 'vencido']; // igual que db/schema.sql
 
@@ -110,8 +110,8 @@ test('un pedido es rapido solo si todo lo pedido ya esta hecho', () => {
   assert.equal(esRapido({ items: [{ nombre: 'Pedido viejo sin la marca' }] }), false);
 });
 
-test('un rapido cobrado salta la cocina y va a Listos; el resto sigue igual', () => {
-  assert.deepEqual(accionesDe({ estado: 'nuevo', items: [postre] }).map((a) => a.estado), ['listo', 'cancelado']);
+test('un rapido cobrado se da por entregado (sale del tablero); el resto sigue igual', () => {
+  assert.deepEqual(accionesDe({ estado: 'nuevo', items: [postre] }).map((a) => a.estado), ['entregado', 'cancelado']);
   assert.deepEqual(accionesDe({ estado: 'nuevo', items: [lomo] }), ACCIONES.nuevo);
   assert.deepEqual(accionesDe({ estado: 'listo', items: [postre] }), ACCIONES.listo);
 });
@@ -180,4 +180,28 @@ test('avisoCliente: avisa solo cuando cambia despues de empezar a seguirlo', () 
   assert.equal(avisoCliente('listo', 'entregado', 7, false), null); // ya lo tiene
   assert.deepEqual(avisoCliente('pagado', 'listo', 7, false), { titulo: 'Pedido N° 7', texto: '¡Tu pedido está listo!' });
   assert.equal(avisoCliente('nuevo', 'cancelado', 7, true).texto, 'Pedido cancelado. Escribinos por WhatsApp y lo resolvemos.');
+});
+
+// ---------- Calendario de ventas ----------
+
+test('el mes arranca el lunes: diciembre 2026 empieza martes (1 hueco)', () => {
+  const c = casillerosDelMes('2026-12');
+  assert.equal(c[0], null);
+  assert.equal(c[1], '2026-12-01');
+  assert.equal(c.at(-1), '2026-12-31');
+  assert.equal(c.length, 32);
+});
+
+test('febrero bisiesto y salto de año', () => {
+  assert.equal(casillerosDelMes('2028-02').at(-1), '2028-02-29');
+  assert.equal(otroMes('2026-01', -1), '2025-12');
+  assert.equal(otroMes('2026-12', 1), '2027-01');
+});
+
+test('ventas por dia: solo cuenta lo cobrado', () => {
+  const p = (d, estado) => ({ creado: new Date(2026, 11, d, 12).toISOString(), estado });
+  const m = ventasPorDia([p(4, 'pagado'), p(4, 'entregado'), p(4, 'cancelado'), p(5, 'nuevo'), p(6, 'listo')]);
+  assert.equal(m.get('2026-12-04'), 2);
+  assert.equal(m.has('2026-12-05'), false);
+  assert.equal(m.get('2026-12-06'), 1);
 });

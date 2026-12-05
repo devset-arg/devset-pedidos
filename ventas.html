@@ -18,14 +18,27 @@
   <p id="aviso" class="aviso" role="alert" hidden></p>
 
   <main id="contenido" hidden>
-    <form class="filtro" id="filtro">
-      <label>Día <input type="date" id="fecha" required></label>
-      <button class="oscuro">Ver</button>
-      <button type="button" id="imprimir">Imprimir</button>
-    </form>
+    <div class="ventas-arriba">
+      <!-- Calendario: se toca un dia; los que tuvieron ventas llevan un punto (js/ventas.js) -->
+      <section class="calendario tarjeta" aria-labelledby="mes">
+        <div class="cal-cabecera">
+          <button type="button" id="mes-anterior" class="cal-flecha" aria-label="Mes anterior"></button>
+          <h2 id="mes" aria-live="polite"></h2>
+          <button type="button" id="mes-siguiente" class="cal-flecha siguiente" aria-label="Mes siguiente"></button>
+        </div>
+        <div class="cal-semana" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+        <div id="dias" class="cal-dias"></div>
+        <p class="cal-ayuda"><span class="punto" aria-hidden="true"></span> Días con ventas cobradas</p>
+      </section>
 
-    <h2 id="titulo" class="titulo-seccion"></h2>
-    <div id="resumen" class="resumen"></div>
+      <div class="ventas-dia">
+        <div class="ventas-titulo">
+          <h2 id="titulo" class="titulo-seccion"></h2>
+          <button type="button" id="imprimir">Imprimir</button>
+        </div>
+        <div id="resumen" class="resumen"></div>
+      </div>
+    </div>
 
     <table class="tabla">
       <thead>

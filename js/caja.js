@@ -152,8 +152,8 @@ function tarjeta(p) {
 
 // Pedido sin nada de cocina. En la mesa lo llevan los mozos; en retiro y envio sale de la caja.
 function textoRapido(p) {
-  if (p.entrega === 'mesa') return p.estado === 'nuevo' ? 'Entrega rápida: cuando pague, lo llevan los mozos' : 'Entrega rápida: lo llevan los mozos';
-  return p.estado === 'nuevo' ? 'Entrega rápida: no pasa por cocina' : 'Entrega rápida: sale de la caja, no pasa por cocina';
+  if (p.entrega === 'mesa') return p.estado === 'nuevo' ? 'Entrega rápida: al cobrar, los mozos lo llevan y sale de acá' : 'Entrega rápida: lo llevan los mozos';
+  return p.estado === 'nuevo' ? 'Entrega rápida: se entrega al cobrar' : 'Entrega rápida: sale de la caja, no pasa por cocina';
 }
 
 // Aviso de lo que llevan los mozos en un pedido con comida, segun como va.

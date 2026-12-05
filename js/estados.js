@@ -19,10 +19,11 @@ export function esRapido(p) {
   return p.items.length > 0 && p.items.every((i) => i.sin_cocina);
 }
 
-// Los botones de cada pedido. Uno rapido sin cobrar salta la cocina.
+// Los botones de cada pedido. Uno rapido (bebidas, postres) se entrega en el momento:
+// al cobrarlo pasa directo a "entregado" y sale del tablero (queda en Ventas), asi no confunde.
 export function accionesDe(p) {
   if (p.estado === 'nuevo' && esRapido(p)) {
-    return [{ texto: 'Cobrado', estado: 'listo' }, { texto: 'Cancelar', estado: 'cancelado' }];
+    return [{ texto: 'Cobrado y entregado', estado: 'entregado' }, { texto: 'Cancelar', estado: 'cancelado' }];
   }
   return ACCIONES[p.estado];
 }
@@ -158,4 +159,32 @@ export function rangoDelDia(fecha) {
 export function hoy(ahora = new Date()) {
   const dos = (n) => String(n).padStart(2, '0');
   return `${ahora.getFullYear()}-${dos(ahora.getMonth() + 1)}-${dos(ahora.getDate())}`;
+}
+
+// Calendario de Ventas. mes: "2026-12". Devuelve los casilleros del mes empezando el lunes:
+// null para los huecos del principio y "2026-12-04" para cada dia.
+export function casillerosDelMes(mes) {
+  const [anio, numero] = mes.split('-').map(Number);
+  const huecos = (new Date(anio, numero - 1, 1).getDay() + 6) % 7; // lunes = 0
+  const dias = new Date(anio, numero, 0).getDate();
+  return [...Array(huecos).fill(null),
+    ...Array.from({ length: dias }, (_, i) => `${mes}-${String(i + 1).padStart(2, '0')}`)];
+}
+
+// Mes anterior o siguiente: "2026-01" + -1 = "2025-12".
+export function otroMes(mes, salto) {
+  const [anio, numero] = mes.split('-').map(Number);
+  const fecha = new Date(anio, numero - 1 + salto, 1);
+  return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}`;
+}
+
+// Cuantos pedidos cobrados hubo cada dia (hora de la compu): "2026-12-04" -> 12.
+export function ventasPorDia(pedidos) {
+  const cuenta = new Map();
+  for (const p of pedidos) {
+    if (!COBRADOS.includes(p.estado)) continue;
+    const dia = hoy(new Date(p.creado));
+    cuenta.set(dia, (cuenta.get(dia) ?? 0) + 1);
+  }
+  return cuenta;
 }

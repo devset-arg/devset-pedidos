@@ -239,8 +239,38 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 /* ======================================================================
    VENTAS
    ====================================================================== */
-.filtro { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; margin-bottom: 1rem; }
-.filtro label { display: grid; gap: .3rem; font-weight: 600; }
+/* Arriba: el calendario y, al lado (en pantallas grandes), el resumen del dia elegido. */
+.ventas-arriba { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 1.25rem; align-items: start; }
+.ventas-titulo { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .75rem; }
+.ventas-titulo .titulo-seccion { margin: 0; }
+.ventas-titulo .titulo-seccion::first-letter { text-transform: uppercase; }
+.ventas-dia .resumen { margin-bottom: 0; }
+
+/* Calendario: siete columnas que empiezan el lunes. El dia elegido en rojo; hoy con borde tinta;
+   los dias con ventas cobradas llevan un punto mostaza abajo del numero (mostaza = plata). */
+.calendario { padding: 1rem .75rem; max-width: 26rem; width: 100%; }
+.cal-cabecera { display: flex; align-items: center; justify-content: space-between; margin-bottom: .5rem; }
+.cal-cabecera h2 { font-size: 1.15rem; font-weight: 800; }
+.cal-flecha { width: 44px; padding: 0; border-color: transparent; }
+.cal-flecha.siguiente .icono { transform: scaleX(-1); }
+.cal-semana, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.cal-semana span { font-family: var(--letra-titulos); font-weight: 700; font-size: .8rem; color: var(--gris); padding: .25rem 0; }
+.cal-dia {
+  position: relative; min-height: 44px; aspect-ratio: 1; padding: 0; border: 2px solid transparent; border-radius: 12px;
+  background: none; font-variant-numeric: tabular-nums; font-weight: 600;
+}
+.cal-dia.con-ventas { font-weight: 800; }
+.cal-dia.con-ventas::after {
+  content: ""; position: absolute; left: 50%; bottom: 5px; width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%; background: var(--mostaza);
+}
+.cal-dia.hoy { border-color: var(--oscuro); }
+.cal-dia[aria-pressed="true"] { background: var(--rojo); border-color: var(--rojo); color: var(--blanco); }
+.cal-dia[aria-pressed="true"].con-ventas::after { background: var(--blanco); }
+.cal-dia:disabled { opacity: .3; }
+@media (hover: hover) and (pointer: fine) { .cal-dia:not(:disabled):not([aria-pressed="true"]):hover { background: var(--fondo); } }
+.cal-ayuda { display: flex; align-items: center; gap: .45rem; margin-top: .6rem; color: var(--gris); font-size: .85rem; }
+.cal-ayuda .punto { width: 8px; height: 8px; border-radius: 50%; background: var(--mostaza); }
 .resumen { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin-bottom: 1.25rem; }
 .dato { background: var(--blanco); border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra); }
 .dato span { display: block; color: var(--gris); font-size: .85rem; }
@@ -357,7 +387,18 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 /* ======================================================================
    MENU: lista de productos y formulario para editarlos
    ====================================================================== */
-.editor-menu { max-width: 40rem; }
+/* El formulario queda angosto para leerlo; la lista de productos usa todo el ancho. */
+.editor-menu .formulario { max-width: 40rem; }
+.menu-categoria { margin-top: 1.5rem; }
+.menu-categoria h2 { display: flex; align-items: baseline; gap: .6rem; font-size: 1.2rem; font-weight: 800; margin-bottom: .6rem; }
+.menu-categoria h2 .cuenta { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 500; color: var(--gris); }
+.menu-grilla { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.menu-grilla .fila-producto {
+  height: 100%; padding: .6rem .85rem; border: 1px solid var(--borde); border-radius: var(--radio);
+  background: var(--blanco); box-shadow: var(--sombra);
+}
+.fila-producto.oculto { opacity: .6; }
+.fila-producto small:empty { display: none; }
 .fila-producto {
   width: 100%; justify-content: space-between; text-align: left; font-family: inherit; font-weight: 400;
   border: none; border-bottom: 1px solid var(--borde); border-radius: 0; padding: .6rem 0;
@@ -371,7 +412,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .fila-producto .miniatura img { width: 100%; height: 100%; object-fit: cover; }
 .dibujo { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; background: var(--fondo); color: var(--rojo); }
 .dibujo svg { width: 100%; height: auto; }
-@media (hover: hover) and (pointer: fine) { .fila-producto:hover { background: var(--fondo); } }
+@media (hover: hover) and (pointer: fine) { .fila-producto:hover { background: var(--fondo); } .menu-grilla .fila-producto:hover { background: var(--blanco); border-color: var(--oscuro); } }
 .formulario { display: grid; gap: .9rem; margin-bottom: 1rem; }
 .formulario label { display: grid; gap: .3rem; font-weight: 600; }
 .formulario label.opcion { display: flex; }
@@ -411,6 +452,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   .dato.destacado { grid-column: span 2; }
 }
 @media (min-width: 900px) {
+  .ventas-arriba { grid-template-columns: 24rem minmax(0, 1fr); }
   .navegacion { order: 0; width: auto; }
   .pestanas { display: none; }
   .tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
@@ -425,7 +467,8 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 }
 
 @media print {
-  .encabezado, .aviso, .botones, .filtro, .link { display: none !important; }
+  .encabezado, .aviso, .botones, .calendario, .ventas-titulo button, .link { display: none !important; }
+  .ventas-arriba { display: block; }
   body, .panel main { background: #fff; padding: 0; }
   .tabla { font-size: 11px; box-shadow: none; }
   .tarjeta-qr { border-color: #000; }
