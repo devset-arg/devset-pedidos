@@ -335,6 +335,38 @@ end $$;
 reset request.jwt.claims;
 reset role;
 
+-- 14. Candado por pagina (db/cambios/13): la base rechaza lo que no le toca a cada cuenta.
+set local role authenticated;
+set local request.jwt.claims = '{"email":"duenio@prueba.com","app_metadata":{"rol":"dueno"}}';
+insert into permisos (email, paginas) values ('cocina@prueba.com', '{cocina}');
+set local request.jwt.claims = '{"email":"cocina@prueba.com"}';
+do $$
+declare v_filas int;
+begin
+  assert not exists (select 1 from pedidos where estado <> 'pagado'), 'FALLO: la cocina ve pedidos que no prepara';
+  assert exists (select 1 from pedidos where estado = 'pagado'), 'FALLO: la cocina no ve lo que tiene que preparar';
+  update pedidos set estado = 'cancelado' where estado = 'pagado';
+  get diagnostics v_filas = row_count;
+  assert v_filas = 0, 'FALLO: la cocina pudo cancelar';
+  update productos set sin_stock = true where id = 9001;
+  get diagnostics v_filas = row_count;
+  assert v_filas = 0, 'FALLO: la cocina pudo cambiar el stock';
+  update pedidos set estado = 'listo' where estado = 'pagado';
+  get diagnostics v_filas = row_count;
+  assert v_filas > 0, 'FALLO: la cocina no pudo marcar listo';
+  raise notice 'OK: la cocina solo ve y marca lo que prepara';
+end $$;
+select pg_temp.debe_fallar($$ select rotar_codigos() $$, '42501');
+set local request.jwt.claims = '{"email":"caja@prueba.com"}';
+do $$
+begin
+  assert exists (select 1 from pedidos where estado <> 'pagado'), 'FALLO: la caja no ve todos los pedidos';
+  raise notice 'OK: la caja ve todos los pedidos';
+end $$;
+select pg_temp.debe_fallar($$ select rotar_codigos() $$, '42501');
+reset request.jwt.claims;
+reset role;
+
 -- Supabase no muestra los NOTICE, solo el ultimo resultado: por eso esta fila.
 select 'TODAS LAS PRUEBAS OK' as resultado;
 

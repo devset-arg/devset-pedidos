@@ -1,7 +1,7 @@
 // Que paginas ve cada usuario del local. El dueno ve todas; a los demas se las elige en usuarios.html.
 // La navegacion de arriba se arma con lo permitido, y si entra a una pagina que no le toca, se tapa.
-// Ojo: esto ordena las pantallas, no es un candado de la base (un usuario logueado sigue pudiendo
-// leer los pedidos si usa la API a mano).
+// Esto ordena las pantallas. El candado esta en la base (db/cambios/13): aunque alguien use la API
+// a mano, Supabase le rechaza lo que no le toca (por ejemplo, la cocina no puede leer las ventas).
 import { sb } from './supabase.js';
 import { el } from './dom.js';
 
