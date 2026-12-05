@@ -18,44 +18,55 @@
   <p id="aviso" class="aviso" role="alert" hidden></p>
 
   <main class="editor-menu">
-    <div id="botones" class="botones" hidden>
+    <div id="botones" class="barra-menu" hidden>
       <button id="nuevo" class="principal">Agregar producto</button>
+      <p class="nota" id="ayuda-menu">Arrastrá desde los puntitos para ordenar categorías y productos. Tocá el nombre o el precio para cambiarlo.
+        <strong>Mesa</strong> y <strong>Online</strong> dicen dónde se vende; la estrella lo pone en Recomendados.</p>
     </div>
 
-    <form id="editor" class="tarjeta formulario" hidden>
-      <h2 id="editor-titulo">Producto</h2>
-      <label>Nombre <input name="nombre" required maxlength="80"></label>
-      <label>Categoría <input name="categoria" required maxlength="40" list="categorias"></label>
-      <datalist id="categorias"></datalist>
-      <label>Precio <input name="precio" type="number" min="0" step="1" required inputmode="numeric">
-        <small>Si tiene presentaciones (unidad, docena), se cobra el precio de cada presentación.</small></label>
-      <label>Descripción <input name="descripcion" maxlength="200"></label>
-      <label>Foto (dirección de la imagen) <input name="foto_url" maxlength="500" placeholder="img/demo/hamburguesa.jpg"></label>
-      <label class="opcion"><span class="texto-opcion">Se muestra en el menú</span><input name="activo" type="checkbox"></label>
-      <label class="opcion"><span class="texto-opcion">Listo para entregar
-        <small>Ya está hecho (bebida, postre): no pasa por cocina y en la caja va arriba.</small></span>
-        <input name="listo_para_entregar" type="checkbox"></label>
-
-      <details>
-        <summary>Opciones (sin cebolla, extras, sabores...)</summary>
-        <p class="nota">Una opción por renglón. Si queda vacío, esa opción no aparece.</p>
-        <label>Ingredientes que se pueden sacar <textarea name="ingredientes" rows="3" placeholder="lechuga&#10;cebolla"></textarea></label>
-        <label id="campo-piezas" hidden>¿Cuántas hamburguesas trae? <input name="piezas" type="number" min="1" max="6" step="1" inputmode="numeric">
-          <small>En una promo de 2 hamburguesas poné 2: el cliente elige qué le saca a cada una. Si es 1, se elige una vez para todo.</small></label>
-        <label>Extras con precio <textarea name="extras" rows="3" placeholder="Queso: 800"></textarea></label>
-        <label>Aderezos sin cargo <textarea name="aderezos" rows="3" placeholder="Mayonesa"></textarea></label>
-        <label>Sabores (el cliente elige uno) <textarea name="sabores" rows="3" placeholder="Coca-Cola"></textarea></label>
-        <label>Presentaciones: nombre (unidades): precio <textarea name="presentaciones" rows="3" placeholder="Docena (12): 12000"></textarea></label>
-        <label>Rellenos (el cliente reparte las unidades) <textarea name="rellenos" rows="3" placeholder="Carne"></textarea></label>
-      </details>
-
-      <div class="botones">
-        <button class="principal">Guardar</button>
-        <button type="button" id="cancelar">Cancelar</button>
-      </div>
-    </form>
+    <!-- Recomendados: las tarjetas grandes de arriba del menu del cliente (config.destacados) -->
+    <section id="recomendados" class="recomendados" hidden>
+      <h2>Recomendados <span class="cuenta">arriba de todo, con foto grande. Se ven si hay 2 o más con foto.</span></h2>
+      <ol id="lista-recomendados" class="lista-recomendados"></ol>
+    </section>
 
     <div id="productos" class="menu-lista"></div>
+
+    <!-- Todo lo del producto (foto, opciones...): se abre con "Editar" o "Agregar producto" -->
+    <dialog id="dialogo-editor" class="dialogo-editor" aria-labelledby="editor-titulo">
+      <form id="editor" class="formulario">
+        <h2 id="editor-titulo">Producto</h2>
+        <label>Nombre <input name="nombre" required maxlength="80"></label>
+        <label>Categoría <input name="categoria" required maxlength="40" list="categorias"></label>
+        <datalist id="categorias"></datalist>
+        <label>Precio <input name="precio" type="number" min="0" step="1" required inputmode="numeric">
+          <small>Si tiene presentaciones (unidad, docena), se cobra el precio de cada presentación.</small></label>
+        <label>Descripción <input name="descripcion" maxlength="200"></label>
+        <label>Foto (dirección de la imagen) <input name="foto_url" maxlength="500" placeholder="img/demo/hamburguesa.jpg"></label>
+        <label class="opcion"><span class="texto-opcion">Se vende <small>Si lo apagás, no aparece en ningún lado (los pedidos viejos lo siguen nombrando).</small></span><input name="activo" type="checkbox"></label>
+        <label class="opcion"><span class="texto-opcion">Listo para entregar
+          <small>Ya está hecho (bebida, postre): no pasa por cocina y en la caja va arriba.</small></span>
+          <input name="listo_para_entregar" type="checkbox"></label>
+
+        <details>
+          <summary>Opciones (sin cebolla, extras, sabores...)</summary>
+          <p class="nota">Una opción por renglón. Si queda vacío, esa opción no aparece.</p>
+          <label>Ingredientes que se pueden sacar <textarea name="ingredientes" rows="3" placeholder="lechuga&#10;cebolla"></textarea></label>
+          <label id="campo-piezas" hidden>¿Cuántas hamburguesas trae? <input name="piezas" type="number" min="1" max="6" step="1" inputmode="numeric">
+            <small>En una promo de 2 hamburguesas poné 2: el cliente elige qué le saca a cada una. Si es 1, se elige una vez para todo.</small></label>
+          <label>Extras con precio <textarea name="extras" rows="3" placeholder="Queso: 800"></textarea></label>
+          <label>Aderezos sin cargo <textarea name="aderezos" rows="3" placeholder="Mayonesa"></textarea></label>
+          <label>Sabores (el cliente elige uno) <textarea name="sabores" rows="3" placeholder="Coca-Cola"></textarea></label>
+          <label>Presentaciones: nombre (unidades): precio <textarea name="presentaciones" rows="3" placeholder="Docena (12): 12000"></textarea></label>
+          <label>Rellenos (el cliente reparte las unidades) <textarea name="rellenos" rows="3" placeholder="Carne"></textarea></label>
+        </details>
+
+        <div class="botones">
+          <button class="principal">Guardar</button>
+          <button type="button" id="cancelar">Cancelar</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 </body>
 </html>

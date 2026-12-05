@@ -387,32 +387,105 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 /* ======================================================================
    MENU: lista de productos y formulario para editarlos
    ====================================================================== */
-/* El formulario queda angosto para leerlo; la lista de productos usa todo el ancho. */
-.editor-menu .formulario { max-width: 40rem; }
-.menu-categoria { margin-top: 1.5rem; }
-.menu-categoria h2 { display: flex; align-items: baseline; gap: .6rem; font-size: 1.2rem; font-weight: 800; margin-bottom: .6rem; }
-.menu-categoria h2 .cuenta { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 500; color: var(--gris); }
-.menu-grilla { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
-.menu-grilla .fila-producto {
-  height: 100%; padding: .6rem .85rem; border: 1px solid var(--borde); border-radius: var(--radio);
-  background: var(--blanco); box-shadow: var(--sombra);
+/* Arriba: "Agregar producto" y una ayuda corta. Abajo, Recomendados y las categorias. */
+.barra-menu { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.barra-menu .nota { margin: 0; flex: 1 1 20rem; color: var(--oscuro); }
+
+/* Asa para arrastrar (seis puntos). touch-action: none para que el dedo arrastre y no deslice la pagina. */
+.asa {
+  width: 32px; min-height: 44px; padding: 0; flex: none; border: none; background: none; color: var(--gris);
+  cursor: grab; touch-action: none;
 }
-.fila-producto.oculto { opacity: .6; }
-.fila-producto small:empty { display: none; }
-.fila-producto {
-  width: 100%; justify-content: space-between; text-align: left; font-family: inherit; font-weight: 400;
-  border: none; border-bottom: 1px solid var(--borde); border-radius: 0; padding: .6rem 0;
+.asa:disabled { display: none; }
+.asa:active { cursor: grabbing; }
+.arrastrando { opacity: .55; box-shadow: 0 8px 24px rgb(28 21 18 / .18); }
+
+/* Recomendados: fila de tarjetitas con foto que se ordenan arrastrando. */
+.recomendados { margin-top: 1.25rem; }
+.recomendados h2, .menu-categoria h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem .6rem; font-size: 1.2rem; font-weight: 800; }
+.recomendados h2 .cuenta, .menu-categoria h2 .cuenta { font-family: system-ui, sans-serif; font-size: .9rem; font-weight: 500; color: var(--gris); }
+.lista-recomendados { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+.recomendado {
+  display: flex; align-items: center; gap: .5rem; padding: .35rem .35rem .35rem .15rem;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: 14px; box-shadow: var(--sombra);
 }
-.stock li:last-child .fila-producto { border-bottom: none; }
-.fila-producto { gap: .85rem; }
-.fila-producto .texto-opcion { flex: 1; font-family: var(--letra-titulos); font-weight: 700; }
-.fila-producto .extra { font-family: var(--letra-titulos); font-weight: 800; color: var(--oscuro); font-size: 1.05rem; }
-/* Foto del producto (o el dibujo de su categoria) en la lista del editor. */
-.fila-producto .miniatura { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; background: var(--fondo); }
-.fila-producto .miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.recomendado .miniatura { width: 40px; height: 40px; }
+.recomendado-nombre { font-family: var(--letra-titulos); font-weight: 700; display: grid; }
+.recomendado-nombre small { font-family: system-ui, sans-serif; font-weight: 500; color: var(--error); font-size: .8rem; }
+.quitar-recomendado { width: 40px; min-height: 40px; padding: 0; border-color: transparent; }
+.lista-recomendados .vacio { padding: .5rem 0; text-align: left; }
+
+/* Cada categoria: cabecera con asa, nombre, cantidad y Mesa/Online para toda la categoria;
+   abajo sus productos en 2 columnas (1 en el celular). */
+.menu-categoria { margin-top: 1.75rem; }
+.menu-categoria-cabecera {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem;
+  padding-bottom: .6rem; margin-bottom: .75rem; border-bottom: 2px solid var(--borde);
+}
+.menu-categoria-cabecera h2 { flex: 1; }
+.menu-grilla { display: grid; gap: .75rem; grid-template-columns: minmax(0, 1fr); }
+
+/* Tarjeta de producto: asa, foto, nombre y precio que se cambian ahi mismo, y a la derecha
+   donde se vende (Mesa/Online), la estrella de Recomendados y "Editar". */
+.menu-producto {
+  display: grid; grid-template-columns: auto 64px minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem;
+  padding: .6rem .75rem .6rem .25rem; background: var(--blanco); border: 1px solid var(--borde);
+  border-radius: var(--radio); box-shadow: var(--sombra);
+}
+.menu-producto:has(.asa:disabled) { padding-left: .75rem; }
+.menu-producto.oculto { background: var(--fondo); }
+.menu-producto.oculto .miniatura { opacity: .5; }
+.menu-producto .miniatura { width: 64px; height: 64px; border-radius: 12px; overflow: hidden; background: var(--fondo); }
+.miniatura img { width: 100%; height: 100%; object-fit: cover; }
+.menu-producto-datos { display: grid; gap: .3rem; min-width: 0; }
+/* Nombre y precio: parecen texto hasta que se tocan; ahi se ven como campo. */
+.en-linea {
+  font: inherit; font-size: 16px; color: var(--oscuro); width: 100%; min-height: 40px; padding: .25rem .5rem; margin-left: -.5rem;
+  border: 2px solid transparent; border-radius: 10px; background: none;
+}
+.en-linea.nombre { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.05rem; }
+.en-linea:not(:disabled):hover { border-color: var(--borde); }
+.en-linea:focus { outline: none; border-color: var(--rojo); background: var(--blanco); }
+.campo-precio { display: flex; align-items: center; gap: .1rem; font-family: var(--letra-titulos); font-weight: 800; }
+.campo-precio > span:first-child { margin-left: 0; }
+.en-linea.precio { font-family: var(--letra-titulos); font-weight: 800; max-width: 8.5rem; font-variant-numeric: tabular-nums; margin-left: 0; }
+.precio-fijo { font-family: var(--letra-titulos); font-weight: 800; padding: .25rem 0; }
+.no-se-vende { color: var(--error); font-weight: 600; font-size: .85rem; }
+.menu-producto-acciones { display: grid; gap: .4rem; justify-items: end; }
+.fila-acciones { display: flex; gap: .35rem; }
+.fila-acciones .editar { min-height: 40px; padding: .35rem .75rem; font-size: .9rem; }
+.fila-acciones .editar .icono { width: 1.1em; height: 1.1em; }
+
+/* Mesa / Online: pastillas que se prenden (tinta) y se apagan (contorno gris tachado). */
+.canales { display: flex; gap: .3rem; }
+.interruptor-chico {
+  min-height: 36px; padding: .2rem .7rem; border-radius: 999px; font-size: .85rem; font-weight: 700;
+  border: 2px solid var(--borde); background: var(--blanco); color: var(--gris); text-decoration: line-through;
+}
+.interruptor-chico[aria-pressed="true"] { background: var(--oscuro); border-color: var(--oscuro); color: var(--blanco); text-decoration: none; }
+.interruptor-chico:disabled { cursor: default; opacity: .8; }
+/* Estrella de Recomendados: contorno; prendida, rellena de mostaza (lo destacado). */
+.estrella { width: 40px; min-height: 40px; padding: 0; color: var(--gris); }
+.estrella[aria-pressed="true"] { color: var(--oscuro); border-color: var(--mostaza); background: var(--mostaza-claro); }
+.estrella[aria-pressed="true"] .icono { fill: var(--mostaza); }
+
+/* El editor completo se abre encima, centrado, sin mover la lista. */
+.dialogo-editor {
+  width: min(40rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: none;
+  border-radius: 20px; box-shadow: 0 20px 60px rgb(28 21 18 / .3); color: var(--oscuro);
+}
+.dialogo-editor::backdrop { background: rgb(28 21 18 / .55); }
+.dialogo-editor .formulario { margin: 0; }
+.dialogo-editor h2 { font-size: 1.3rem; font-weight: 800; }
+
+/* En el celular angosto, Mesa/Online, la estrella y Editar bajan a una fila propia. */
+@media (max-width: 479px) {
+  .menu-producto { grid-template-columns: auto 56px minmax(0, 1fr); }
+  .menu-producto .miniatura { width: 56px; height: 56px; }
+  .menu-producto-acciones { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; }
+}
 .dibujo { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; background: var(--fondo); color: var(--rojo); }
 .dibujo svg { width: 100%; height: auto; }
-@media (hover: hover) and (pointer: fine) { .fila-producto:hover { background: var(--fondo); } .menu-grilla .fila-producto:hover { background: var(--blanco); border-color: var(--oscuro); } }
 .formulario { display: grid; gap: .9rem; margin-bottom: 1rem; }
 .formulario label { display: grid; gap: .3rem; font-weight: 600; }
 .formulario label.opcion { display: flex; }
@@ -450,6 +523,9 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 @media (min-width: 600px) {
   .resumen { grid-template-columns: repeat(4, 1fr); }
   .dato.destacado { grid-column: span 2; }
+}
+@media (min-width: 760px) {
+  .menu-grilla { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 900px) {
   .ventas-arriba { grid-template-columns: 24rem minmax(0, 1fr); }
