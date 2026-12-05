@@ -9,6 +9,7 @@ import { textoEstado, avisoCliente, FINALES } from './estados.js';
 import { estadoAvisos, prepararAvisos, pedirPermiso, notificar } from './avisos.js';
 import { linkWhatsApp } from './mesas.js';
 import { dibujo } from './dibujos.js';
+import { leerOrdenCategorias, ordenarCarta, seVendeEn, leerDestacados } from './orden.js';
 
 const API = SUPABASE_URL + '/rest/v1';
 const $ = (id) => document.getElementById(id);
@@ -20,6 +21,10 @@ let productos = [];
 let carrito = [];
 let alias = '';
 let destacados = []; // id de los productos que van en el carrusel de arriba
+let ordenCategorias = []; // como acomodo el dueno las categorias (menu.html)
+
+// La carta como la armo el dueno: solo lo que se vende por este canal (mesa u online), en su orden.
+const prepararCarta = (lista) => ordenarCarta(lista.filter((p) => seVendeEn(p, paraLlevar)), ordenCategorias);
 let paraLlevar = false; // true: link de Instagram/WhatsApp (retiro o envio), no una mesa
 let costoEnvio = 0;
 let whatsappLocal = '';
@@ -84,9 +89,8 @@ function marcarCategoria(i) {
 function dibujarMenu() {
   const categorias = [...new Set(productos.map((p) => p.categoria))];
 
-  // Destacados: tarjetas grandes con foto que se deslizan. Los elige el local en
-  // config > destacados, con los id separados por coma (ej. "3,4,5"). Con menos de 2 no se muestran.
-  // Van en el mismo orden en que se escribieron en config.
+  // Destacados ("Recomendados"): tarjetas grandes con foto que se deslizan. Los elige el dueno
+  // en menu.html (config > destacados). Con menos de 2 no se muestran. Van en el orden elegido.
   const elegidos = destacados
     .map((id) => productos.find((p) => p.id === id))
     .filter((p) => p && p.foto_url && !p.sin_stock);
@@ -455,7 +459,7 @@ function dibujarCarrito() {
 // Si la base avisa que algo se termino, se vuelve a pedir el menu para mostrar que falta.
 async function recargarProductos() {
   try {
-    productos = await api('/productos?select=*&order=id');
+    productos = prepararCarta(await api('/productos?select=*&order=id'));
     dibujarMenu();
     dibujarCarrito();
   } catch {
@@ -642,7 +646,7 @@ async function iniciar() {
     let config;
     [productos, config, paraLlevar] = await Promise.all([
       api('/productos?select=*&order=id'),
-      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados,costo_envio,whatsapp_local,zonas_envio)'),
+      api('/config?select=clave,valor&clave=in.(alias_transferencia,nombre_local,destacados,costo_envio,whatsapp_local,zonas_envio,orden_categorias)'),
       api('/rpc/es_para_llevar', { method: 'POST', body: JSON.stringify({ p_codigo_mesa: codigoMesa }) }),
     ]);
     if (paraLlevar === null) {
@@ -651,7 +655,9 @@ async function iniciar() {
     }
     const valor = (clave) => config.find((c) => c.clave === clave)?.valor ?? '';
     alias = valor('alias_transferencia');
-    destacados = valor('destacados').split(',').map(Number);
+    destacados = leerDestacados(valor('destacados'));
+    ordenCategorias = leerOrdenCategorias(valor('orden_categorias'));
+    productos = prepararCarta(productos);
     costoEnvio = Number(valor('costo_envio')) || 0;
     whatsappLocal = valor('whatsapp_local');
     if (paraLlevar) {

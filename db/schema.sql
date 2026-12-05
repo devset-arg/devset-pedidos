@@ -15,7 +15,9 @@ insert into config (clave, valor) values
   ('minutos_vencimiento', '30'),
   ('costo_envio', '0'),     -- se suma al total de los envios
   ('whatsapp_local', ''),   -- celular del local para recibir comprobantes, ej. 5493815551234
-  ('zonas_envio', '');      -- hasta donde llega el envio, separado por coma, ej. 'Yerba Buena, San Miguel de Tucuman'
+  ('zonas_envio', ''),      -- hasta donde llega el envio, separado por coma, ej. 'Yerba Buena, San Miguel de Tucuman'
+  ('destacados', ''),       -- id de los "Recomendados" de arriba del menu, separados por coma (los elige el dueno en menu.html)
+  ('orden_categorias', '[]'); -- orden de las categorias en el menu, en JSON: ["Promos","Hamburguesas"] (menu.html)
 
 -- 2. MESAS ---------------------------------------------------------------
 -- El codigo va dentro del QR. Es aleatorio para que no se pueda adivinar otra mesa.
@@ -57,6 +59,11 @@ create table productos (
   -- Promos con varias hamburguesas: cuantas trae (2 = "Promo 2 hamburguesas"). Con mas de 1,
   -- el cliente elige que le saca a cada una por separado (pedido: "quitar_piezas").
   piezas int not null default 1 check (piezas between 1 and 6),
+  -- Lo acomoda el dueno en menu.html arrastrando: orden dentro de su categoria.
+  orden int not null default 0,
+  -- Donde se vende: en las mesas (QR) y/o en el link para pedir online (retiro o envio).
+  en_mesa boolean not null default true,
+  en_link boolean not null default true,
   -- Opciones que se terminaron (ingredientes, extras, salsas, sabores, presentaciones, rellenos),
   -- con el mismo nombre que en sus listas. Las marca la caja en stock.html.
   opciones_sin_stock text[] not null default '{}'
@@ -209,6 +216,10 @@ begin
     select * into v_producto from productos
     where id = (v_item->>'producto_id')::int and activo;
     if v_producto.id is null then
+      raise exception 'Producto inexistente o no disponible';
+    end if;
+    -- Lo que el dueno saco de las mesas o del pedido online no se puede pedir por ahi.
+    if (v_para_llevar and not v_producto.en_link) or (not v_para_llevar and not v_producto.en_mesa) then
       raise exception 'Producto inexistente o no disponible';
     end if;
 
@@ -486,6 +497,9 @@ create policy "caja cambia stock" on productos for update to authenticated
   using ((select puede('stock') or puede('menu')));
 create policy "caja lee todo el menu" on productos for select to authenticated using (true);
 create policy "dueno agrega productos" on productos for insert to authenticated with check (es_dueno());
+-- Recomendados y orden de las categorias (menu.html): solo el dueno.
+create policy "dueno cambia config" on config for update to authenticated
+  using (es_dueno()) with check (es_dueno());
 create policy "cada uno ve sus permisos" on permisos for select to authenticated
   using (es_dueno() or email = lower(auth.jwt()->>'email'));
 create policy "dueno cambia permisos" on permisos for all to authenticated
@@ -496,14 +510,17 @@ create policy "dueno cambia permisos" on permisos for all to authenticated
 -- La caja solo puede cambiar el estado, no el total ni los productos.
 revoke all on config, mesas, productos, pedidos from anon, authenticated;
 grant select on config, productos to anon, authenticated;
+grant update (valor) on config to authenticated;
 grant select on mesas, pedidos to authenticated;
 grant update (estado, mozos_entregado) on pedidos to authenticated;
 grant update (sin_stock, opciones_sin_stock) on productos to authenticated;
 -- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
 grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo, sin_stock, listo_para_entregar, piezas),
+              sabores, presentaciones, rellenos, activo, sin_stock, listo_para_entregar, piezas,
+              orden, en_mesa, en_link),
       update (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo, listo_para_entregar, piezas)
+              sabores, presentaciones, rellenos, activo, listo_para_entregar, piezas,
+              orden, en_mesa, en_link)
   on productos to authenticated;
 grant usage on sequence productos_id_seq to authenticated;
 revoke all on permisos from anon, authenticated;

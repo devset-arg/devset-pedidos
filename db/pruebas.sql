@@ -367,6 +367,31 @@ select pg_temp.debe_fallar($$ select rotar_codigos() $$, '42501');
 reset request.jwt.claims;
 reset role;
 
+-- 15. Pagina principal (db/cambios/14): donde se vende cada producto y lo que cambia el dueno.
+insert into productos (id, nombre, precio, en_mesa, en_link) values (9007, 'Solo en el local', 1000, true, false);
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9007,"cantidad":1}]', 'efectivo', 'retiro', 'Lu', '3815559999') $$, 'no disponible');
+set local role authenticated;
+set local request.jwt.claims = '{"email":"caja@prueba.com"}';
+do $$
+declare v_filas int;
+begin
+  update config set valor = '1,2' where clave = 'destacados';
+  get diagnostics v_filas = row_count;
+  assert v_filas = 0, 'FALLO: la caja pudo cambiar los recomendados';
+end $$;
+set local request.jwt.claims = '{"email":"duenio@prueba.com","app_metadata":{"rol":"dueno"}}';
+do $$
+declare v_filas int;
+begin
+  update config set valor = '["Postres"]' where clave = 'orden_categorias';
+  get diagnostics v_filas = row_count;
+  assert v_filas = 1, 'FALLO: el dueno no pudo ordenar las categorias';
+  update productos set orden = 5, en_mesa = false where id = 9007;
+  raise notice 'OK: el dueno arma la pagina principal';
+end $$;
+reset request.jwt.claims;
+reset role;
+
 -- Supabase no muestra los NOTICE, solo el ultimo resultado: por eso esta fila.
 select 'TODAS LAS PRUEBAS OK' as resultado;
 

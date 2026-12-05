@@ -32,6 +32,10 @@ const TRAZOS = {
   cerrar: '<path d="M6 6l12 12M18 6L6 18"/>',
   volver: '<path d="M15 5l-7 7 7 7"/>',
   campana: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  // seis puntos para agarrar y arrastrar
+  arrastrar: '<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3.5"/>',
+  estrella: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+  lapiz: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
 };
 export function icono(nombre) {
   const span = el('span', { className: 'icono-caja' });
