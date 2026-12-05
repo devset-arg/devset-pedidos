@@ -27,12 +27,21 @@ async function dibujar() {
   $('campo-piezas').hidden = !hayPiezas;
 
   $('categorias').replaceChildren(...[...new Set(data.map((p) => p.categoria))].map((c) => el('option', { value: c })));
-  $('productos').replaceChildren(...data.map((p) => el('li', {},
-    el('button', { className: 'fila-producto', onclick: () => abrir(p) },
-      el('span', { className: 'miniatura' }, p.foto_url ? el('img', { src: p.foto_url, alt: '', loading: 'lazy' }) : dibujo(p.categoria)),
-      el('span', { className: 'texto-opcion' }, p.nombre,
-        el('small', {}, p.categoria + (p.activo ? '' : ' · No se muestra') + (p.listo_para_entregar ? ' · Listo para entregar' : ''))),
-      el('span', { className: 'extra' }, pesos.format(p.precio))))));
+  // Una seccion por categoria (en orden) y adentro sus productos en grilla: ocupa todo el ancho
+  // en la compu y queda en una columna en el celular.
+  const categorias = [...new Set(data.map((p) => p.categoria))];
+  $('productos').replaceChildren(...categorias.map((cat) => {
+    const lista = data.filter((p) => p.categoria === cat);
+    return el('section', { className: 'menu-categoria' },
+      el('h2', {}, cat, el('span', { className: 'cuenta' }, `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}`)),
+      el('ul', { className: 'menu-grilla' }, ...lista.map((p) => el('li', {},
+        el('button', { className: 'fila-producto' + (p.activo ? '' : ' oculto'), onclick: () => abrir(p) },
+          el('span', { className: 'miniatura' }, p.foto_url ? el('img', { src: p.foto_url, alt: '', loading: 'lazy' }) : dibujo(p.categoria)),
+          el('span', { className: 'texto-opcion' }, p.nombre,
+            el('small', {}, [p.activo ? '' : 'No se muestra', p.listo_para_entregar ? 'Listo para entregar' : '']
+              .filter(Boolean).join(' · '))),
+          el('span', { className: 'extra' }, pesos.format(p.precio)))))));
+  }));
 }
 
 function abrir(p) {

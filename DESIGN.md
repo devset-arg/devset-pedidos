@@ -271,6 +271,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Cabecera de columna:** nombre y cantidad en tinta 800 con un punto de 10px de su color (mostaza Por cobrar, rojo En cocina, verde Listos) y una línea abajo.
 - **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (llena en tinta "Mesa 4"; con contorno tinta "Retira" o "Envío"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
 - **Botones:** principal rojo con texto blanco (también en la cocina); por defecto blanco con borde de 2px; peligro con texto rojo error.
+- **Entrega rápida (caja):** un pedido de solo bebidas o postres tiene el botón "Cobrado y entregado": al tocarlo sale del tablero y queda en Ventas.
 - **Para los mozos (caja, solo pedidos de mesa):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con la etiqueta verde "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
 - **Stock, categorías plegables:** cada categoría es una barra blanca con sombra de 60px, el nombre en 800 tinta, la cantidad de productos en gris y una pastilla roja clara "N con faltantes"; una flecha a la derecha gira al abrir. Arriba, buscador de 52px con borde tinta (rojo al escribir). Las fichas de opción van sobre gris cálido con texto tinta en 600; la que coincide con la búsqueda pasa a blanco con borde tinta.
 - **Lo que eligió el cliente (caja y cocina):** un renglón por cosa en tinta; etiqueta chica en mayúsculas (SIN roja; CON, SABOR y SALSAS tinta) y el texto de SIN en rojo y negrita: es lo único que no puede fallar. En promos de varias hamburguesas, "Hamburguesa 1" en 800 delante.
@@ -279,7 +280,8 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Pestañas de la caja (celular):** cada una con el punto de su columna; la elegida en tinta.
 - **Ventas:** el estado de cada pedido en una pastilla gris con su nombre; solo "Sin cobrar" (mostaza claro) y los anulados (rojo claro) tienen color. El total del día va en una tarjeta tinta. Filas alternadas, el último pedido arriba.
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
-- **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
+- **Editor de menú:** una sección por categoría (título en 800 y la cantidad en gris) con los productos en grilla de tarjetas blancas (`minmax(19rem, 1fr)`: varias columnas en la compu, una en el celular); cada tarjeta con la foto (o su dibujo), el nombre y el precio en negrita. Los que no se muestran, al 60%.
+- **Calendario de Ventas:** tarjeta blanca con el mes, flechas y siete columnas desde el lunes; días de 44px. El elegido en rojo, hoy con borde tinta, los futuros apagados y los días con ventas cobradas con un punto mostaza abajo del número (blanco sobre el elegido). En la compu va a la izquierda del resumen del día.
 - **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px blanco con borde tinta y globito ("Avisar que está listo"); ya mandado, borde claro y texto gris "Avisado por WhatsApp · reenviar".
 
 ## Do's and Don'ts
