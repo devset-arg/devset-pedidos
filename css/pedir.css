@@ -19,11 +19,11 @@
   --rojo-oscuro: #A8160F;   /* boton apretado, textos de aviso */
   --rojo-claro: #FDECEA;    /* fondo de lo elegido */
   --mostaza: #FFB020;       /* contador y caja del total (siempre con texto tinta) */
-  --mostaza-claro: #FFF1D2; /* fondo de los dibujos y del total a pagar */
+  --mostaza-claro: #FFF1D2; /* fondo del total a pagar y del alias: solo plata */
   --tinta: #1C1512;         /* texto principal y precios */
-  --gris: #5D6068;          /* textos secundarios */
-  --linea: #E8E8EA;         /* bordes y divisores */
-  --fondo: #F5F5F6;         /* columna de categorias y fondos de apoyo */
+  --gris: #625B55;          /* textos secundarios (gris calido) */
+  --linea: #E7E2DC;         /* bordes y divisores */
+  --fondo: #F5F3F0;         /* columna de categorias y fondos de apoyo */
   --blanco: #FFFFFF;
   --ok: #12723A;
   --ok-claro: #DDF5E4;
@@ -200,10 +200,10 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
   .producto:not(:disabled):active, .destacado:active { transform: translateY(0) scale(.98); }
 }
 
-/* Sin foto: el dibujo de su categoria en rojo sobre mostaza claro (js/dibujos.js), asi el mosaico se ve completo. */
+/* Sin foto: el dibujo de su categoria en rojo sobre gris calido (js/dibujos.js), asi el mosaico se ve completo. */
 .dibujo {
   display: grid; place-items: center; width: 100%; height: 100%;
-  background: var(--mostaza-claro); color: var(--rojo);
+  background: var(--fondo); color: var(--rojo);
 }
 .dibujo svg { width: 50%; height: auto; max-height: 72%; }
 .categorias .dibujo svg, .lineas .dibujo svg { width: 100%; max-height: none; }
@@ -284,7 +284,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 
 .bloque { border-top: 8px solid var(--fondo); margin: 0 -1.25rem; padding: .5rem 1.25rem; }
 .bloque:first-child { border-top: none; }
-.bloque > h3 { font-size: 1.05rem; font-weight: 800; padding: .6rem 0 0; color: var(--rojo-oscuro); }
+.bloque > h3 { font-size: 1.05rem; font-weight: 800; padding: .6rem 0 0; color: var(--tinta); }
 .grupo { padding: .85rem 0 .25rem; margin: 0; border: none; min-width: 0; }
 .grupo-titulo { width: 100%; padding: 0; display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; margin-bottom: .6rem; }
 .grupo-titulo h4 { font-size: 1.1rem; font-weight: 800; }
@@ -316,7 +316,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 
 .interruptor {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem;
-  padding: .85rem 1rem; margin: .25rem 0 .5rem; background: var(--mostaza-claro); border-radius: 16px; cursor: pointer;
+  padding: .85rem 1rem; margin: .25rem 0 .5rem; background: var(--fondo); border-radius: 16px; cursor: pointer;
   font-weight: 600;
 }
 .interruptor small { display: block; color: var(--gris); font-weight: 400; }
@@ -408,8 +408,10 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
   margin-top: .35rem; font-variant-numeric: tabular-nums;
 }
 .ticket-cuerpo { padding: 1.5rem 1.25rem; }
-#instrucciones { font-size: 1.15rem; max-width: 28ch; margin: 0 auto; line-height: 1.5; }
-#instrucciones strong { background: var(--mostaza); padding: .05rem .35rem; border-radius: 6px; font-family: var(--letra-titulos); white-space: nowrap; }
+#instrucciones { font-size: 1.2rem; max-width: 28ch; margin: 0 auto; line-height: 1.55; color: var(--tinta); font-weight: 500; }
+/* Lo que tiene que hacer ("Pagá", "decí tu número") en negrita; el monto, ademas, en caja mostaza. */
+#instrucciones strong { font-weight: 800; }
+#instrucciones .monto { background: var(--mostaza); padding: .05rem .35rem; border-radius: 6px; font-family: var(--letra-titulos); white-space: nowrap; }
 .alias {
   display: flex; align-items: center; justify-content: space-between; gap: .75rem;
   margin-top: 1.25rem; padding: .9rem 1rem; text-align: left;
@@ -427,8 +429,8 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
   border: 2px solid var(--linea); border-radius: 14px; color: var(--tinta); background: var(--blanco); width: 100%;
 }
 .campo input:focus { border-color: var(--rojo); outline: none; }
-.campo input::placeholder { color: #8A8C92; }
-.zonas { margin-top: .4rem; padding: .85rem 1rem; border-radius: 16px; background: var(--mostaza-claro); font-weight: 600; }
+.campo input::placeholder { color: #7D766F; }
+.zonas { margin-top: .4rem; padding: .85rem 1rem; border-radius: 16px; background: var(--fondo); font-weight: 600; }
 .pago:has(input:disabled) { opacity: .45; cursor: not-allowed; }
 
 /* Estado del pedido en el ticket: se actualiza solo. */
@@ -444,7 +446,7 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 .avisos { margin-top: 1rem; }
 #activar-avisos { width: 100%; min-height: 52px; border-color: var(--tinta); }
 #activar-avisos .icono { width: 1.3em; height: 1.3em; }
-.avisos .nota { margin-top: 0; display: flex; gap: .5rem; align-items: flex-start; }
+.avisos .nota { margin-top: 0; display: flex; gap: .5rem; align-items: flex-start; color: var(--tinta); font-weight: 600; }
 @media (hover: hover) and (pointer: fine) {
   #activar-avisos:hover { background: var(--fondo); }
 }

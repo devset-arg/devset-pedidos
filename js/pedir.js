@@ -529,13 +529,22 @@ $('confirmar').onclick = async () => {
 };
 
 // ======================= PEDIDO ENVIADO Y SU ESTADO =======================
+// Lo que el cliente tiene que hacer va resaltado: el monto en una caja mostaza y las acciones
+// ("Pagá", "Transferí", "decí tu número"...) en negrita. El resto queda en texto comun.
+const MONTO = /^\$\s?\d[\d.]*\d$/; // "$ 14.500", sin el punto final
+const CLAVES = /(\$\s?\d[\d.]*\d|[Pp]agá|Transferí|Acercate a la caja|Le pagás|en efectivo al cadete|en la caja al retirar|mostrá el comprobante en caja|mandá el comprobante por WhatsApp|decí tu número|diciendo tu número)/;
+function resaltar(texto) {
+  return texto.split(CLAVES).filter(Boolean).map((parte) => {
+    if (MONTO.test(parte)) return el('strong', { className: 'monto' }, parte);
+    return CLAVES.test(parte) ? el('strong', {}, parte) : parte;
+  });
+}
+
 let numeroSeguido = null; // el pedido cuyo estado se consulta (el ultimo)
 function mostrarTicket({ numero, transferencia, texto, alCadete }) {
   $('numero').textContent = numero;
   $('instrucciones').hidden = false; // se vuelve a ocultar cuando el pedido ya esta pagado
-  // El monto a pagar va en negrita: es lo que el cliente tiene que tener a mano.
-  const [antes, monto, despues] = texto.split(/(\$\s?\d[\d.]*\d)/); // "$ 14.500", sin el punto final
-  $('instrucciones').replaceChildren(antes, monto ? el('strong', {}, monto) : '', despues ?? '');
+  $('instrucciones').replaceChildren(...resaltar(texto));
   $('alias-listo').hidden = !transferencia;
   if (transferencia) cajaAlias($('alias-listo'));
   const wa = paraLlevar && transferencia ? linkWhatsApp(whatsappLocal, `Hola, mando el comprobante del pedido N° ${numero}`) : '';
