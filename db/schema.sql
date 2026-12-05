@@ -363,9 +363,15 @@ end $$;
 -- Hacerlo con el local cerrado y reimprimir los QR desde qr.html.
 -- No toca la mesa "Para llevar": su link esta publicado en redes.
 create function rotar_codigos() returns void
-language sql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $$
+begin
+  -- (Adentro de una funcion "security definer" el usuario es el dueno de la funcion: por eso
+  -- se pregunta con puede(), que mira la cuenta que llamo. Desde SQL Editor, puede todo.)
+  if not puede('qr') then
+    raise exception 'Tu usuario no tiene la pagina de QR' using errcode = '42501';
+  end if;
   update mesas set codigo = left(md5(gen_random_uuid()::text), 10) where not para_llevar;
-$$;
+end $$;
 
 -- 6c. SIN STOCK ------------------------------------------------------------
 -- Si un pedido trae un producto sin stock, la base lo rechaza (aunque el menu del
@@ -444,6 +450,13 @@ language sql stable security definer set search_path = public as $$
                   array['pedidos','cocina','stock','menu','ventas','qr']) end;
 $$;
 
+-- El candado: las reglas de abajo usan esto, asi la base tambien rechaza lo que no le toca
+-- a cada cuenta (no solo se esconde la pagina). Ej: la cocina no puede leer las ventas.
+create function puede(p_pagina text) returns boolean
+language sql stable security definer set search_path = public as $$
+  select p_pagina = any(mis_paginas());
+$$;
+
 -- 7. PERMISOS (Row Level Security) ---------------------------------------
 -- anon = cualquier visitante con la clave publica.
 -- authenticated = la cajera logueada. IMPORTANTE: desactivar el registro de
@@ -456,10 +469,21 @@ alter table permisos enable row level security;
 
 create policy "todos leen config" on config for select to anon, authenticated using (true);
 create policy "todos leen productos activos" on productos for select to anon, authenticated using (activo);
-create policy "caja lee mesas" on mesas for select to authenticated using (true);
-create policy "caja lee pedidos" on pedidos for select to authenticated using (true);
-create policy "caja cambia pedidos" on pedidos for update to authenticated using (true);
-create policy "caja cambia stock" on productos for update to authenticated using (true);
+-- Cada regla pide la pagina que la usa (puede(), seccion 6f). El "(select ...)" hace que se
+-- calcule una vez por consulta y no por cada fila.
+create policy "caja lee mesas" on mesas for select to authenticated
+  using ((select puede('pedidos') or puede('cocina') or puede('ventas') or puede('qr')));
+-- La cocina solo ve lo que tiene que preparar (cobrado), sin el resto de las ventas.
+create policy "caja lee pedidos" on pedidos for select to authenticated
+  using ((select puede('pedidos') or puede('ventas')) or (estado = 'pagado' and (select puede('cocina'))));
+create policy "caja cambia pedidos" on pedidos for update to authenticated
+  using ((select puede('pedidos')));
+-- La cocina solo puede pasar un pedido de "pagado" a "listo".
+create policy "cocina marca listo" on pedidos for update to authenticated
+  using (estado = 'pagado' and (select puede('cocina')))
+  with check (estado = 'listo' and (select puede('cocina')));
+create policy "caja cambia stock" on productos for update to authenticated
+  using ((select puede('stock') or puede('menu')));
 create policy "caja lee todo el menu" on productos for select to authenticated using (true);
 create policy "dueno agrega productos" on productos for insert to authenticated with check (es_dueno());
 create policy "cada uno ve sus permisos" on permisos for select to authenticated
@@ -495,6 +519,8 @@ grant execute on function vencer_pedidos() to authenticated;
 revoke execute on function rotar_codigos() from public, anon;
 revoke execute on function mis_paginas() from public, anon;
 grant execute on function mis_paginas() to authenticated;
+revoke execute on function puede(text) from public, anon;
+grant execute on function puede(text) to authenticated;
 grant execute on function rotar_codigos() to authenticated;
 
 -- 8. TIEMPO REAL ---------------------------------------------------------

@@ -9,16 +9,14 @@ colors:
   mostaza: "#FFB020"
   mostaza-claro: "#FFF1D2"
   tinta: "#1C1512"
-  gris: "#5D6068"
-  linea: "#E2E4E8" # local; el cliente usa #E8E8EA
-  fondo: "#F2F3F5" # local; el cliente usa #F5F5F6 en la columna de categorias
+  gris: "#625B55"
+  linea: "#E4DFD9" # local; el cliente usa #E7E2DC
+  fondo: "#F4F2EF" # local; el cliente usa #F5F3F0 en la columna de categorias
   blanco: "#FFFFFF"
   ok: "#12723A"
   ok-claro: "#DDF5E4"
   error: "#B42318"
   error-claro: "#FEF3F2"
-  azul: "#1D5FC4"
-  azul-claro: "#EAF2FD"
 typography:
   numero-ticket:
     fontFamily: "Rubik, system-ui, sans-serif"
@@ -124,12 +122,8 @@ components:
     backgroundColor: "{colors.rojo}"
     textColor: "{colors.blanco}"
     rounded: "{rounded.ticket}"
-  columna-por-cobrar:
-    backgroundColor: "{colors.mostaza}"
+  columna-cabecera:
     textColor: "{colors.tinta}"
-  columna-en-cocina:
-    backgroundColor: "{colors.rojo}"
-    textColor: "{colors.blanco}"
   columna-listos:
     backgroundColor: "{colors.ok}"
     textColor: "{colors.blanco}"
@@ -160,33 +154,34 @@ Sin marca ajena: el estilo es de "comida rápida", no de una cadena. Nada de arc
 
 ## Colors
 
-Color comprometido en el cliente (banda roja, botones rojos, etiquetas mostaza) y contenido en las pantallas del local, donde el color dice el estado.
+Pocos colores y cada uno con un solo trabajo: rojo para lo que se toca, mostaza para la plata, verde para "listo", rojo error para lo que falla. Todo lo demás es tinta y grises cálidos. En el cliente el rojo además es la banda de arriba y el ticket; en las pantallas del local el color se achica a botones, puntos y etiquetas chicas.
 
 ### Primary
-- **Rojo** (`rojo`): banda de arriba del cliente, botón principal (Agregar, Ver pedido, Confirmar pedido, Cobrado, Listo, Entregado), el "+" de cada tarjeta, la opción y la forma de pago elegidas, la cabecera del ticket, la columna "En cocina" y el total de Ventas. Siempre con texto blanco.
+- **Rojo** (`rojo`): banda de arriba del cliente, botón principal (Agregar, Ver pedido, Confirmar pedido, Cobrado, Listo, Entregado, también el Listo de la cocina), la opción y la forma de pago elegidas, la cabecera del ticket, el foco de los campos y el punto de "En cocina". Siempre con texto blanco.
 - **Rojo oscuro** (`rojo-oscuro`): botón apretado o con el mouse encima, títulos de "1 de 3" en la hoja y textos de aviso.
 - **Rojo claro** (`rojo-claro`): fondo de la opción y la forma de pago elegidas, y de los avisos.
 
 ### Secondary
-- **Mostaza** (`mostaza`): etiqueta de precio, contador de la barra, selección de texto, columna "Por cobrar", página actual en la navegación del local y el cuadradito de cantidad en la cocina. Siempre con texto tinta, nunca blanco.
-- **Mostaza claro** (`mostaza-claro`): fondo del dibujo de los productos sin foto, caja del alias, aviso de zonas de envío e interruptor "Elegir distinto para cada una".
+- **Mostaza** (`mostaza`): solo plata y "Por cobrar": monto del ticket, total a pagar, contador de la barra, "Seguir pidiendo" (pedido del local) y el punto de "Por cobrar". Siempre con texto tinta, nunca blanco.
+- **Mostaza claro** (`mostaza-claro`): fondo del total a pagar, de la caja del alias y de la pastilla "Sin cobrar" en Ventas.
 
 ### Neutral
-- **Tinta** (`tinta`): texto principal, ficha de categoría actual, etiqueta "obligatorio", barra de arriba del local.
-- **Gris** (`gris`): descripciones, ayudas y metadatos (5.6:1 sobre el fondo).
+- **Tinta** (`tinta`): texto principal, ficha de categoría actual, etiqueta "obligatorio", barra de arriba del local, pastilla de origen ("Mesa 4" llena; "Retira" y "Envío" con contorno), pestaña elegida, total del día en Ventas y fichas marcadas en Usuarios.
+- **Gris** (`gris`, cálido): descripciones, ayudas y metadatos (6:1 sobre el fondo).
 - **Línea** (`linea`): bordes de botones, opciones y campos; divisores.
 - **Fondo** (`fondo`): columna de categorías del cliente y fondo de las pantallas del local; bandas de 8px entre bloques del producto. El cliente tiene fondo blanco, como el kiosco.
 - **Blanco** (`blanco`): tarjetas, hoja, barras fijas, campos.
 
 ### Estados
-- **Verde** (`ok`, fondo `ok-claro`): columna "Listos", etiqueta "completo", "¡Tu pedido está listo!" y la marca "Entrega rápida" (con un aro verde de 2px en la tarjeta).
-- **Azul** (`azul`, fondo `azul-claro`): solo en caja y cocina, para los pedidos **de afuera** (retira o envío): tarjeta celeste y pastilla azul "Retira · de afuera". Los del local van en blanco con la mesa en tinta.
+- **Verde** (`ok`, fondo `ok-claro`): solo "listo": punto de "Listos", etiqueta "completo", "¡Tu pedido está listo!", la marca "Entrega rápida" y el punto de "En vivo". Sin aros ni rellenos de tarjeta.
 - **Error** (`error`, fondo `error-claro`): avisos de error, "Cancelar" y lo marcado sin stock en Stock.
 
 ### Named Rules
 **La regla del rojo que se toca.** El rojo es para lo que se toca y lo elegido. Lo que solo se lee va en tinta o gris.
 
-**La regla de la mostaza con tinta.** La mostaza nunca lleva texto blanco y nunca es un botón: marca precios, cantidades y "Por cobrar".
+**La regla de la mostaza con tinta.** La mostaza nunca lleva texto blanco: marca plata y "Por cobrar". La única excepción como botón es "Seguir pidiendo", que pidió el local.
+
+**La regla de un color por trabajo.** Antes de pintar algo, preguntar qué trabajo hace el color. Si no es tocar, plata, listo o error, va en tinta o gris. Las tarjetas son siempre blancas: el estado lo dicen el punto, la etiqueta o la columna, no el fondo.
 
 **La regla del estado escrito.** El color de una columna o de un estado siempre va con su nombre escrito (Por cobrar, En cocina, Listos, Sin stock).
 
@@ -247,7 +242,7 @@ Movimiento solo para dar respuesta o explicar un cambio, nunca de adorno. Dos cu
 - **Hoja de opciones:** sube en 400ms con `--cajon` y baja en 250ms (salir es más rápido que entrar). En la compu es un diálogo centrado que aparece creciendo de 96% a 100% en 300ms. Usa transiciones con `@starting-style`, así se puede interrumpir; en navegadores viejos aparece sin animar.
 - **Barra "Ver pedido":** entra desde abajo en 400ms; el contador mostaza da un salto (130%) cada vez que se agrega algo.
 - **Ticket:** entra una sola vez (500ms) y el número llega 120ms después.
-- **Caja:** un pedido que acaba de entrar aparece desde arriba y queda con un borde mostaza unos 4 segundos, para verlo de reojo.
+- **Caja:** un pedido que acaba de entrar aparece desde arriba y queda con un borde tinta unos 4 segundos, para verlo de reojo.
 - **Menos movimiento (`prefers-reduced-motion`):** se van los desplazamientos y achiques; quedan los cambios de color y los fundidos.
 
 ## Shapes
@@ -257,7 +252,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 ## Components
 
 ### Cliente
-- **Mosaico de producto:** todo el mosaico es un botón con borde fino: foto cuadrada (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre centrado en 700 y precio en 800 tinta debajo. Sin stock: fondo gris, foto en gris y pastilla tinta "Sin stock".
+- **Mosaico de producto:** todo el mosaico es un botón con borde fino: foto cuadrada (sin foto: el dibujo de su categoría en rojo sobre gris cálido, `js/dibujos.js`), nombre centrado en 700 y precio en 800 tinta debajo. Sin stock: fondo gris, foto en gris y pastilla tinta "Sin stock".
 - **Producto abierto:** nombre en 1.75rem 800 centrado, descripción y el precio en 1.5rem 800; presentación y sabor en fichas de a dos con el precio en negrita; pie con la cantidad y "Agregar · $total" de 60px.
 - **Seguir pidiendo:** botón mostaza lleno de 52px con texto tinta en 800 y la flecha, arriba del pedido.
 - **Total a pagar:** caja mostaza claro con borde mostaza de 2px, "Total a pagar" a la izquierda y el monto en 2rem 800. El botón "Confirmar pedido" lleva el total en negrita a la derecha.
@@ -272,20 +267,20 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Avisos en el ticket:** botón blanco de 52px con borde tinta y campana, "Avisarme cuando esté listo"; una vez aceptado queda una línea gris que lo confirma. Si el navegador no tiene avisos o los bloqueó, no se muestra nada.
 
 ### Local
-- **Barra de arriba:** tinta; "Caja" en 800; "En vivo" con un punto mostaza; navegación en pastillas, la actual en mostaza.
-- **Cabecera de columna:** banda llena de 16px de esquina con el nombre y la cantidad: mostaza Por cobrar, rojo En cocina, verde Listos.
-- **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
-- **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error. En la cocina, "Listo" es verde.
-- **Para los mozos (caja, solo pedidos de mesa):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con aro verde, "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
-- **Stock, categorías plegables:** cada categoría es una barra tinta de 60px con el nombre en 800 blanco, la cantidad de productos y una pastilla roja clara "N con faltantes"; una flecha a la derecha gira al abrir. Arriba, buscador de 52px con borde tinta. Las fichas de opción van sobre gris con texto tinta en 600; la que coincide con la búsqueda lleva aro mostaza.
-- **Lo que eligió el cliente (caja y cocina):** un renglón por cosa en tinta; etiqueta chica en mayúsculas (SIN roja, CON verde, SABOR y SALSAS tinta) y el texto de SIN y CON en su color y negrita. En promos de varias hamburguesas, "Hamburguesa 1" en 800 delante.
-- **Usuarios:** tarjetas por cuenta con su email y las páginas como fichas; la marcada en verde claro con borde verde. Perfiles rápidos (Caja, Cocina, Encargado) como botones.
+- **Barra de arriba:** tinta; "Caja" en 800; "En vivo" con un punto verde; navegación en pastillas, la actual en blanco con texto tinta. Solo aparecen las páginas del usuario.
+- **Cabecera de columna:** nombre y cantidad en tinta 800 con un punto de 10px de su color (mostaza Por cobrar, rojo En cocina, verde Listos) y una línea abajo.
+- **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (llena en tinta "Mesa 4"; con contorno tinta "Retira" o "Envío"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
+- **Botones:** principal rojo con texto blanco (también en la cocina); por defecto blanco con borde de 2px; peligro con texto rojo error.
+- **Para los mozos (caja, solo pedidos de mesa):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con la etiqueta verde "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
+- **Stock, categorías plegables:** cada categoría es una barra blanca con sombra de 60px, el nombre en 800 tinta, la cantidad de productos en gris y una pastilla roja clara "N con faltantes"; una flecha a la derecha gira al abrir. Arriba, buscador de 52px con borde tinta (rojo al escribir). Las fichas de opción van sobre gris cálido con texto tinta en 600; la que coincide con la búsqueda pasa a blanco con borde tinta.
+- **Lo que eligió el cliente (caja y cocina):** un renglón por cosa en tinta; etiqueta chica en mayúsculas (SIN roja; CON, SABOR y SALSAS tinta) y el texto de SIN en rojo y negrita: es lo único que no puede fallar. En promos de varias hamburguesas, "Hamburguesa 1" en 800 delante.
+- **Usuarios:** tarjetas por cuenta con su email y las páginas como fichas; la marcada en tinta con texto blanco. Perfiles rápidos (Caja, Cocina, Encargado) como botones.
 - **Stock > En todos los productos:** tarjeta blanca con las opciones repetidas como fichas ("Doble en 9"), que marcan sin stock en todos los productos a la vez.
-- **Pestañas de la caja (celular):** la elegida toma el color de su columna (mostaza, rojo o verde).
-- **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.
+- **Pestañas de la caja (celular):** cada una con el punto de su columna; la elegida en tinta.
+- **Ventas:** el estado de cada pedido en una pastilla gris con su nombre; solo "Sin cobrar" (mostaza claro) y los anulados (rojo claro) tienen color. El total del día va en una tarjeta tinta. Filas alternadas, el último pedido arriba.
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
 - **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
-- **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px verde lleno con globito ("Avisar que está listo"); ya mandado, pasa a blanco con texto verde "Avisado por WhatsApp · reenviar".
+- **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px blanco con borde tinta y globito ("Avisar que está listo"); ya mandado, borde claro y texto gris "Avisado por WhatsApp · reenviar".
 
 ## Do's and Don'ts
 

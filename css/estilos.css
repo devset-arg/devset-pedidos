@@ -16,20 +16,18 @@
 /* Colores en un solo lugar: para otro local se cambian estas lineas. */
 :root {
   --oscuro: #1C1512;      /* texto y barra de arriba */
-  --gris: #5D6068;        /* textos secundarios */
-  --rojo: #D7261E;        /* boton principal (con texto blanco) y "En cocina" */
+  --gris: #625B55;        /* textos secundarios (gris calido, como el resto) */
+  --rojo: #D7261E;        /* el unico color de accion: botones principales y foco */
   --rojo-oscuro: #A8160F;
-  --mostaza: #FFB020;     /* "Por cobrar" y pagina actual (siempre con texto oscuro) */
+  --mostaza: #FFB020;     /* solo plata y "Por cobrar" (siempre con texto oscuro) */
   --mostaza-claro: #FFF1D2;
-  --fondo: #F2F3F5;
-  --borde: #E2E4E8;
+  --fondo: #F4F2EF;
+  --borde: #E4DFD9;
   --blanco: #FFFFFF;
   --error: #B42318;
   --error-claro: #FEF3F2;
-  --ok: #12723A;
+  --ok: #12723A;          /* solo "listo": columna Listos y entrega rapida */
   --ok-claro: #DDF5E4;
-  --azul: #1D5FC4;        /* pedidos de afuera (retiro y envio) */
-  --azul-claro: #EAF2FD;
   --radio: 16px;
   --letra-titulos: "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sombra: 0 1px 2px rgb(28 21 18 / .06), 0 4px 12px rgb(28 21 18 / .06);
@@ -88,7 +86,7 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
 .aviso {
   margin: 1rem; padding: .75rem 1rem; border-radius: 12px;
-  background: var(--mostaza-claro); border: 2px solid #F5D08A;
+  background: var(--blanco); border: 2px solid var(--borde); color: var(--oscuro); font-weight: 500;
 }
 .aviso.error { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 
@@ -119,10 +117,10 @@ button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 }
 .navegacion a { transition: background-color 150ms ease; }
 @media (hover: hover) and (pointer: fine) { .navegacion a:not([aria-current]):hover { background: rgb(255 255 255 / .1); } }
-.navegacion a[aria-current="page"] { background: var(--mostaza); color: var(--oscuro); }
+.navegacion a[aria-current="page"] { background: var(--blanco); color: var(--oscuro); }
 /* "En vivo": punto verde; sin tiempo real, el texto lo dice. */
-.estado-conexion { font-size: .85rem; font-weight: 600; color: #F3D9A0; display: inline-flex; align-items: center; gap: .4rem; }
-.estado-conexion:not(:empty)::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--mostaza); }
+.estado-conexion { font-size: .85rem; font-weight: 600; color: #E8E2DC; display: inline-flex; align-items: center; gap: .4rem; }
+.estado-conexion:not(:empty)::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #3DBE6E; }
 .panel .encabezado .texto { color: var(--blanco); min-height: 36px; }
 .panel main { padding: 1rem; max-width: 84rem; margin: 0 auto; }
 
@@ -141,22 +139,21 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
    En el celular se ve una columna por vez (pestanas); en pantallas grandes, las 3 juntas.
    ====================================================================== */
 .pestanas { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; margin-bottom: 1rem; }
-.pestanas button { min-height: 48px; font-size: .9rem; padding: .4rem; }
-/* La pestana elegida toma el color de su columna (y su nombre siempre esta escrito). */
+.pestanas button { min-height: 48px; font-size: .9rem; padding: .4rem; gap: .4rem; }
+/* La pestana elegida va en tinta; cada una lleva el punto de color de su columna. */
 .pestanas button[aria-selected="true"] { background: var(--oscuro); color: var(--blanco); border-color: var(--oscuro); }
-.pestanas button[aria-selected="true"][data-estado="nuevo"] { background: var(--mostaza); border-color: var(--mostaza); color: var(--oscuro); }
-.pestanas button[aria-selected="true"][data-estado="pagado"] { background: var(--rojo); border-color: var(--rojo); }
-.pestanas button[aria-selected="true"][data-estado="listo"] { background: var(--ok); border-color: var(--ok); }
+.pestanas button::before, .columna > h2::before {
+  content: ""; width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--color-estado);
+}
+.pestanas button[data-estado="nuevo"], .columna[data-estado="nuevo"] { --color-estado: var(--mostaza); }
+.pestanas button[data-estado="pagado"], .columna[data-estado="pagado"] { --color-estado: var(--rojo); }
+.pestanas button[data-estado="listo"], .columna[data-estado="listo"] { --color-estado: var(--ok); }
 .columna { display: none; }
 .columna.activa { display: block; }
 .columna > h2 { display: none; }
 
-/* El color de cada columna: mostaza Por cobrar, rojo En cocina, verde Listos.
-   El nombre de la columna siempre esta escrito: el color no es la unica senal. */
-.columna[data-estado="nuevo"] { --color-estado: var(--mostaza); --texto-estado: var(--oscuro); }
-.columna[data-estado="pagado"] { --color-estado: var(--rojo); --texto-estado: var(--blanco); }
-.columna[data-estado="listo"] { --color-estado: var(--ok); --texto-estado: var(--blanco); }
-
+/* Cada columna se reconoce por su punto de color (mostaza Por cobrar, rojo En cocina, verde Listos)
+   y por su nombre, que siempre esta escrito: el color no es la unica senal. (Ver .pestanas.) */
 /* Tarjeta de pedido: el numero es lo mas grande. */
 .pedido {
   background: var(--blanco); border-radius: var(--radio); padding: 1rem; margin-bottom: .75rem;
@@ -166,26 +163,21 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .pedido h2, .pedido h3 {
   font-size: 2rem; font-weight: 800; line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums;
 }
-/* De donde viene: en el local (Mesa 4) en tinta; de afuera (Retira, Envio) en azul, con la tarjeta celeste.
-   El texto siempre lo dice: el color ayuda a verlo de reojo. */
+/* De donde viene: en el local (Mesa 4) pastilla llena en tinta; de afuera (Retira, Envio) pastilla
+   con contorno. La forma distinta se ve de reojo sin sumar otro color; el texto siempre lo dice. */
 .pedido .origen {
   font-family: var(--letra-titulos); font-weight: 700; font-size: 1rem; white-space: nowrap;
   padding: .3rem .75rem; border-radius: 999px; background: var(--oscuro); color: var(--blanco);
 }
-.pedido.afuera { background: var(--azul-claro); }
-.pedido.afuera .origen { background: var(--azul); }
-.pedido.afuera ul { border-color: #CFDDF3; }
+.pedido.afuera .origen { background: var(--blanco); color: var(--oscuro); box-shadow: inset 0 0 0 2px var(--oscuro); }
 /* Entrega rapida: lo que llevan los mozos apenas se paga (bebidas, postres). */
 .marca-rapido {
   font-family: var(--letra-titulos); font-weight: 700; font-size: .95rem;
   padding: .5rem .75rem; border-radius: 10px;
 }
 .marca-rapido { background: var(--ok-claro); color: var(--ok); }
-.pedido.rapido { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
 /* Aviso apagado: lo de los mozos ya esta separado o ya lo llevaron. */
 .marca-hecha { font-family: var(--letra-titulos); font-weight: 600; font-size: .9rem; color: var(--gris); }
-/* Tarjeta aparte en "Listos" con lo que llevan los mozos de un pedido que sigue en cocina. */
-.pedido.mozos { box-shadow: 0 0 0 2px var(--ok), var(--sombra); }
 .pedido .meta { color: var(--gris); font-size: .9rem; }
 .pedido .meta strong { color: var(--oscuro); font-family: var(--letra-titulos); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .pedido ul { display: grid; gap: .5rem; padding: .75rem 0; border-block: 1px solid var(--borde); }
@@ -208,8 +200,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .eleccion .e-presentacion, .eleccion .e-rellenos { font-weight: 700; }
 .eleccion .e-sin { color: var(--error); font-weight: 700; }
 .eleccion .e-sin .marca { background: var(--error); }
-.eleccion .e-con { color: var(--ok); font-weight: 700; }
-.eleccion .e-con .marca { background: var(--ok); }
+.eleccion .e-con { font-weight: 700; }
 .pedido li .detalle { display: block; color: var(--gris); font-size: .875rem; }
 /* En cocina: lo que entrega la caja (bebidas, postres) se ve apagado. */
 .pedido li.sin-cocina { opacity: .55; }
@@ -217,20 +208,19 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 /* Pedido que acaba de entrar: aparece y queda con un borde mostaza unos segundos, para que se vea de reojo. */
 .pedido.recien { animation: llega 400ms var(--salida), marca 6s ease-out; }
 @keyframes llega { from { opacity: 0; transform: translateY(-8px); } }
-@keyframes marca { 0%, 60% { box-shadow: 0 0 0 3px var(--mostaza), var(--sombra); } }
+@keyframes marca { 0%, 60% { box-shadow: 0 0 0 3px var(--oscuro), var(--sombra); } }
 .pedido .acciones button { min-height: 52px; }
 .pedido .acciones .principal { flex: 1; font-size: 1.05rem; }
 .pedido .cliente { font-size: .95rem; }
 .pedido .cliente a { color: var(--oscuro); font-weight: 600; text-underline-offset: 3px; }
 .pedido .cliente .detalle { display: block; color: var(--gris); font-size: .875rem; }
 /* Avisar al cliente por WhatsApp: verde lleno hasta que se manda, despues queda en contorno. */
-.pedido .avisar { width: 100%; min-height: 48px; background: var(--ok); border-color: var(--ok); color: var(--blanco); }
+.pedido .avisar { width: 100%; min-height: 48px; background: var(--blanco); border-color: var(--oscuro); color: var(--oscuro); font-weight: 700; }
 .pedido .avisar .icono { width: 1.25em; height: 1.25em; flex: none; }
-.pedido .avisar.hecho { background: var(--blanco); border-color: var(--borde); color: var(--ok); font-weight: 600; }
+.pedido .avisar.hecho { border-color: var(--borde); color: var(--gris); font-weight: 600; }
 .pedido .avisar:active { transform: scale(.98); }
 @media (hover: hover) and (pointer: fine) {
-  .pedido .avisar:not(.hecho):hover { background: #0E5C2E; border-color: #0E5C2E; }
-  .pedido .avisar.hecho:hover { border-color: var(--ok); }
+  .pedido .avisar:hover { background: var(--fondo); }
 }
 
 /* ======================================================================
@@ -239,13 +229,11 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .cocina .pedido { font-size: 1.15rem; }
 .cocina .pedido h2 { font-size: 2.5rem; }
 .cocina .pedido .origen { font-size: 1.2rem; }
-.cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; background: var(--mostaza); }
+.cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; }
 .cocina .pedido li strong { line-height: 2.4rem; font-size: 1.2rem; }
 .cocina .eleccion p { font-size: 1.1rem; }
 .cocina .eleccion .marca { font-size: .8rem; }
 .cocina .pedido > button { width: 100%; min-height: 60px; font-size: 1.2rem; }
-/* En la cocina, "Listo" es verde: el pedido pasa a la columna verde de la caja. */
-.cocina .pedido > button.principal { background: var(--ok); border-color: var(--ok); }
 .pedidos-cocina { display: grid; gap: 1rem; margin-top: 1rem; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); align-items: start; }
 
 /* ======================================================================
@@ -257,8 +245,8 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .dato { background: var(--blanco); border-radius: var(--radio); padding: 1rem; box-shadow: var(--sombra); }
 .dato span { display: block; color: var(--gris); font-size: .85rem; }
 .dato strong { font-family: var(--letra-titulos); font-size: 1.4rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.dato.destacado { grid-column: 1 / -1; background: var(--rojo); color: var(--blanco); }
-.dato.destacado span { color: #FFE1DD; }
+.dato.destacado { grid-column: 1 / -1; background: var(--oscuro); color: var(--blanco); }
+.dato.destacado span { color: #D9D2CC; }
 .dato.destacado strong { font-size: 2.2rem; }
 
 .tabla { width: 100%; border-collapse: collapse; background: var(--blanco); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); }
@@ -272,11 +260,10 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   display: inline-block; padding: .15rem .6rem; border-radius: 999px; white-space: nowrap;
   font-family: var(--letra-titulos); font-weight: 700; font-size: .85rem; background: var(--fondo);
 }
-.pastilla.estado-nuevo { background: var(--mostaza); }
-.pastilla.estado-pagado { background: var(--rojo); color: var(--blanco); }
-.pastilla.estado-listo, .pastilla.estado-entregado { background: var(--ok-claro); color: var(--ok); }
+/* Solo lo que pide atencion tiene color: sin cobrar en mostaza, anulados en rojo claro. */
+.pastilla.estado-nuevo { background: var(--mostaza-claro); }
 .pastilla.estado-cancelado, .pastilla.estado-vencido { background: var(--error-claro); color: var(--error); }
-.tabla tbody tr:nth-child(even) td { background: #FAFAFB; }
+.tabla tbody tr:nth-child(even) td { background: #FAF9F7; }
 .tabla .anulado { color: var(--gris); }
 .tabla .anulado .num { text-decoration: line-through; }
 /* En el celular cada fila de la tabla se ve como una tarjeta. */
@@ -294,7 +281,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
    ====================================================================== */
 .botones { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
 .tarjetas-qr { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
-.tarjeta-qr { background: var(--blanco); border: 3px solid var(--rojo); border-radius: 20px; padding: 1.25rem; text-align: center; break-inside: avoid; }
+.tarjeta-qr { background: var(--blanco); border: 2px solid var(--oscuro); border-radius: 20px; padding: 1.25rem; text-align: center; break-inside: avoid; }
 .tarjeta-qr h2 { font-size: 1.6rem; font-weight: 800; }
 .tarjeta-qr img { margin: .75rem auto; width: 220px; height: 220px; }
 .tarjeta-qr .grande { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.15rem; }
@@ -318,12 +305,12 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   font: inherit; font-size: 16px; min-height: 52px; padding: .6rem 1rem; width: 100%;
   border: 2px solid var(--oscuro); border-radius: 14px; background: var(--blanco); color: var(--oscuro);
 }
-.buscador input:focus { outline: 3px solid var(--mostaza); outline-offset: 1px; }
+.buscador input:focus { outline: none; border-color: var(--rojo); }
 /* Cada categoria es una fila plegable: nombre, cuantos productos y una flecha que gira al abrir. */
 .stock-categoria { margin-top: .75rem; }
 .stock-categoria summary {
   display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .6rem 1rem; cursor: pointer; list-style: none;
-  background: var(--oscuro); color: var(--blanco); border-radius: var(--radio);
+  background: var(--blanco); color: var(--oscuro); border-radius: var(--radio); box-shadow: var(--sombra);
   -webkit-user-select: none; user-select: none;
 }
 .stock-categoria summary::-webkit-details-marker { display: none; }
@@ -337,7 +324,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .stock-categoria[open] summary::after { transform: rotate(180deg); }
 .stock-categoria[open] summary { margin-bottom: .75rem; }
 .nombre-categoria { font-family: var(--letra-titulos); font-weight: 800; font-size: 1.2rem; }
-.stock-categoria .cuenta { color: #E9E4E1; font-size: .9rem; }
+.stock-categoria .cuenta { color: var(--gris); font-size: .9rem; }
 .stock-categoria .faltan { background: var(--error-claro); color: var(--error); font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; }
 .stock-lista { display: grid; gap: .75rem; }
 .stock-producto { background: var(--blanco); border-radius: var(--radio); padding: 0 1rem .5rem; box-shadow: var(--sombra); border: 1px solid var(--borde); }
@@ -353,15 +340,15 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .chip {
   display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .85rem;
-  border: 2px solid #C9CCD2; border-radius: 999px; cursor: pointer; background: var(--fondo);
+  border: 2px solid #D3CCC4; border-radius: 999px; cursor: pointer; background: var(--fondo);
   color: var(--oscuro); font-weight: 600;
 }
 .chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--error); }
 .chip:has(input:checked) { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 .chip:has(input:checked) span::after { content: " · sin stock"; font-weight: 400; }
 .chip small { color: var(--gris); font-size: .8rem; }
-/* Lo que coincide con el buscador: borde mostaza para encontrarlo rapido. */
-.chip.coincide { border-color: var(--mostaza); box-shadow: 0 0 0 2px var(--mostaza); }
+/* Lo que coincide con el buscador: borde tinta sobre blanco para encontrarlo rapido. */
+.chip.coincide { border-color: var(--oscuro); background: var(--blanco); }
 /* Opciones repetidas en varios productos: se marcan de una vez (stock.html). */
 .stock-generales { margin-top: 1rem; padding: 1rem; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); }
 .stock-generales h2 { font-size: 1.2rem; font-weight: 800; }
@@ -382,7 +369,7 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 /* Foto del producto (o el dibujo de su categoria) en la lista del editor. */
 .fila-producto .miniatura { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; flex: none; background: var(--fondo); }
 .fila-producto .miniatura img { width: 100%; height: 100%; object-fit: cover; }
-.dibujo { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; background: var(--mostaza-claro); color: var(--rojo); }
+.dibujo { display: grid; place-items: center; width: 100%; height: 100%; padding: 8px; background: var(--fondo); color: var(--rojo); }
 .dibujo svg { width: 100%; height: auto; }
 @media (hover: hover) and (pointer: fine) { .fila-producto:hover { background: var(--fondo); } }
 .formulario { display: grid; gap: .9rem; margin-bottom: 1rem; }
@@ -412,9 +399,9 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .lista-usuarios { display: grid; gap: .75rem; }
 .usuario-cabecera { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
 .usuario-cabecera strong { font-family: var(--letra-titulos); font-weight: 700; overflow-wrap: anywhere; }
-.usuarios .chip:has(input:checked) { background: var(--ok-claro); border-color: var(--ok); color: var(--ok); }
+.usuarios .chip:has(input:checked) { background: var(--oscuro); border-color: var(--oscuro); color: var(--blanco); }
 .usuarios .chip:has(input:checked) span::after { content: none; }
-.usuarios .chip input { accent-color: var(--ok); }
+.usuarios .chip input { accent-color: var(--blanco); }
 
 /* ======================================================================
    PANTALLAS MAS GRANDES
@@ -429,9 +416,10 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   .tablero { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
   .columna { display: block; }
   /* Cabecera de color de cada columna, con la cantidad de pedidos. */
+  /* Cabecera de columna: nombre y cantidad en tinta, con el punto de color de la columna. */
   .columna > h2 {
-    display: block; font-size: 1.15rem; font-weight: 800; padding: .7rem 1rem; margin-bottom: .75rem;
-    border-radius: var(--radio); background: var(--color-estado); color: var(--texto-estado);
+    display: flex; align-items: center; gap: .55rem; font-size: 1.15rem; font-weight: 800;
+    padding: .3rem .25rem .7rem; margin-bottom: .75rem; border-bottom: 2px solid var(--borde); color: var(--oscuro);
   }
   .stock-lista { grid-template-columns: 1fr 1fr; align-items: start; }
 }

@@ -1,6 +1,6 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
-import { aplicarPermisos, misPaginas, primeraPagina } from './permisos.js';
+import { aplicarPermisos, misPaginas, primeraPagina, olvidarPermisos } from './permisos.js';
 import {
   COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes,
   completarSinCocina, mensajeCliente,
@@ -262,6 +262,8 @@ $('login').addEventListener('submit', async (e) => {
 
 $('salir').onclick = async () => {
   desconectar();
+  olvidarPermisos();
+  document.querySelector('.navegacion').replaceChildren(); // el proximo que entre ve solo lo suyo
   await sb.auth.signOut();
   mostrarPanel(false);
 };
