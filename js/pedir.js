@@ -3,7 +3,7 @@ import {
   agregar, agregarConRellenos, cambiarCantidad, total, cantidadTotal, armarItems,
   validar, precioUnitario, unidadesDe, pasoRellenos, agotada, MAX_POR_LINEA,
 } from './carrito.js';
-import { detalles } from './describir.js';
+import { detalles, nombrePieza } from './describir.js';
 import { el, pesos, stepper, icono } from './dom.js';
 import { textoEstado, avisoCliente, FINALES } from './estados.js';
 import { estadoAvisos, prepararAvisos, pedirPermiso, notificar } from './avisos.js';
@@ -149,13 +149,18 @@ const tieneOpciones = (p) =>
   p.presentaciones.length || p.rellenos.length || p.sabores.length ||
   p.ingredientes.length || p.extras.length || p.aderezos.length;
 
+// Promo con varias hamburguesas (piezas > 1) y algo para sacar: se elige por cada una.
+const porPieza = (p) => p.piezas > 1 && p.ingredientes.length > 0;
+
 function opcionNueva(p) {
+  const sinStock = p.ingredientes.filter((ing) => agotada(p, ing)); // lo que no hay va sin eso
   return {
     // la primera que haya ya elegida: un toque menos
     presentacion: p.presentaciones.find((x) => !agotada(p, x.nombre))?.nombre ?? null,
     sabor: null,
     rellenos: {},
-    quitar: p.ingredientes.filter((ing) => agotada(p, ing)), // lo que no hay va sin eso
+    quitar: porPieza(p) ? [] : sinStock,
+    quitar_piezas: porPieza(p) ? Array.from({ length: p.piezas }, () => [...sinStock]) : null,
     extras: [],
     aderezos: [],
   };
@@ -175,6 +180,8 @@ function abrirHoja(producto, linea = null) {
       sabor: hay(l.sabor) ? l.sabor : null,
       rellenos: Object.fromEntries(Object.entries(l.rellenos ?? {}).filter(([r]) => hay(r))),
       quitar: [...new Set([...l.quitar, ...opcionNueva(producto).quitar])],
+      quitar_piezas: !porPieza(producto) ? null
+        : opcionNueva(producto).quitar_piezas.map((sinStock, k) => [...new Set([...(l.quitar_piezas?.[k] ?? []), ...sinStock])]),
       extras: l.extras.filter(hay),
       aderezos: l.aderezos.filter(hay),
     }];
@@ -344,7 +351,16 @@ function bloque(producto, op, titulo, i) {
       opcion('radio', 'sabor-' + i, s, '', op.sabor === s, () => { op.sabor = s; actualizarPie(); }, agotada(producto, s)))));
   }
 
-  if (producto.ingredientes.length) {
+  if (op.quitar_piezas) {
+    // Promo de 2 hamburguesas: "Hamburguesa 1: ¿le sacamos algo?", "Hamburguesa 2: ...".
+    op.quitar_piezas.forEach((lista, k) => {
+      grupos.push(grupo(`${nombrePieza(producto.nombre, k + 1)}: ¿le sacamos algo?`, false, producto.ingredientes.map((ing) =>
+        opcion('checkbox', `quitar-${i}-${k}`, 'Sin ' + ing, '', lista.includes(ing), (m) => {
+          op.quitar_piezas[k] = alternar(op.quitar_piezas[k], ing, m);
+          actualizarPie();
+        }, agotada(producto, ing) && 'No hay hoy'))));
+    });
+  } else if (producto.ingredientes.length) {
     // Un ingrediente sin stock queda marcado "Sin ..." y no se puede destildar.
     grupos.push(grupo('¿Le sacamos algo?', false, producto.ingredientes.map((ing) =>
       opcion('checkbox', 'quitar-' + i, 'Sin ' + ing, '', op.quitar.includes(ing), (m) => {

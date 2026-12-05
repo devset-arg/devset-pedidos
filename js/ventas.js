@@ -1,5 +1,6 @@
 // Ventas de un dia: resumen (total cobrado, efectivo, transferencia) y lista de todos los pedidos.
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos } from './permisos.js';
 import { resumenVentas, rangoDelDia, hoy, COBRADOS, NOMBRE_ESTADO } from './estados.js';
 import { describirItem } from './describir.js';
 import { el, pesos } from './dom.js';
@@ -27,7 +28,7 @@ async function cargar() {
   const { data, error } = await sb.from('pedidos')
     .select('numero, estado, items, total, metodo_pago, creado, mesas(nombre)')
     .gte('creado', desde).lt('creado', hasta)
-    .order('numero');
+    .order('numero', { ascending: false }); // el ultimo pedido, arriba
   if (error) return avisar('No se pudieron cargar las ventas. Probá de nuevo.');
   avisar('');
 
@@ -61,6 +62,7 @@ $('imprimir').onclick = () => print();
 
 async function iniciar() {
   if (!(await haySesion())) return avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
+  if (!(await aplicarPermisos('ventas'))) return;
   $('contenido').hidden = false;
   $('fecha').value = hoy();
   $('fecha').max = hoy();

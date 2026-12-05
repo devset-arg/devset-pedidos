@@ -1,6 +1,7 @@
 // Pagina para imprimir los QR. Solo funciona con la cajera logueada (la sesion es la misma de la caja).
 import QRCode from 'https://cdn.jsdelivr.net/npm/qrcode@1/+esm';
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos } from './permisos.js';
 import { linkMesa, esLocal } from './mesas.js';
 import { el } from './dom.js';
 
@@ -41,6 +42,7 @@ $('rotar').onclick = async () => {
 
 async function iniciar() {
   if (!(await haySesion())) return avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
+  if (!(await aplicarPermisos('qr'))) return;
   if (esLocal(location.href)) {
     avisar('Estás en la compu (localhost): estos QR no abren en un celular. Para imprimir los de verdad, usá la página publicada.');
   }

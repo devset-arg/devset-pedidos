@@ -259,6 +259,7 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 ### Cliente
 - **Mosaico de producto:** todo el mosaico es un botón con borde fino: foto cuadrada (sin foto: el dibujo de su categoría en rojo sobre mostaza claro, `js/dibujos.js`), nombre centrado en 700 y precio en 800 tinta debajo. Sin stock: fondo gris, foto en gris y pastilla tinta "Sin stock".
 - **Producto abierto:** nombre en 1.75rem 800 centrado, descripción y el precio en 1.5rem 800; presentación y sabor en fichas de a dos con el precio en negrita; pie con la cantidad y "Agregar · $total" de 60px.
+- **Seguir pidiendo:** botón mostaza lleno de 52px con texto tinta en 800 y la flecha, arriba del pedido.
 - **Total a pagar:** caja mostaza claro con borde mostaza de 2px, "Total a pagar" a la izquierda y el monto en 2rem 800. El botón "Confirmar pedido" lleva el total en negrita a la derecha.
 - **Monto en el ticket:** el monto a pagar va en negrita sobre mostaza dentro de las instrucciones. Cuando el pedido se cobra, las instrucciones de pago desaparecen; al entregarse, vuelve solo al menú.
 - **Ficha de categoría:** pastilla blanca de 48px con la foto del primer producto de la categoría; la actual en tinta con texto blanco.
@@ -276,13 +277,15 @@ Redondeado y gordito, como una bandeja de comida rápida. Tarjetas de producto 2
 - **Tarjeta de pedido:** N° en 2rem a la izquierda, pastilla de origen a la derecha (tinta "Mesa 4" o azul "Envío · de afuera"), marca verde "Entrega rápida" (todo lo llevan los mozos) o "Los mozos llevan ya: …" (pedido con comida y bebida o postre), total en Rubik 800 con método y minutos, cliente y dirección si los hay, cada item con la cantidad en un cuadradito, y los botones de 52px (el principal rojo y ancho, "Cancelar" con texto rojo).
 - **Botones:** principal rojo con texto blanco; por defecto blanco con borde de 2px; peligro con texto rojo error. En la cocina, "Listo" es verde.
 - **Para los mozos (caja, solo pedidos de mesa):** en un pedido cobrado que tiene comida y bebidas o postres, esas cosas salen en una tarjeta aparte arriba de "Listos", con aro verde, "Para los mozos" y el botón **Ya lo llevaron**; la tarjeta original dice en gris que ya está en Listos.
+- **Stock, categorías plegables:** cada categoría es una barra tinta de 60px con el nombre en 800 blanco, la cantidad de productos y una pastilla roja clara "N con faltantes"; una flecha a la derecha gira al abrir. Arriba, buscador de 52px con borde tinta. Las fichas de opción van sobre gris con texto tinta en 600; la que coincide con la búsqueda lleva aro mostaza.
+- **Lo que eligió el cliente (caja y cocina):** un renglón por cosa en tinta; etiqueta chica en mayúsculas (SIN roja, CON verde, SABOR y SALSAS tinta) y el texto de SIN y CON en su color y negrita. En promos de varias hamburguesas, "Hamburguesa 1" en 800 delante.
+- **Usuarios:** tarjetas por cuenta con su email y las páginas como fichas; la marcada en verde claro con borde verde. Perfiles rápidos (Caja, Cocina, Encargado) como botones.
 - **Stock > En todos los productos:** tarjeta blanca con las opciones repetidas como fichas ("Doble en 9"), que marcan sin stock en todos los productos a la vez.
 - **Pestañas de la caja (celular):** la elegida toma el color de su columna (mostaza, rojo o verde).
 - **Ventas:** el estado de cada pedido en una pastilla de color con su nombre; filas alternadas.
 - **Stock:** un producto entero sin stock pone su tarjeta en rojo claro.
 - **Editor de menú:** cada fila con la foto del producto (o su dibujo) y el precio en negrita.
 - **Avisar por WhatsApp (caja):** en pedidos por link cobrados o listos, botón ancho de 48px verde lleno con globito ("Avisar que está listo"); ya mandado, pasa a blanco con texto verde "Avisado por WhatsApp · reenviar".
-- **Dónde se abre WhatsApp (caja, solo compu):** fila arriba del tablero con un control de dos segmentos sobre gris ("App de WhatsApp" / "WhatsApp Web"); el elegido en blanco con texto verde y sombra, y al lado una ayuda gris.
 
 ## Do's and Don'ts
 

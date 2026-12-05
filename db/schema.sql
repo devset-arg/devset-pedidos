@@ -54,6 +54,9 @@ create table productos (
   -- true: ya esta hecho (bebida, postre): no pasa por cocina. Un pedido de solo estas cosas
   -- va arriba en la caja y al cobrarlo pasa directo a "Listos".
   listo_para_entregar boolean not null default false,
+  -- Promos con varias hamburguesas: cuantas trae (2 = "Promo 2 hamburguesas"). Con mas de 1,
+  -- el cliente elige que le saca a cada una por separado (pedido: "quitar_piezas").
+  piezas int not null default 1 check (piezas between 1 and 6),
   -- Opciones que se terminaron (ingredientes, extras, salsas, sabores, presentaciones, rellenos),
   -- con el mismo nombre que en sus listas. Las marca la caja en stock.html.
   opciones_sin_stock text[] not null default '{}'
@@ -107,6 +110,8 @@ end $$;
 --   {"producto_id":1, "cantidad":2, "quitar":["cebolla"], "extras":["Queso"],
 --    "aderezos":["Mayonesa"], "sabor":"Coca-Cola", "presentacion":"Docena",
 --    "rellenos":{"Carne":6,"Pollo":6}}
+-- En un producto con piezas > 1 (promo de 2 hamburguesas) lo que se saca va por pieza:
+--   "quitar_piezas":[["cebolla"],[]] (una lista por hamburguesa).
 -- Pedidos por link (mesa con para_llevar): ademas p_entrega ('retiro' o 'envio'),
 -- p_cliente, p_telefono y, si es envio, p_direccion.
 -- En una mesa normal se ignoran.
@@ -126,6 +131,9 @@ declare
   v_producto productos;
   v_cantidad int;
   v_quitar text[];
+  v_quitar_piezas jsonb;
+  v_pieza_json jsonb;
+  v_pieza text[];
   v_extras_pedidos text[];
   v_extras jsonb;
   v_aderezos text[];
@@ -218,6 +226,29 @@ begin
     v_quitar := v_quitar || array(select i from unnest(v_producto.ingredientes) i
                                   where i = any(v_producto.opciones_sin_stock) and not i = any(v_quitar));
 
+    -- Promo con varias hamburguesas: lo que se saca va por pieza, una lista por cada una.
+    v_quitar_piezas := null;
+    if coalesce(jsonb_typeof(v_item->'quitar_piezas'), 'null') <> 'null' then
+      if v_producto.piezas < 2 or jsonb_typeof(v_item->'quitar_piezas') <> 'array'
+         or jsonb_array_length(v_item->'quitar_piezas') <> v_producto.piezas then
+        raise exception 'Ingrediente invalido para %', v_producto.nombre;
+      end if;
+      v_quitar_piezas := '[]';
+      for v_pieza_json in select * from jsonb_array_elements(v_item->'quitar_piezas') loop
+        if jsonb_typeof(v_pieza_json) <> 'array' then
+          raise exception 'Ingrediente invalido para %', v_producto.nombre;
+        end if;
+        v_pieza := array(select jsonb_array_elements_text(v_pieza_json));
+        if not v_pieza <@ v_producto.ingredientes then
+          raise exception 'Ingrediente invalido para %', v_producto.nombre;
+        end if;
+        v_pieza := v_pieza || array(select i from unnest(v_producto.ingredientes) i
+                                    where i = any(v_producto.opciones_sin_stock) and not i = any(v_pieza));
+        v_quitar_piezas := v_quitar_piezas || jsonb_build_array(to_jsonb(v_pieza));
+      end loop;
+      v_quitar := '{}'; -- ya esta en cada pieza
+    end if;
+
     -- Extras: se buscan en el producto para tomar su precio real.
     v_extras_pedidos := array(select jsonb_array_elements_text(coalesce(v_item->'extras', '[]')));
     select coalesce(jsonb_agg(e), '[]') into v_extras
@@ -305,6 +336,7 @@ begin
       'sabor', v_sabor,
       'rellenos', v_rellenos,
       'quitar', to_jsonb(v_quitar),
+      'quitar_piezas', v_quitar_piezas,
       'extras', v_extras,
       'aderezos', to_jsonb(v_aderezos),
       'precio_unitario', v_unitario,
@@ -395,6 +427,23 @@ end $$;
 create trigger productos_solo_dueno before update on productos
   for each row execute function solo_dueno_cambia_menu();
 
+-- 6f. QUE PAGINAS VE CADA USUARIO ----------------------------------------
+-- El dueno ve todo. A los demas (caja, cocina...) el dueno les elige las paginas en usuarios.html.
+-- Un usuario que no esta en esta tabla ve todas menos "usuarios" (como antes de que existiera).
+-- Las cuentas se crean en Supabase > Authentication > Users > Add user.
+create table permisos (
+  email text primary key check (email = lower(email)),
+  paginas text[] not null default '{pedidos}'
+    check (paginas <@ array['pedidos','cocina','stock','menu','ventas','qr'])
+);
+
+create function mis_paginas() returns text[]
+language sql stable security definer set search_path = public as $$
+  select case when es_dueno() then array['pedidos','cocina','stock','menu','ventas','qr','usuarios']
+    else coalesce((select paginas from permisos where email = lower(auth.jwt()->>'email')),
+                  array['pedidos','cocina','stock','menu','ventas','qr']) end;
+$$;
+
 -- 7. PERMISOS (Row Level Security) ---------------------------------------
 -- anon = cualquier visitante con la clave publica.
 -- authenticated = la cajera logueada. IMPORTANTE: desactivar el registro de
@@ -403,6 +452,7 @@ alter table config enable row level security;
 alter table mesas enable row level security;
 alter table productos enable row level security;
 alter table pedidos enable row level security;
+alter table permisos enable row level security;
 
 create policy "todos leen config" on config for select to anon, authenticated using (true);
 create policy "todos leen productos activos" on productos for select to anon, authenticated using (activo);
@@ -412,6 +462,10 @@ create policy "caja cambia pedidos" on pedidos for update to authenticated using
 create policy "caja cambia stock" on productos for update to authenticated using (true);
 create policy "caja lee todo el menu" on productos for select to authenticated using (true);
 create policy "dueno agrega productos" on productos for insert to authenticated with check (es_dueno());
+create policy "cada uno ve sus permisos" on permisos for select to authenticated
+  using (es_dueno() or email = lower(auth.jwt()->>'email'));
+create policy "dueno cambia permisos" on permisos for all to authenticated
+  using (es_dueno()) with check (es_dueno());
 
 -- Permisos sobre las tablas, escritos explicitos: segun el proyecto, Supabase
 -- da todos los permisos a anon o no da ninguno. Asi queda igual en los dos casos.
@@ -423,11 +477,13 @@ grant update (estado, mozos_entregado) on pedidos to authenticated;
 grant update (sin_stock, opciones_sin_stock) on productos to authenticated;
 -- Precios y nombres: el permiso esta, pero el trigger productos_solo_dueno deja solo al dueno.
 grant insert (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo, sin_stock, listo_para_entregar),
+              sabores, presentaciones, rellenos, activo, sin_stock, listo_para_entregar, piezas),
       update (nombre, descripcion, categoria, precio, foto_url, ingredientes, extras, aderezos,
-              sabores, presentaciones, rellenos, activo, listo_para_entregar)
+              sabores, presentaciones, rellenos, activo, listo_para_entregar, piezas)
   on productos to authenticated;
 grant usage on sequence productos_id_seq to authenticated;
+revoke all on permisos from anon, authenticated;
+grant select, insert, update, delete on permisos to authenticated;
 
 -- Las funciones: crear_pedido para todos, vencer_pedidos solo la caja.
 -- Supabase da permiso a anon en cada funcion nueva, por eso se lo sacamos explicito.
@@ -437,6 +493,8 @@ grant execute on function crear_pedido(text, jsonb, text, text, text, text, text
 grant execute on function es_para_llevar(text), estado_pedido(text, int) to anon, authenticated;
 grant execute on function vencer_pedidos() to authenticated;
 revoke execute on function rotar_codigos() from public, anon;
+revoke execute on function mis_paginas() from public, anon;
+grant execute on function mis_paginas() to authenticated;
 grant execute on function rotar_codigos() to authenticated;
 
 -- 8. TIEMPO REAL ---------------------------------------------------------

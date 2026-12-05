@@ -73,6 +73,8 @@ function normalizar(producto, op) {
       ? Object.fromEntries(Object.entries(op.rellenos).filter(([, n]) => n > 0).sort())
       : null,
     quitar: ordenado(op.quitar),
+    // Promo de varias hamburguesas: una lista por cada una, en su orden (la 1 y la 2 no se mezclan).
+    quitar_piezas: producto.piezas > 1 && op.quitar_piezas ? op.quitar_piezas.map(ordenado) : null,
     extras: ordenado(op.extras),
     aderezos: ordenado(op.aderezos),
   };
@@ -132,6 +134,6 @@ export function cantidadTotal(carrito) {
 // Lo que se manda a crear_pedido: solo ids, cantidades y elecciones. Nunca precios.
 export function armarItems(carrito) {
   if (carrito.length === 0) throw new Error('El carrito esta vacio');
-  return carrito.map(({ producto_id, cantidad, presentacion, sabor, rellenos, quitar, extras, aderezos }) =>
-    ({ producto_id, cantidad, presentacion, sabor, rellenos, quitar, extras, aderezos }));
+  return carrito.map(({ producto_id, cantidad, presentacion, sabor, rellenos, quitar, quitar_piezas, extras, aderezos }) =>
+    ({ producto_id, cantidad, presentacion, sabor, rellenos, quitar, extras, aderezos, ...(quitar_piezas ? { quitar_piezas } : {}) }));
 }

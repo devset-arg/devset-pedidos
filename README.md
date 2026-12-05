@@ -148,9 +148,21 @@ Proyecto que ya tenía el schema anterior: correr **`db/cambios/06-parte1-llevar
 ## Avisarle al cliente cuando cambia su pedido
 
 - **WhatsApp desde la caja:** en los pedidos por link (retiro o envío) cobrados o listos aparece el botón verde **Avisar que lo preparamos** o **Avisar que está listo**. Abre el chat del cliente con el mensaje ya escrito; la cajera aprieta **Enter**. Después queda "Avisado por WhatsApp · reenviar" (se guarda en esa compu).
-  - **Arriba del tablero (solo en la compu) se elige dónde se abre:** **App de WhatsApp** (de entrada) o **WhatsApp Web**. La app (gratis en Microsoft Store, se vincula con el QR igual que WhatsApp Web) abre cada chat al instante en la misma ventana. WhatsApp Web no deja que otra página reuse su pestaña, así que cada aviso abre una pestaña nueva: queda solo de respaldo.
+  - En la compu se abre en la **app de WhatsApp** (gratis en Microsoft Store, se vincula con el QR igual que WhatsApp Web): cambia de chat al instante, en la misma ventana. WhatsApp Web no sirve para esto porque no deja reusar su pestaña y abre una nueva en cada aviso.
   - No se manda solo a propósito: un programa que apriete "Enviar" en WhatsApp Web va contra las reglas de WhatsApp y le pueden bloquear el número al local. Para mensajes 100 % automáticos hay que usar la API oficial de WhatsApp Business (Meta), que es paga y necesita verificar el negocio.
 - **Notificaciones en el celular del cliente:** en el ticket aparece **Avisarme cuando esté listo**. Si acepta, el celular le avisa cuando se confirma el pago, cuando está listo o si se cancela, aunque esté usando otra app (`js/avisos.js` y `sw.js`).
   - Funciona mientras la página siga abierta en el navegador; con el navegador cerrado no llega (para eso haría falta un servidor con Web Push).
   - En iPhone solo funciona si la página está agregada a la pantalla de inicio; en Safari común el botón no aparece.
   - Necesita https (GitHub Pages lo tiene). No hay que correr nada en Supabase.
+
+## Usuarios, stock más rápido y promos por hamburguesa
+
+**Correr en Supabase > SQL Editor:** **`db/cambios/12-usuarios-y-piezas.sql`** (después de la 11). Se puede correr de nuevo. Sin esto todo sigue andando como antes, pero no aparece la página Usuarios ni la opción de cada hamburguesa.
+
+- **Cada usuario ve solo sus páginas.** El dueño (la cuenta marcada con `"rol":"dueno"`, ver más arriba) ve todo y tiene la página nueva **Usuarios** (`usuarios.html`). Ahí elige qué ve cada cuenta: por ejemplo la caja solo Pedidos y Stock, la cocina solo Cocina. Las cuentas se crean en **Supabase > Authentication > Users > Add user**. Al ingresar, cada uno va directo a su página y arriba solo ve sus botones. Una cuenta que no está en la lista ve todo menos Usuarios.
+  - Ordena las pantallas, no es un candado de la base: una cuenta logueada que use la API a mano igual puede leer pedidos. Menú y precios siguen siendo solo del dueño (eso sí lo controla la base).
+- **Stock:** buscador arriba (por producto o por lo que lleva: "jamón", "doble", "coca") y cada categoría plegada con una flecha para abrir solo la que hace falta. Dice cuántos productos tiene y cuántos con faltantes. Letra más oscura y fichas con fondo.
+- **Ventas:** el último pedido aparece arriba.
+- **Caja y cocina:** lo que eligió el cliente va un renglón por cosa: **SIN** en rojo, **CON** en verde, sabor y salsas con su etiqueta.
+- **Promos de 2 hamburguesas:** en **Menú > Opciones**, "¿Cuántas hamburguesas trae?" (la migración ya pone 2 en las promos de Las Talitas). Con 2, el cliente elige qué le saca a cada una ("Hamburguesa 1: sin cheddar") y la cocina lo ve así.
+- **Pedido del cliente:** "Seguir pidiendo" es un botón amarillo bien visible.

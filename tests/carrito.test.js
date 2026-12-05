@@ -132,3 +132,24 @@ test('lo que se manda a la base no lleva precios', () => {
 test('un carrito vacio no se manda', () => {
   assert.throws(() => armarItems([]), /vacio/);
 });
+
+// Promo de 2 hamburguesas: se elige que le saca a cada una.
+const promo = { ...base, id: 9, nombre: 'Promo 2 hamburguesas', precio: 16000, piezas: 2, ingredientes: ['cheddar', 'barbacoa'] };
+
+test('promo de 2: lo que se saca va por hamburguesa y se manda a la base', () => {
+  const c = agregar([], promo, [{ quitar: [], quitar_piezas: [['barbacoa', 'cheddar'], []], extras: [], aderezos: [] }]);
+  assert.deepEqual(c[0].quitar_piezas, [['barbacoa', 'cheddar'], []]);
+  assert.deepEqual(armarItems(c)[0].quitar_piezas, [['barbacoa', 'cheddar'], []]);
+});
+
+test('promo de 2: la 1 sin cheddar y la 2 sin cheddar no es lo mismo que al reves', () => {
+  let c = agregar([], promo, [{ quitar: [], quitar_piezas: [['cheddar'], []] }]);
+  c = agregar(c, promo, [{ quitar: [], quitar_piezas: [[], ['cheddar']] }]);
+  c = agregar(c, promo, [{ quitar: [], quitar_piezas: [['cheddar'], []] }]);
+  assert.deepEqual(c.map((l) => l.cantidad), [2, 1]);
+});
+
+test('un producto comun no manda quitar_piezas', () => {
+  const c = agregar([], hamburguesa, [{ quitar: ['cebolla'], quitar_piezas: [['x'], ['y']] }]);
+  assert.equal('quitar_piezas' in armarItems(c)[0], false);
+});
