@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1C1512">
+  <title>Caja - Usuarios</title>
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/usuarios.js"></script>
+</head>
+<body class="panel">
+  <header class="encabezado">
+    <h1>Usuarios</h1>
+    <nav class="navegacion" aria-label="Secciones"></nav>
+  </header>
+
+  <p id="aviso" class="aviso" role="alert" hidden></p>
+
+  <main class="usuarios">
+    <div id="contenido" hidden>
+      <section class="tarjeta ayuda-usuarios">
+        <h2>Qué ve cada uno</h2>
+        <p>Vos (el dueño) ves todo. A cada persona del local le elegís acá qué páginas ve: la caja, por ejemplo, solo Pedidos y Stock; la cocina, solo Cocina.</p>
+        <ol>
+          <li>Creale la cuenta en <strong>Supabase &gt; Authentication &gt; Users &gt; Add user &gt; Create new user</strong> (email, contraseña y "Auto Confirm User").</li>
+          <li>Escribí acá abajo ese mismo email y marcá lo que puede ver.</li>
+        </ol>
+        <p class="nota">Una cuenta que no está en esta lista ve todo menos esta página.</p>
+      </section>
+
+      <form id="nuevo" class="tarjeta formulario">
+        <h2>Agregar o cambiar</h2>
+        <label>Email de la cuenta <input id="email" type="email" required autocomplete="off" placeholder="caja@milocal.com"></label>
+        <div>
+          <p class="titulo-campo">Empezar como</p>
+          <div class="botones" id="perfiles"></div>
+        </div>
+        <fieldset class="paginas">
+          <legend>Páginas que ve</legend>
+          <div class="chips" id="paginas-nuevo"></div>
+        </fieldset>
+        <div class="botones"><button class="principal">Guardar</button></div>
+      </form>
+
+      <section>
+        <h2 class="titulo-seccion">Cuentas con páginas elegidas</h2>
+        <ul id="lista" class="lista-usuarios"></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

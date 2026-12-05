@@ -1,12 +1,12 @@
 // Panel de caja: pedidos en vivo, en 3 columnas (Por cobrar, En cocina, Listos).
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos, misPaginas, primeraPagina } from './permisos.js';
 import {
   COLUMNAS, pedidosNuevos, minutosDesde, dondeVa, esRapido, accionesDe, ordenar, paraLosMozos, mozosPendientes,
   completarSinCocina, mensajeCliente,
 } from './estados.js';
 import { linkWhatsApp } from './mesas.js';
-import { detalles } from './describir.js';
-import { el, pesos, sonar } from './dom.js';
+import { el, pesos, sonar, eleccion } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -16,14 +16,10 @@ let intervalo = null;
 let columnaActiva = 'nuevo'; // la que se ve en el celular
 let recien = new Set(); // numeros que entraron en la ultima carga
 
-// Donde se abre WhatsApp para avisarle al cliente. En un celular o tablet, en su app ('wa').
-// En la compu se elige arriba del tablero y queda guardado:
-// 'app' (de entrada): la app de WhatsApp de la compu. Abre el chat al instante, siempre en la misma ventana.
-// 'web': WhatsApp Web. WhatsApp no deja que otra pagina reuse su pestaña (cabecera Cross-Origin-Opener-Policy),
-//        asi que cada aviso abre una pestaña nueva y la anterior pide "Usar aqui". Queda como respaldo.
+// Donde se abre WhatsApp para avisarle al cliente: en la compu, la app de WhatsApp (abre el chat al instante,
+// siempre en la misma ventana; WhatsApp Web no deja reusar su pestaña). En un celular o tablet, su app (wa.me).
 const enCompu = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const CLAVE_MODO = 'caja:whatsapp';
-let modoWhatsApp = enCompu ? (localStorage.getItem(CLAVE_MODO) || 'app') : 'wa';
+const modoWhatsApp = enCompu ? 'app' : 'wa';
 
 // Atributos del link a WhatsApp: la app se abre sola (sin pestaña); lo demas, en la pestaña "whatsapp".
 function aWhatsApp(telefono, texto) {
@@ -31,6 +27,7 @@ function aWhatsApp(telefono, texto) {
   if (!href) return null;
   return modoWhatsApp === 'app' ? { href } : { href, target: 'whatsapp' };
 }
+
 // Avisos de WhatsApp ya mandados: "numero:estado". Se guardan en esta compu.
 const CLAVE_AVISADOS = 'caja:avisados';
 let avisados = new Set(JSON.parse(localStorage.getItem(CLAVE_AVISADOS) || '[]'));
@@ -175,7 +172,7 @@ function item(i) {
     el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
     el('div', {},
       el('strong', {}, i.nombre),
-      detalles(i).length ? el('span', { className: 'detalle' }, detalles(i).join(' · ')) : ''));
+      eleccion(i)));
 }
 
 // Envio en efectivo: no pasa por "Por cobrar", el cadete cobra al entregar.
@@ -245,23 +242,12 @@ function desconectar() {
   vistos = null;
 }
 
-// ---------- WhatsApp Web o la app ----------
-for (const opcion of document.querySelectorAll('input[name="whatsapp-modo"]')) {
-  opcion.checked = opcion.value === modoWhatsApp;
-  opcion.onchange = () => {
-    modoWhatsApp = opcion.value;
-    localStorage.setItem(CLAVE_MODO, modoWhatsApp);
-    cargar(); // vuelve a armar los links
-  };
-}
-
 // ---------- Login ----------
 function mostrarPanel(logueado) {
   $('login').hidden = logueado;
   $('tablero').hidden = !logueado;
   $('pestanas').hidden = !logueado;
   $('salir').hidden = !logueado;
-  $('whatsapp-modo').hidden = !logueado || !enCompu;
   if (!logueado) $('conexion').textContent = '';
 }
 
@@ -282,6 +268,13 @@ $('salir').onclick = async () => {
 
 async function iniciar() {
   if (!(await haySesion())) return mostrarPanel(false);
+  // Al entrar, cada usuario va a lo suyo: la cocina, a cocina.html.
+  if (!(await aplicarPermisos('pedidos'))) {
+    const suya = primeraPagina(await misPaginas());
+    if (suya) location.replace(suya.archivo);
+    else $('salir').hidden = false; // sin ninguna pagina: al menos puede salir
+    return;
+  }
   mostrarPanel(true);
   await cargar();
   conectar();

@@ -325,6 +325,16 @@ body:has(#barra:not([hidden])) .menu { padding-bottom: 8rem; }
 /* ---------- Tu pedido (carrito) ---------- */
 .pantalla { padding: 1rem 1rem 9rem; max-width: 40rem; margin: 0 auto; }
 .volver { margin: 0 0 .5rem -.25rem; color: var(--tinta); }
+/* "Seguir pidiendo" en el pedido: boton mostaza lleno, bien visible, para volver al menu y sumar algo. */
+#seguir {
+  margin: 0 0 1rem; padding: .6rem 1.25rem .6rem 1rem; min-height: 52px;
+  background: var(--mostaza); border: 2px solid var(--mostaza); color: var(--tinta);
+  font-weight: 800; font-size: 1.05rem; border-radius: 14px;
+}
+#seguir:active { background: #F0A10F; border-color: #F0A10F; }
+@media (hover: hover) and (pointer: fine) {
+  #seguir:hover { background: #F0A10F; border-color: #F0A10F; }
+}
 .pantalla > h2 { font-size: 1.75rem; font-weight: 800; letter-spacing: -.01em; margin-bottom: 1rem; }
 .lineas { border: 1px solid var(--linea); border-radius: var(--radio); padding: 0 1rem; }
 /* Cada linea: foto chica a la izquierda, nombre y detalle en el medio, precio y cantidad a la derecha. */

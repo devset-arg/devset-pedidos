@@ -1,10 +1,15 @@
 // Stock: la cajera marca lo que se terminó, el producto entero o una opción
 // (un relleno, un sabor, una salsa, un ingrediente...). El cliente lo ve como "Sin stock".
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos } from './permisos.js';
 import { el } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 let productos = [];
+const abiertas = new Set(); // categorias que la cajera abrio (siguen abiertas al volver a dibujar)
+
+// Para buscar sin importar mayusculas ni tildes: "Jamón" lo encuentra "jamon".
+const normal = (texto) => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
 function avisar(texto) {
   $('aviso').textContent = texto;
@@ -99,12 +104,34 @@ function tarjeta(p) {
       })));
   });
 
-  return el('article', { className: 'stock-producto' },
+  const articulo = el('article', { className: 'stock-producto' },
     el('label', { className: 'opcion stock-todo' },
       el('span', { className: 'texto-opcion' }, p.nombre),
       el('span', { className: 'extra' }, 'Sin stock todo'),
       todo),
     ...grupos);
+  // Lo que encuentra el buscador: el nombre y todas sus opciones.
+  articulo.dataset.buscar = normal([p.nombre, p.categoria, ...GRUPOS.flatMap(([, opciones]) => opciones(p))].join(' '));
+  return articulo;
+}
+
+// Buscador: deja solo los productos que tienen lo escrito (en el nombre o en una opcion),
+// abre sus categorias y marca las fichas que coinciden. Vacio: vuelve como estaba.
+function filtrar() {
+  const buscado = normal($('buscar').value.trim());
+  for (const categoria of document.querySelectorAll('.stock-categoria')) {
+    let hay = 0;
+    for (const articulo of categoria.querySelectorAll('.stock-producto')) {
+      articulo.hidden = Boolean(buscado) && !articulo.dataset.buscar.includes(buscado);
+      if (!articulo.hidden) hay += 1;
+      for (const chip of articulo.querySelectorAll('.chip')) {
+        chip.classList.toggle('coincide', Boolean(buscado) && normal(chip.textContent).includes(buscado));
+      }
+    }
+    categoria.hidden = Boolean(buscado) && !hay;
+    categoria.open = buscado ? hay > 0 : abiertas.has(categoria.dataset.categoria);
+  }
+  $('sin-resultados').hidden = !buscado || Boolean(document.querySelector('.stock-categoria:not([hidden])'));
 }
 
 async function dibujar() {
@@ -118,12 +145,29 @@ async function dibujar() {
   $('resumen').hidden = false;
   dibujarResumen();
   dibujarGenerales();
-  // Un titulo por categoria y debajo sus productos.
+  // Una fila plegable por categoria (cerradas de entrada); la flecha la abre y muestra sus productos.
   const categorias = [...new Set(productos.map((p) => p.categoria))];
-  $('productos').replaceChildren(...categorias.map((cat) => el('section', { className: 'stock-categoria' },
-    el('h2', {}, cat),
-    el('div', { className: 'stock-lista' }, ...productos.filter((p) => p.categoria === cat).map(tarjeta)))));
+  $('productos').replaceChildren(...categorias.map((cat) => {
+    const lista = productos.filter((p) => p.categoria === cat);
+    const faltan = lista.filter((p) => p.sin_stock || p.opciones_sin_stock.length).length;
+    const plegable = el('details', { className: 'stock-categoria', open: abiertas.has(cat) },
+      el('summary', {},
+        el('span', { className: 'nombre-categoria' }, cat),
+        el('span', { className: 'cuenta' }, `${lista.length} ${lista.length === 1 ? 'producto' : 'productos'}`),
+        faltan ? el('span', { className: 'faltan' }, `${faltan} con faltantes`) : ''),
+      el('div', { className: 'stock-lista' }, ...lista.map(tarjeta)));
+    plegable.dataset.categoria = cat;
+    // Solo cuenta lo que abre la cajera, no lo que abre el buscador.
+    plegable.querySelector('summary').onclick = () => {
+      if (!$('buscar').value) plegable.open ? abiertas.delete(cat) : abiertas.add(cat);
+    };
+    return plegable;
+  }));
+  $('buscador').hidden = false;
+  filtrar();
 }
 
+$('buscar').oninput = filtrar;
+
 if (!(await haySesion())) avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
-else dibujar();
+else if (await aplicarPermisos('stock')) dibujar();

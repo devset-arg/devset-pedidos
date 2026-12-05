@@ -2,6 +2,7 @@
 // La cajera puede mirar, pero la base rechaza sus cambios (solo el dueno; ver db/schema.sql 6e).
 // Para sacar un producto no se borra: se destilda "Se muestra en el menu" (los pedidos viejos lo nombran).
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos } from './permisos.js';
 import { el, pesos } from './dom.js';
 import { dibujo } from './dibujos.js';
 import { renglones, extrasDeTexto, extrasATexto, presentacionesDeTexto, presentacionesATexto } from './menu-texto.js';
@@ -16,9 +17,14 @@ function avisar(texto) {
   $('aviso').hidden = !texto;
 }
 
+let hayPiezas = false;
+
 async function dibujar() {
   const { data, error } = await sb.from('productos').select('*').order('categoria').order('nombre');
   if (error) return avisar('No se pudieron cargar los productos. Probá de nuevo.');
+  // "Cuantas hamburguesas trae" existe recien con db/cambios/12: sin eso no se muestra ni se guarda.
+  hayPiezas = data.some((p) => 'piezas' in p);
+  $('campo-piezas').hidden = !hayPiezas;
 
   $('categorias').replaceChildren(...[...new Set(data.map((p) => p.categoria))].map((c) => el('option', { value: c })));
   $('productos').replaceChildren(...data.map((p) => el('li', {},
@@ -40,6 +46,7 @@ function abrir(p) {
   f.foto_url.value = p?.foto_url ?? '';
   f.activo.checked = p?.activo ?? true;
   f.listo_para_entregar.checked = p?.listo_para_entregar ?? false;
+  f.piezas.value = p?.piezas ?? 1;
   for (const c of LISTAS) f[c].value = (p?.[c] ?? []).join('\n');
   f.extras.value = extrasATexto(p?.extras ?? []);
   f.presentaciones.value = presentacionesATexto(p?.presentaciones ?? []);
@@ -61,6 +68,7 @@ form.addEventListener('submit', async (e) => {
       foto_url: f.foto_url.value.trim(),
       activo: f.activo.checked,
       listo_para_entregar: f.listo_para_entregar.checked,
+      ...(hayPiezas ? { piezas: Math.min(Math.max(Math.round(Number(f.piezas.value) || 1), 1), 6) } : {}),
       extras: extrasDeTexto(f.extras.value),
       presentaciones: presentacionesDeTexto(f.presentaciones.value),
     };
@@ -86,7 +94,7 @@ $('cancelar').onclick = () => { form.hidden = true; avisar(''); };
 $('nuevo').onclick = () => abrir(null);
 
 if (!(await haySesion())) avisar('Primero ingresá en la caja (Pedidos) y después volvé a esta página.');
-else {
+else if (await aplicarPermisos('menu')) {
   $('botones').hidden = false;
   dibujar();
 }

@@ -1,9 +1,9 @@
 // Pantalla de cocina: solo los pedidos cobrados (estado 'pagado'), en letra grande.
 // El login se hace en caja.html (la sesion es la misma). Pensada para una tablet en la cocina.
 import { sb, haySesion } from './supabase.js';
+import { aplicarPermisos } from './permisos.js';
 import { pedidosNuevos, minutosDesde, dondeVa, completarSinCocina } from './estados.js';
-import { detalles } from './describir.js';
-import { el, sonar } from './dom.js';
+import { el, sonar, eleccion } from './dom.js';
 
 const $ = (id) => document.getElementById(id);
 let vistos = null; // numeros de la carga anterior; null = todavia no cargo nunca
@@ -40,7 +40,9 @@ function tarjeta(p) {
       el('span', { className: 'cant', ariaLabel: `${i.cantidad} de` }, i.cantidad),
       el('div', {},
         el('strong', {}, i.nombre),
-        el('span', { className: 'detalle' }, i.sin_cocina ? (p.entrega === 'mesa' ? 'Lo llevan los mozos' : 'Lo pone la caja al entregar') : detalles(i).join(' · ')))))),
+        i.sin_cocina
+          ? el('span', { className: 'detalle' }, p.entrega === 'mesa' ? 'Lo llevan los mozos' : 'Lo pone la caja al entregar')
+          : eleccion(i))))),
     el('button', { className: 'principal', onclick: () => listo(p.numero) }, 'Listo'));
 }
 
@@ -64,6 +66,7 @@ async function iniciar() {
   if (!(await haySesion())) return pedirIngreso();
   if (iniciada) return; // otra llamada arranco mientras se esperaba la sesion
   iniciada = true;
+  if (!(await aplicarPermisos('cocina'))) return;
   await cargar();
   sb.channel('cocina')
     .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, cargar)

@@ -300,6 +300,41 @@ begin
   raise notice 'OK: rotar no cambia el link de para llevar';
 end $$;
 
+-- 12. Promo de 2 hamburguesas: lo que se saca va por cada una (db/cambios/12).
+insert into productos (id, nombre, precio, ingredientes, piezas) values (9006, 'Promo prueba', 16000, '{"cheddar","bacon"}', 2);
+do $$
+declare v_numero int;
+begin
+  v_numero := crear_pedido('prueba-llevar', '[{"producto_id":9006,"cantidad":1,"quitar_piezas":[["cheddar"],[]]}]',
+                           'efectivo', 'retiro', 'Lu', '3815559999');
+  assert (select items->0->'quitar_piezas' from pedidos where numero = v_numero) = '[["cheddar"],[]]'::jsonb,
+    'FALLO: no guardo lo que lleva cada hamburguesa';
+  raise notice 'OK: promo con opciones por hamburguesa';
+end $$;
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9006,"cantidad":1,"quitar_piezas":[[],[],[]]}]', 'efectivo', 'retiro', 'Lu', '3815559999') $$, 'Ingrediente invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9006,"cantidad":1,"quitar_piezas":[["pepino"],[]]}]', 'efectivo', 'retiro', 'Lu', '3815559999') $$, 'Ingrediente invalido');
+select pg_temp.debe_fallar($$ select crear_pedido('prueba-llevar', '[{"producto_id":9001,"cantidad":1,"quitar_piezas":[[],[]]}]', 'efectivo', 'retiro', 'Lu', '3815559999') $$, 'Ingrediente invalido');
+
+-- 13. Paginas por usuario: las elige solo el dueno.
+set local role authenticated;
+set local request.jwt.claims = '{"email":"caja@prueba.com"}';
+do $$
+begin
+  assert mis_paginas() = array['pedidos','cocina','stock','menu','ventas','qr'], 'FALLO: sin permisos deberia ver todo menos usuarios';
+  raise notice 'OK: una cuenta sin permisos ve todo menos usuarios';
+end $$;
+select pg_temp.debe_fallar($$ insert into permisos (email, paginas) values ('caja@prueba.com', '{pedidos,ventas}') $$, '42501');
+set local request.jwt.claims = '{"email":"duenio@prueba.com","app_metadata":{"rol":"dueno"}}';
+insert into permisos (email, paginas) values ('caja@prueba.com', '{pedidos,stock}');
+set local request.jwt.claims = '{"email":"Caja@Prueba.com"}';
+do $$
+begin
+  assert mis_paginas() = array['pedidos','stock'], 'FALLO: la caja no ve solo sus paginas';
+  raise notice 'OK: cada cuenta ve sus paginas';
+end $$;
+reset request.jwt.claims;
+reset role;
+
 -- Supabase no muestra los NOTICE, solo el ultimo resultado: por eso esta fila.
 select 'TODAS LAS PRUEBAS OK' as resultado;
 

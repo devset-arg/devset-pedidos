@@ -1,4 +1,5 @@
 // Ayudas de pantalla que usan todas las paginas.
+import { partes } from './describir.js';
 
 // Crea un elemento. Los textos van con append, nunca con innerHTML,
 // asi un nombre de producto con codigo raro no puede ejecutarse.
@@ -71,4 +72,16 @@ export function stepper(valor, min, max, alCambiar, etiqueta, paso = 1) {
   };
   actualizar();
   return el('div', { className: 'stepper' }, menos, numero, mas);
+}
+
+// Lo que eligio el cliente en un producto, una cosa por renglon (caja y cocina):
+// "SIN cebolla" en rojo, "CON queso" en verde, la presentacion en negrita. Vacio si no eligio nada.
+const MARCAS = { sin: 'SIN', con: 'CON', sabor: 'SABOR', salsas: 'SALSAS' };
+export function eleccion(item) {
+  const lista = partes(item);
+  if (!lista.length) return '';
+  return el('div', { className: 'eleccion' }, ...lista.map(({ tipo, texto, pieza }) => el('p', { className: 'e-' + tipo },
+    pieza ? el('span', { className: 'pieza' }, pieza) : '',
+    MARCAS[tipo] ? el('b', { className: 'marca' }, MARCAS[tipo]) : '',
+    texto)));
 }

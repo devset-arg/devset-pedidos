@@ -36,6 +36,12 @@
       <p class="nota">Lo que se repite en varios productos (Doble, Cheddar, Coca-Cola...). Tocalo una vez y queda sin stock en todos.</p>
       <div id="generales-chips" class="chips"></div>
     </section>
+    <!-- Buscador: por producto o por lo que lleva (jamon, doble, coca...) -->
+    <div id="buscador" class="buscador" hidden>
+      <label for="buscar">Buscar</label>
+      <input id="buscar" type="search" placeholder="Producto o ingrediente: jamón, doble, coca..." autocomplete="off">
+    </div>
+    <p id="sin-resultados" class="vacio" hidden>No hay productos con eso.</p>
     <div id="productos"></div>
   </main>
 </body>

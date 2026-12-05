@@ -195,7 +195,21 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
   min-width: 2rem; height: 2rem; padding: 0 .35rem; border-radius: 8px; display: grid; place-items: center;
   background: var(--fondo); font-family: var(--letra-titulos); font-weight: 800; font-variant-numeric: tabular-nums;
 }
-.pedido li strong { font-family: var(--letra-titulos); font-weight: 600; line-height: 2rem; }
+.pedido li strong { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.05rem; line-height: 2rem; color: var(--oscuro); }
+/* Lo que eligio el cliente: un renglon por cosa, en tinta y con etiqueta. SIN en rojo y CON en verde. */
+.eleccion { display: grid; gap: .2rem; padding-bottom: .15rem; }
+.eleccion p { font-size: .95rem; line-height: 1.35; color: var(--oscuro); font-weight: 500; }
+.eleccion .marca {
+  display: inline-block; margin-right: .4rem; padding: .05rem .4rem; border-radius: 6px;
+  font-family: var(--letra-titulos); font-size: .72rem; font-weight: 800; letter-spacing: .03em;
+  background: var(--oscuro); color: var(--blanco); vertical-align: .1em;
+}
+.eleccion .pieza { font-family: var(--letra-titulos); font-weight: 800; margin-right: .4rem; }
+.eleccion .e-presentacion, .eleccion .e-rellenos { font-weight: 700; }
+.eleccion .e-sin { color: var(--error); font-weight: 700; }
+.eleccion .e-sin .marca { background: var(--error); }
+.eleccion .e-con { color: var(--ok); font-weight: 700; }
+.eleccion .e-con .marca { background: var(--ok); }
 .pedido li .detalle { display: block; color: var(--gris); font-size: .875rem; }
 /* En cocina: lo que entrega la caja (bebidas, postres) se ve apagado. */
 .pedido li.sin-cocina { opacity: .55; }
@@ -209,23 +223,6 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .pedido .cliente { font-size: .95rem; }
 .pedido .cliente a { color: var(--oscuro); font-weight: 600; text-underline-offset: 3px; }
 .pedido .cliente .detalle { display: block; color: var(--gris); font-size: .875rem; }
-/* Donde se abre WhatsApp (solo en la compu): fila chica arriba del tablero con dos segmentos. */
-.whatsapp-modo {
-  border: 0; padding: 0; margin: 0 0 1rem; min-width: 0;
-  display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem;
-}
-.whatsapp-modo legend { float: left; font-weight: 700; font-size: .95rem; }
-.whatsapp-modo p { color: var(--gris); font-size: .875rem; flex: 1 1 18rem; }
-.segmentos { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--borde); }
-.segmentos label { cursor: pointer; }
-.segmentos input { position: absolute; opacity: 0; pointer-events: none; }
-.segmentos span {
-  display: block; padding: .45rem .9rem; border-radius: 9px; font-family: var(--letra-titulos); font-weight: 600; font-size: .9rem;
-  transition: background-color 150ms ease, color 150ms ease;
-}
-.segmentos input:checked + span { background: var(--blanco); color: var(--ok); box-shadow: var(--sombra); }
-.segmentos input:focus-visible + span { outline: 3px solid var(--oscuro); outline-offset: 2px; }
-
 /* Avisar al cliente por WhatsApp: verde lleno hasta que se manda, despues queda en contorno. */
 .pedido .avisar { width: 100%; min-height: 48px; background: var(--ok); border-color: var(--ok); color: var(--blanco); }
 .pedido .avisar .icono { width: 1.25em; height: 1.25em; flex: none; }
@@ -243,7 +240,9 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .cocina .pedido h2 { font-size: 2.5rem; }
 .cocina .pedido .origen { font-size: 1.2rem; }
 .cocina .pedido .cant { min-width: 2.4rem; height: 2.4rem; font-size: 1.2rem; background: var(--mostaza); }
-.cocina .pedido li strong { line-height: 2.4rem; }
+.cocina .pedido li strong { line-height: 2.4rem; font-size: 1.2rem; }
+.cocina .eleccion p { font-size: 1.1rem; }
+.cocina .eleccion .marca { font-size: .8rem; }
 .cocina .pedido > button { width: 100%; min-height: 60px; font-size: 1.2rem; }
 /* En la cocina, "Listo" es verde: el pedido pasa a la columna verde de la caja. */
 .cocina .pedido > button.principal { background: var(--ok); border-color: var(--ok); }
@@ -312,25 +311,57 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .stock-resumen { margin-top: .75rem; padding: .9rem 1rem; border-radius: var(--radio); background: var(--error-claro); border: 2px solid #FDA29B; }
 .stock-resumen h2 { font-size: 1.05rem; font-weight: 700; color: var(--error); margin-bottom: .35rem; }
 .stock-resumen li { padding: .15rem 0; }
-.stock-categoria h2 { font-size: 1.25rem; font-weight: 800; margin: 1.5rem 0 .6rem; }
+/* Buscador arriba de las categorias. */
+.buscador { margin-top: 1rem; display: grid; gap: .35rem; }
+.buscador label { font-family: var(--letra-titulos); font-weight: 800; font-size: 1.05rem; }
+.buscador input {
+  font: inherit; font-size: 16px; min-height: 52px; padding: .6rem 1rem; width: 100%;
+  border: 2px solid var(--oscuro); border-radius: 14px; background: var(--blanco); color: var(--oscuro);
+}
+.buscador input:focus { outline: 3px solid var(--mostaza); outline-offset: 1px; }
+/* Cada categoria es una fila plegable: nombre, cuantos productos y una flecha que gira al abrir. */
+.stock-categoria { margin-top: .75rem; }
+.stock-categoria summary {
+  display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .6rem 1rem; cursor: pointer; list-style: none;
+  background: var(--oscuro); color: var(--blanco); border-radius: var(--radio);
+  -webkit-user-select: none; user-select: none;
+}
+.stock-categoria summary::-webkit-details-marker { display: none; }
+/* Flecha "v" recortada con clip-path; al abrir gira y queda "^". */
+.stock-categoria summary::after {
+  content: ""; width: 16px; height: 10px; margin-left: auto; margin-right: .25rem; flex: none;
+  background: currentColor;
+  clip-path: polygon(0 0, 50% 64%, 100% 0, 100% 36%, 50% 100%, 0 36%);
+  transition: transform 200ms var(--salida);
+}
+.stock-categoria[open] summary::after { transform: rotate(180deg); }
+.stock-categoria[open] summary { margin-bottom: .75rem; }
+.nombre-categoria { font-family: var(--letra-titulos); font-weight: 800; font-size: 1.2rem; }
+.stock-categoria .cuenta { color: #E9E4E1; font-size: .9rem; }
+.stock-categoria .faltan { background: var(--error-claro); color: var(--error); font-weight: 700; font-size: .85rem; padding: .15rem .6rem; border-radius: 999px; }
 .stock-lista { display: grid; gap: .75rem; }
-.stock-producto { background: var(--blanco); border-radius: var(--radio); padding: 0 1rem .5rem; box-shadow: var(--sombra); }
-.stock-todo .texto-opcion { font-family: var(--letra-titulos); font-weight: 700; font-size: 1.1rem; }
+.stock-producto { background: var(--blanco); border-radius: var(--radio); padding: 0 1rem .5rem; box-shadow: var(--sombra); border: 1px solid var(--borde); }
+.stock-producto[hidden], .stock-categoria[hidden] { display: none; }
+.stock-todo .texto-opcion { font-family: var(--letra-titulos); font-weight: 800; font-size: 1.15rem; color: var(--oscuro); }
+.stock-todo .extra { color: var(--oscuro); font-weight: 600; }
 .stock-todo:has(input:checked) .texto-opcion, .stock-todo:has(input:checked) .extra { color: var(--error); }
 .stock-producto:has(.stock-todo input:checked) .stock-grupo { opacity: .45; }
 /* Producto entero sin stock: la tarjeta entera se pone roja, para verlo de un vistazo. */
 .stock-producto:has(.stock-todo input:checked) { background: var(--error-claro); box-shadow: 0 0 0 2px #FDA29B; }
 .stock-grupo { padding: .6rem 0; border-top: 1px solid var(--borde); }
-.stock-grupo h3 { font-size: .85rem; color: var(--gris); font-weight: 600; margin-bottom: .45rem; }
+.stock-grupo h3 { font-size: .9rem; color: var(--oscuro); font-weight: 700; margin-bottom: .45rem; }
 .chips { display: flex; flex-wrap: wrap; gap: .45rem; }
 .chip {
   display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: .35rem .85rem;
-  border: 2px solid var(--borde); border-radius: 999px; cursor: pointer; background: var(--blanco);
+  border: 2px solid #C9CCD2; border-radius: 999px; cursor: pointer; background: var(--fondo);
+  color: var(--oscuro); font-weight: 600;
 }
 .chip input { width: 18px; height: 18px; margin: 0; accent-color: var(--error); }
 .chip:has(input:checked) { background: var(--error-claro); border-color: #FDA29B; color: var(--error); font-weight: 600; }
 .chip:has(input:checked) span::after { content: " · sin stock"; font-weight: 400; }
 .chip small { color: var(--gris); font-size: .8rem; }
+/* Lo que coincide con el buscador: borde mostaza para encontrarlo rapido. */
+.chip.coincide { border-color: var(--mostaza); box-shadow: 0 0 0 2px var(--mostaza); }
 /* Opciones repetidas en varios productos: se marcan de una vez (stock.html). */
 .stock-generales { margin-top: 1rem; padding: 1rem; background: var(--blanco); border-radius: var(--radio); box-shadow: var(--sombra); }
 .stock-generales h2 { font-size: 1.2rem; font-weight: 800; }
@@ -366,6 +397,24 @@ input[type=email]:focus, input[type=password]:focus, input[type=date]:focus { bo
 .formulario summary { font-family: var(--letra-titulos); font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .formulario details label { margin-top: .75rem; }
 .formulario .botones { margin: 0; }
+
+/* ======================================================================
+   USUARIOS: que paginas ve cada cuenta (solo el dueno)
+   ====================================================================== */
+.usuarios { max-width: 40rem; }
+.usuarios .tarjeta + .tarjeta, .usuarios section + form, .usuarios form + section { margin-top: 1rem; }
+.ayuda-usuarios h2, .usuarios form h2 { font-size: 1.2rem; font-weight: 800; margin-bottom: .5rem; }
+.ayuda-usuarios p, .ayuda-usuarios li { color: var(--oscuro); line-height: 1.45; }
+.ayuda-usuarios ol { list-style: decimal; padding-left: 1.25rem; margin: .5rem 0; display: grid; gap: .35rem; }
+.titulo-campo, .paginas legend { font-weight: 700; margin-bottom: .4rem; }
+.paginas { border: 0; padding: 0; margin: 0; min-width: 0; }
+.titulo-seccion { font-size: 1.2rem; font-weight: 800; margin: 1.5rem 0 .6rem; }
+.lista-usuarios { display: grid; gap: .75rem; }
+.usuario-cabecera { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: .6rem; }
+.usuario-cabecera strong { font-family: var(--letra-titulos); font-weight: 700; overflow-wrap: anywhere; }
+.usuarios .chip:has(input:checked) { background: var(--ok-claro); border-color: var(--ok); color: var(--ok); }
+.usuarios .chip:has(input:checked) span::after { content: none; }
+.usuarios .chip input { accent-color: var(--ok); }
 
 /* ======================================================================
    PANTALLAS MAS GRANDES

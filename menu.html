@@ -46,6 +46,8 @@
         <summary>Opciones (sin cebolla, extras, sabores...)</summary>
         <p class="nota">Una opción por renglón. Si queda vacío, esa opción no aparece.</p>
         <label>Ingredientes que se pueden sacar <textarea name="ingredientes" rows="3" placeholder="lechuga&#10;cebolla"></textarea></label>
+        <label id="campo-piezas" hidden>¿Cuántas hamburguesas trae? <input name="piezas" type="number" min="1" max="6" step="1" inputmode="numeric">
+          <small>En una promo de 2 hamburguesas poné 2: el cliente elige qué le saca a cada una. Si es 1, se elige una vez para todo.</small></label>
         <label>Extras con precio <textarea name="extras" rows="3" placeholder="Queso: 800"></textarea></label>
         <label>Aderezos sin cargo <textarea name="aderezos" rows="3" placeholder="Mayonesa"></textarea></label>
         <label>Sabores (el cliente elige uno) <textarea name="sabores" rows="3" placeholder="Coca-Cola"></textarea></label>
